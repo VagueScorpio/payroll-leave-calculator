@@ -12,6 +12,6 @@ dist/
 *.user
 *.suo
 
-# Windows / OneDrive cruft
+# Windows cruft
 Thumbs.db
 desktop.ini

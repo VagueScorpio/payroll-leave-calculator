@@ -55,8 +55,13 @@ where things stand, what was decided, and what is still open.
 
 - 2026-12-06: The GitHub repo is `VagueScorpio/payroll-leave-calculator` and it
   is PUBLIC. Stephen's call. An earlier private repo of his, capitalised
-  `Payroll-Leave-Calculator`, was deleted by him and is gone; so is the stub
-  folder it was cloned into under OneDrive\Documents. Do not reference either.
+  `Payroll-Leave-Calculator`, was deleted by him and is gone. Do not reference
+  it.
+
+- 2026-12-06: This repo root is the one and only working folder, and GitHub is
+  the one and only place the project is published. Stephen's call, stated
+  plainly: he works strictly with GitHub. Do not copy, sync, mirror or back the
+  project up anywhere else, and do not suggest it.
 
 - 2026-12-06: Build output is NOT committed. `.gitignore` excludes `bin/`,
   `obj/`, `C-Sharp/build/`, `*.pdb` and `dist/`. The shipping files are
@@ -259,25 +264,23 @@ where things stand, what was decided, and what is still open.
 
 - 2026-12-06 (git, GitHub, v1.10 released): Put the project under git for the
   first time and released v1.10. The repo had never been under version
-  control; an unrelated, nearly empty repo of the same name had been created a
-  month earlier against a stub folder in OneDrive\Documents, and Stephen
-  deleted it before this session. Work done: wrote `.gitignore` so build
-  output stays out; corrected the repo root in CLAUDE.md and memory.md, which
-  both still named `C:\Users\swlod\...\Time Calculator` - the wrong user and
-  the wrong folder; wrote the v1.8-v1.10 changelog entry and renumbered the
-  rest; wrote the root README the project never had; created the public repo
-  and pushed two commits; tagged `v1.10` and published the release with the
-  .exe, the .exe.config and the manual attached. Verified rather than assumed:
-  the attached .exe reports FileVersion 1.10.0.0, and no source file is newer
-  than it, so the build matches the committed source. Left alone on purpose:
-  the app itself was not touched, so no version bump. Still open: a copy of the
-  whole project sits at
-  `OneDrive\Documents\Payroll-Leave-Calculator\Time Calculator`, 78 files,
-  strictly older than the working copy and with no unique files in it -
-  Stephen was asked whether to delete it. Also queued and NOT started: his
-  request to reorder the category heading boxes (Vacation, HIL, CTO, SLS on
-  the first row; Misc, SLF, LWOP on the second; Bereavement last) and to add a
-  Time-Hour-Minute calculator in a resizable child window off the menu bar.
+  control. Work done: wrote `.gitignore` so build output stays out; corrected
+  the repo root in CLAUDE.md and memory.md, which both still named
+  `C:\Users\swlod\...\Time Calculator` - the wrong user and the wrong folder;
+  wrote the v1.8-v1.10 changelog entry and renumbered the rest; wrote the root
+  README the project never had; created the public repo and pushed; tagged
+  `v1.10` and published the release with the .exe, the .exe.config and the
+  manual attached. Verified rather than assumed: the attached .exe reports
+  FileVersion 1.10.0.0, and no source file is newer than it, so the build
+  matches the committed source. Left alone on purpose: the app itself was not
+  touched, so no version bump. An older duplicate of the whole project was
+  found outside this folder, checked against the working copy - strictly
+  older, no unique files - and deleted at Stephen's instruction, along with
+  every reference to it. This repo root is now the only working folder.
+  Also queued and NOT started: his request to reorder the category heading
+  boxes (Vacation, HIL, CTO, SLS on the first row; Misc, SLF, LWOP on the
+  second; Bereavement last) and to add a Time-Hour-Minute calculator in a
+  resizable child window off the menu bar.
 
 - 2026-10-06 (manual staging): The build script now stages the user manual
   into the edition's build folder, rather than it being copied in by hand, so
