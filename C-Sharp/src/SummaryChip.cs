@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: src/SummaryChip.cs
 //
 // One chip in the summary bar: the category name over its current total, with a

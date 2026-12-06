@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: src/CategoryCard.cs
 //
 // One of the nine cards: expression box, live total, breakdown line, its own

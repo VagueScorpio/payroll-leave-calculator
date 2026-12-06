@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: src/SimpleJson.cs
 //
 // A very small JSON reader and writer.

@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: src/Dialogs.cs
 //
 // The two windows under the Help menu: the minute-to-decimal reference table

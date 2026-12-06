@@ -1,6 +1,6 @@
 # Decimal Time Calculator - C# edition
 
-Version 1.10. Windows. WinForms.
+Version 1.11. Windows. WinForms.
 
 This folder is the C# edition of the Decimal Time Calculator. It is a port of
 `reference/time_calculator-v1.5.html` plus the desktop features added in v1.6
@@ -9,7 +9,7 @@ its own build, its own tests.
 
 ## What end users need
 
-Nothing. One file, `DecimalTimeCalculator-v1.10.exe`. Copy it anywhere and run
+Nothing. One file, `DecimalTimeCalculator-v1.11.exe`. Copy it anywhere and run
 it.
 
 The program targets .NET Framework 4.8, which is already installed on every
@@ -29,7 +29,7 @@ build_windows.bat
 That builds the .exe into `build\` and then runs the parity tests. It stops
 with a clear message if the SDK is missing.
 
-`build\` ends up with two files: `DecimalTimeCalculator-v1.10.exe` and a small
+`build\` ends up with two files: `DecimalTimeCalculator-v1.11.exe` and a small
 `.exe.config`. Only the .exe ships. It was tested on its own in an empty
 folder and runs without the config. Release builds produce no `.pdb`.
 

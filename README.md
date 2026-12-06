@@ -4,7 +4,7 @@ A leave-tracking calculator for payroll work. It keeps a running total, a
 history and a note for each of nine leave categories, and it does its maths in
 decimal hours rather than hours and minutes.
 
-Current version: **v1.10**. Windows, single `.exe`, nothing to install.
+Current version: **v1.11**. Windows, single `.exe`, nothing to install.
 
 ## Decimal time
 
@@ -34,6 +34,9 @@ reference table does.
   `4.5 + 3.2 x 2` is `15.4`.
 - Each category keeps its last 10 results and a free-text note.
 - Autosave, Save Now (`Ctrl+S`), and Export / Import History to a `.json` file.
+- **Tools → Time Calculator**: a separate resizable window that takes two clock
+  times, in 12- or 24-hour form, and gives the gap between them as
+  hours:minutes and as decimal time, with its own history and copy buttons.
 
 ## Download
 

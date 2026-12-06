@@ -1,7 +1,7 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.10
+rem Version: 1.11
 rem File: build_windows_nosdk.bat
 rem
 rem FALLBACK BUILD. Use build_windows.bat instead when the .NET SDK is
@@ -34,12 +34,12 @@ echo.
 if not exist "%CSC%" goto nocsc
 if not exist "%OUT%" mkdir "%OUT%"
 
-set "ENGINE=src\AppInfo.cs src\TimeMath.cs src\Categories.cs src\SimpleJson.cs src\SessionStore.cs"
-set "UI=src\Theme.cs src\Controls.cs src\CategoryCard.cs src\SummaryChip.cs src\MainForm.cs src\Dialogs.cs src\Program.cs"
+set "ENGINE=src\AppInfo.cs src\TimeMath.cs src\Categories.cs src\SimpleJson.cs src\SessionStore.cs src\ClockTime.cs"
+set "UI=src\Theme.cs src\Controls.cs src\CategoryCard.cs src\SummaryChip.cs src\MainForm.cs src\Dialogs.cs src\Program.cs src\TimeCalculatorForm.cs"
 
 echo [1/4] Building the app...
 "%CSC%" -nologo -target:winexe -optimize+ ^
-  -out:"%OUT%\DecimalTimeCalculator-v1.10.exe" ^
+  -out:"%OUT%\DecimalTimeCalculator-v1.11.exe" ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
   %ENGINE% %UI%
@@ -82,7 +82,7 @@ echo   WARNING: the manual could not be copied into the build folder.
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.10.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.11.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo.

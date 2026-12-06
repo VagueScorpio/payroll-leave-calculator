@@ -2,7 +2,7 @@
 
   <!--
     Decimal Time Calculator - C# edition (Windows, WinForms)
-    Version: 1.10
+    Version: 1.11
     File: tests/ParityTests.csproj
 
     A console program, not a test-framework project. The app ships with no
@@ -35,6 +35,7 @@
     <Compile Include="..\src\Categories.cs" />
     <Compile Include="..\src\SimpleJson.cs" />
     <Compile Include="..\src\SessionStore.cs" />
+    <Compile Include="..\src\ClockTime.cs" />
     <Compile Include="..\src\Controls.cs" />
   </ItemGroup>
 

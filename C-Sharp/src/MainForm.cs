@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: src/MainForm.cs
 //
 // The window: header, summary bar, the grid of nine cards, the menu bar, and
@@ -68,6 +68,10 @@ namespace DecimalTimeCalculator
         private readonly ToolStripMenuItem _startupOffItem;
 
         private readonly Timer _autosaveTimer;
+
+        // The one time calculator window, or null when it is not open. Not
+        // readonly: it is created on demand and set back to null on close.
+        private TimeCalculatorForm _timeCalculator;
 
         private bool _dirty;
         private bool _autosaveOn;
@@ -216,6 +220,12 @@ namespace DecimalTimeCalculator
             startupMenu.DropDownItems.Add(_startupOffItem);
             settingsMenu.DropDownItems.Add(startupMenu);
 
+            // Access keys across the whole bar are kept distinct on purpose. An
+            // earlier duplicate in Settings was found by an audit, so T for
+            // Tools was checked against F, S and H before being used.
+            ToolStripMenuItem toolsMenu = new ToolStripMenuItem("&Tools");
+            toolsMenu.DropDownItems.Add(new ToolStripMenuItem("&Time Calculator…", null, TimeCalculatorClicked));
+
             ToolStripMenuItem helpMenu = new ToolStripMenuItem("&Help");
             helpMenu.DropDownItems.Add(new ToolStripMenuItem("&Reference table…", null, ReferenceTableClicked));
             helpMenu.DropDownItems.Add(new ToolStripSeparator());
@@ -223,6 +233,7 @@ namespace DecimalTimeCalculator
 
             menu.Items.Add(fileMenu);
             menu.Items.Add(settingsMenu);
+            menu.Items.Add(toolsMenu);
             menu.Items.Add(helpMenu);
 
             MainMenuStrip = menu;
@@ -697,6 +708,45 @@ namespace DecimalTimeCalculator
         private void ExitClicked(object sender, EventArgs e)
         {
             Close();
+        }
+
+        // ---- Tools ----
+
+        /// <summary>
+        /// Opens the time calculator, or brings the open one forward. It is not
+        /// modal, so it can sit beside this window while you work, and only one
+        /// copy is kept: clicking the menu item again focuses the one already
+        /// open rather than stacking up windows with separate histories.
+        /// </summary>
+        private void TimeCalculatorClicked(object sender, EventArgs e)
+        {
+            if (_timeCalculator != null && !_timeCalculator.IsDisposed)
+            {
+                if (_timeCalculator.WindowState == FormWindowState.Minimized)
+                {
+                    _timeCalculator.WindowState = FormWindowState.Normal;
+                }
+                _timeCalculator.BringToFront();
+                _timeCalculator.Activate();
+                return;
+            }
+
+            _timeCalculator = new TimeCalculatorForm();
+            _timeCalculator.Owner = this;
+            _timeCalculator.FormClosed += TimeCalculatorClosed;
+
+            // Placed just inside the top-right of this window, so it does not
+            // land on top of the expression boxes.
+            _timeCalculator.Location = new Point(
+                Bounds.Right - _timeCalculator.Width - 40,
+                Bounds.Top + 70);
+
+            _timeCalculator.Show(this);
+        }
+
+        private void TimeCalculatorClosed(object sender, FormClosedEventArgs e)
+        {
+            _timeCalculator = null;
         }
 
         // ---- Help ----

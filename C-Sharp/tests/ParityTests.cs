@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: tests/ParityTests.cs
 //
 // Checks the C# engine against the values the reference HTML engine produced,
@@ -40,6 +40,7 @@ namespace DecimalTimeCalculator.Tests
             RunImportCases();
             RunSettingsCases();
             RunColorCases();
+            RunClockCases();
 
             Console.WriteLine();
             if (_failures.Count == 0)
@@ -604,10 +605,157 @@ namespace DecimalTimeCalculator.Tests
                   "Vacation dark should be rgb(30,76,123)");
 
             Check(Categories.Names.Length == 9, "there should be nine categories");
-            Check(Categories.Names[0] == "Vacation" && Categories.Names[8] == "Misc",
-                  "the category order should start at Vacation and end at Misc");
+
+            // The whole order is pinned, not just the two ends. Stephen set it
+            // on 2026-12-06 and reads it as rows of the four-column grid, so a
+            // single category moving changes which row it lands on. This check
+            // caught the reorder when it was made, which is the point of it.
+            string[] expectedOrder =
+            {
+                "Vacation", "HIL", "CTO", "SLS",
+                "Misc", "SLF", "LWOP", "Wellness",
+                "Bereavement"
+            };
+            bool orderMatches = Categories.Names.Length == expectedOrder.Length;
+            if (orderMatches)
+            {
+                for (int i = 0; i < expectedOrder.Length; i++)
+                {
+                    if (Categories.Names[i] != expectedOrder[i])
+                    {
+                        orderMatches = false;
+                        break;
+                    }
+                }
+            }
+            Check(orderMatches,
+                  "the category order should be "
+                  + string.Join(", ", expectedOrder)
+                  + " but was "
+                  + string.Join(", ", Categories.Names));
 
             Console.WriteLine("Colours and categories: checked");
+        }
+
+        // ---- Tools > Time Calculator -----------------------------------------
+
+        /// <summary>
+        /// The clock parser behind the time calculator window. This is not
+        /// reference-engine parity - the v1.5 page has no clock - but the rules
+        /// still have edges worth pinning: midnight and noon, a suffix on a
+        /// 24-hour time, and the decimal box agreeing with the main window.
+        /// </summary>
+        private static void RunClockCases()
+        {
+            // 12-hour, with a suffix.
+            CheckClock("10:47 am", 10 * 60 + 47);
+            CheckClock("2:24 pm", 14 * 60 + 24);
+            CheckClock("2:24pm", 14 * 60 + 24);
+            CheckClock("2:24 p.m.", 14 * 60 + 24);
+            CheckClock("2:24 p", 14 * 60 + 24);
+
+            // Midnight and noon are the two the 12-hour clock always gets wrong.
+            CheckClock("12:00 am", 0);
+            CheckClock("12:30 am", 30);
+            CheckClock("12:00 pm", 12 * 60);
+            CheckClock("12:30 pm", 12 * 60 + 30);
+
+            // 24-hour. Any suffix is ignored, as asked.
+            CheckClock("14:13", 14 * 60 + 13);
+            CheckClock("14:13 am", 14 * 60 + 13);
+            CheckClock("00:30", 30);
+            CheckClock("00:30 pm", 30);
+            CheckClock("23:59", 23 * 60 + 59);
+
+            // No suffix on an hour of 1 to 12 is read as the clock shows it.
+            CheckClock("2:24", 2 * 60 + 24);
+
+            // No colon.
+            CheckClock("1413", 14 * 60 + 13);
+            CheckClock("947", 9 * 60 + 47);
+            CheckClock("947 pm", 21 * 60 + 47);
+
+            // Rejected.
+            CheckClockRefused("empty", "");
+            CheckClockRefused("only a suffix", "pm");
+            CheckClockRefused("words", "half past two");
+            CheckClockRefused("hour above 23", "24:00");
+            CheckClockRefused("minutes above 59", "10:60");
+            CheckClockRefused("seconds", "10:47:30");
+            CheckClockRefused("one-digit minutes", "10:7");
+            CheckClockRefused("a non-ASCII digit", "1٤:13");
+
+            // The gap, signed, as the request's worked example asks: 2:00 pm in
+            // the first box and 12:00 pm in the second gives 2:00.
+            Check(ClockTime.FormatGap(14 * 60 - 12 * 60) == "2:00",
+                  "2:00 pm minus 12:00 pm should read 2:00");
+            Check(ClockTime.FormatGap(12 * 60 - 14 * 60) == "-2:00",
+                  "12:00 pm minus 2:00 pm should read -2:00");
+            Check(ClockTime.FormatGap(0) == "0:00", "no gap should read 0:00");
+            Check(ClockTime.FormatGap(5) == "0:05",
+                  "five minutes should read 0:05, zero padded");
+            Check(ClockTime.FormatGap(8 * 60 + 30) == "8:30",
+                  "eight and a half hours should read 8:30");
+
+            // The decimal box must bucket exactly as the main window does,
+            // including flooring to the 6-minute block and showing a small
+            // negative as 0.0 rather than -0.1.
+            Check(TimeMath.MinutesToDecimalTime(8 * 60 + 30).DecimalValue == 8.5,
+                  "8:30 should be 8.5 in decimal");
+            Check(TimeMath.MinutesToDecimalTime(2 * 60 + 5).DecimalValue == 2.0,
+                  "2:05 should floor to 2.0, not round to 2.1");
+            Check(TimeMath.MinutesToDecimalTime(-3).DecimalValue == 0.0,
+                  "a 3 minute negative gap should be 0.0");
+
+            // The canonical display used in the history box. The out variable
+            // is declared up front rather than inline: the no-SDK build script
+            // compiles these tests with the csc.exe inside Windows, which is
+            // C# 5 and has neither inline out variables nor discards.
+            string ignored;
+            ClockValue noon = ClockTime.Parse("12:00 pm", out ignored);
+            Check(noon != null && noon.Display == "12:00 pm",
+                  "noon should display as 12:00 pm");
+            ClockValue evening = ClockTime.Parse("14:13", out ignored);
+            Check(evening != null && evening.Display == "02:13 pm",
+                  "14:13 should display as 02:13 pm, zero padded for alignment");
+
+            Console.WriteLine("Clock times and the time calculator: checked");
+        }
+
+        private static void CheckClock(string input, int expectedMinutes)
+        {
+            try
+            {
+                string error;
+                ClockValue value = ClockTime.Parse(input, out error);
+                if (value == null)
+                {
+                    Fail(Show(input) + " should be a time (was refused with " + Show(error) + ")");
+                    return;
+                }
+                Check(value.MinutesSinceMidnight == expectedMinutes,
+                      Show(input) + " should be " + expectedMinutes
+                      + " minutes past midnight (got " + value.MinutesSinceMidnight + ")");
+            }
+            catch (Exception ex)
+            {
+                Fail(Show(input) + " threw " + ex.GetType().Name);
+            }
+        }
+
+        private static void CheckClockRefused(string description, string input)
+        {
+            try
+            {
+                string error;
+                ClockValue value = ClockTime.Parse(input, out error);
+                Check(value == null && !string.IsNullOrEmpty(error),
+                      description + " should be refused with a message");
+            }
+            catch (Exception ex)
+            {
+                Fail(description + " threw " + ex.GetType().Name);
+            }
         }
 
         // ---- Plumbing ----

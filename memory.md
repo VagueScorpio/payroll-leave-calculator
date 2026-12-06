@@ -7,6 +7,8 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
+- Current app version: v1.11, built and tested 2026-12-06. NOT released yet:
+  no tag, no GitHub release, no dist zip. The code is pushed to main.
 - Last released app version: v1.10, released 2026-12-06 on GitHub (see below).
 - Earlier history: v1.7 was the last version built outside this repo, in
   claude.ai chats.
@@ -20,7 +22,7 @@ where things stand, what was decided, and what is still open.
   v1.8 -> v1.9 -> v1.10 over 5-6 October as the layout work, the audits and
   their fixes landed. The changelog gap that was holding the release back is
   now closed: one entry covers v1.8-v1.10.
-- Next app version: v1.11.
+- Next app version: v1.12.
 - No `dist\` zip was made for v1.10. The GitHub release carries the loose
   files instead: the .exe, its .exe.config, and the manual .docx. Decide
   whether the zip is still wanted before the next release.
@@ -36,7 +38,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | written, builds, tested, audited | 1.10 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | written, builds, tested, audited | 1.11 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -261,6 +263,36 @@ where things stand, what was decided, and what is still open.
   node is NOT installed on this machine; use the browser pane instead.
 
 ## Session log (newest first)
+
+- 2026-12-06 (v1.11: card order and the time calculator): Two things Stephen
+  asked for. The card order is now Vacation, HIL, CTO, SLS / Misc, SLF, LWOP,
+  Wellness / Bereavement, which is one array in Categories.cs that both the
+  grid and the summary bar read. The parity test that pinned the old order
+  failed on the change, as it should have; it now pins the whole sequence
+  rather than only the two ends. Then Tools > Time Calculator, a new
+  non-modal resizable window: two clock times in 12- or 24-hour form, the
+  signed gap in hours:minutes, the same gap in decimal through
+  TimeMath.MinutesToDecimalTime, a swap button, copy buttons, and a history
+  with its own copy and clear. Clock parsing went in its own ClockTime.cs
+  with no WinForms in it, so it joined the shared engine file list and the
+  tests could cover it without a window; it was registered in both build
+  paths, the .csproj and the no-SDK script's ENGINE list. 36 new checks, so
+  1494 pass with 0 failures. The .exe reports 1.11.0.0 and starts.
+
+  NOT done, and worth picking up: the window was never looked at on screen.
+  The computer-use access card timed out with no answer, so the layout,
+  the resize behaviour and the buttons are unverified by eye. The v1.10
+  manual is also now wrong in two ways - its screenshots show the old card
+  order, and it does not mention the new menu. And v1.11 is not released:
+  no tag, no GitHub release.
+
+  One thing in the request contradicted itself and was resolved by following
+  the worked example rather than the prose. The words say "subtract the first
+  box from the second", which is second minus first, but the example gives
+  2:00 pm and 12:00 pm and expects 2:00, which is first minus second. The
+  example won. The result is signed, so the other order reads -2:00 rather
+  than looking identical, and Swap turns it over. Flipping it is a one-line
+  change in TimeCalculatorForm.Recalculate if Stephen wants the prose instead.
 
 - 2026-12-06 (git, GitHub, v1.10 released): Put the project under git for the
   first time and released v1.10. The repo had never been under version

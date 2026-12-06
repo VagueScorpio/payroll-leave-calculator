@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.10
+// Version: 1.11
 // File: src/Categories.cs
 //
 // The nine categories, their colours, and the shade maths.
@@ -26,11 +26,20 @@ namespace DecimalTimeCalculator
 
     internal static class Categories
     {
-        /// <summary>Order matters. It is the order the cards and chips appear in.</summary>
+        /// <summary>
+        /// Order matters. It is the order the cards and chips appear in.
+        ///
+        /// Set by Stephen on 2026-12-06, and read as rows of the four-column
+        /// grid: Vacation, HIL, CTO, SLS across the top, then Misc, SLF, LWOP
+        /// with Wellness filling the second row, and Bereavement last. The
+        /// grid reflows to 3, 2 or 1 column on a narrower window, so the rows
+        /// only line up this way at the full four columns.
+        /// </summary>
         public static readonly string[] Names =
         {
-            "Vacation", "HIL", "SLS", "SLF", "CTO",
-            "LWOP", "Wellness", "Bereavement", "Misc"
+            "Vacation", "HIL", "CTO", "SLS",
+            "Misc", "SLF", "LWOP", "Wellness",
+            "Bereavement"
         };
 
         public const int MaxHistory = 10;

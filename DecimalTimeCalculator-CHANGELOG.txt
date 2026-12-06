@@ -3,38 +3,122 @@ DECIMAL TIME CALCULATOR - CHANGELOG
 
 TABLE OF CONTENTS
 -----------------
-1. v1.10 - Windows desktop edition in C#, audits and hardening
+1. v1.11 - Category order changed, and a time calculator window
    1.1 What changed
    1.2 Why
    1.3 How
    1.4 Known limits
-2. v1.5 - Export History and Import History replace Save
+2. v1.10 - Windows desktop edition in C#, audits and hardening
    2.1 What changed
    2.2 Why
    2.3 How
    2.4 Known limits
-3. v1.4 - Multiply and divide, numbers under 1, export and import
+3. v1.5 - Export History and Import History replace Save
    3.1 What changed
    3.2 Why
    3.3 How
    3.4 Known limits
-4. v1.3 - Version added to the app file
+4. v1.4 - Multiply and divide, numbers under 1, export and import
    4.1 What changed
    4.2 Why
    4.3 How
-5. v1.2 - Color coding
+   4.4 Known limits
+5. v1.3 - Version added to the app file
    5.1 What changed
    5.2 Why
    5.3 How
-6. v1.1 - Multi-category layout
+6. v1.2 - Color coding
    6.1 What changed
    6.2 Why
    6.3 How
-   6.4 Known limits
-7. v1.0 - Baseline (single calculator)
+7. v1.1 - Multi-category layout
+   7.1 What changed
+   7.2 Why
+   7.3 How
+   7.4 Known limits
+8. v1.0 - Baseline (single calculator)
 
 
-1. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING
+1. v1.11 - CATEGORY ORDER CHANGED, AND A TIME CALCULATOR WINDOW
+===============================================================
+
+Editions touched: C#. Rust and Python are still not started.
+
+1.1 What changed
+----------------
+- The nine category cards are in a new order, which Stephen set. Read as
+  rows of the four-column grid it is:
+    Vacation, HIL, CTO, SLS
+    Misc, SLF, LWOP, Wellness
+    Bereavement
+  Nothing else about the cards changed: same colours, same totals, same
+  histories and notes. The summary bar follows the same order, because it
+  is built from the same list.
+- Added Tools > Time Calculator, a second window for working out the gap
+  between two clock times.
+    - Two boxes take a time in 12-hour or 24-hour form: 10:47 am, 2:24 pm,
+      14:13, and also 1413 or 947 with no colon. A 24-hour time ignores any
+      am or pm written after it.
+    - A read-only box shows the difference as hours and minutes.
+    - A second read-only box shows that same difference in decimal time,
+      using the same bucketing as every total in the main window.
+    - A Swap button exchanges the two times.
+    - A Copy button puts the decimal value on the clipboard.
+    - A history box lists each calculation: both times, the difference, and
+      the decimal. It has its own Copy and Clear buttons.
+- The window is resizable and can be moved anywhere. It is not modal, so
+  the main window stays usable while it is open, and opening it a second
+  time brings the existing one forward rather than starting another.
+
+1.2 Why
+-------
+- The card order now matches the order Stephen works through leave types,
+  so the common ones are on the first row.
+- Leave is often worked out from a start and an end time written on a
+  timesheet, and converting that to decimal by hand is where mistakes get
+  made. Doing it in the app means the same rounding rules apply as the
+  totals use, rather than a mental approximation.
+
+1.3 How
+-------
+- The order lives in one array in Categories.cs, which both the grid and
+  the summary bar read, so one edit moved both.
+- The parity tests now pin the whole order rather than only its first and
+  last entry. That check caught this change when it was made, which is
+  what it is for.
+- Clock parsing is in its own file, ClockTime.cs, with no WinForms in it.
+  That keeps it in the shared engine file list, so the parity tests can
+  exercise the rules without standing up a window. 36 new checks cover the
+  12-hour and 24-hour forms, midnight and noon, a suffix on a 24-hour
+  time, the refusals, and the signed gap.
+- The decimal box calls TimeMath.MinutesToDecimalTime, the same function
+  the cards use. It floors to the 6-minute block, so 2:05 is 2.0 and not
+  2.1, and a small negative shows as 0.0 rather than -0.1.
+- An hour of 13 to 23, or an hour of 0, can only be a 24-hour time, and
+  that is what decides whether a suffix is ignored. A bare 1 to 12 with no
+  suffix is read as the clock shows it, so 2:24 is the morning.
+- The difference is the first box minus the second, and it is signed. Put
+  the earlier time first and it reads as a negative rather than silently
+  looking the same as the other way round. Swap turns it over.
+- Both Copy buttons handle the clipboard being held by another program,
+  and say so in the window rather than failing.
+- Tools is a new top-level menu. Its access key was checked against File,
+  Settings and Help first, after an audit found a duplicate in Settings.
+
+1.4 Known limits
+----------------
+- The user manual is still the v1.10 one. Its screenshots show the old
+  card order and it does not document Tools > Time Calculator.
+- The time calculator's history is not saved. It is cleared when the
+  window closes, and it is not part of the export or import file.
+- Times are a clock position, not a date. Two times are compared within
+  one day, so a shift that runs past midnight reads as a negative rather
+  than as the hours worked.
+- The new window was built and its rules tested, but it was not opened and
+  looked at on screen for this release.
+
+
+2. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING
 ==============================================================
 
 This entry covers v1.8, v1.9 and v1.10 together. All three were made on
@@ -42,7 +126,7 @@ This entry covers v1.8, v1.9 and v1.10 together. All three were made on
 its layout reworked, then audited twice, and the version moved up at each
 stage. Editions touched: C# (new). Rust and Python are not started.
 
-1.1 What changed
+2.1 What changed
 ----------------
 - The app is now a Windows desktop program. The C# edition is WinForms on
   .NET Framework 4.8, built as a single .exe. End users install nothing:
@@ -96,7 +180,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Added the v1.10 user manual, 28 pages, with seven screenshots of the
   running program. The build script stages it into the build folder.
 
-1.2 Why
+2.2 Why
 -------
 - The web page needed a browser, and the Windows machines this runs on
   should not need anything installed at all.
@@ -108,7 +192,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   Everything they found was reachable by ordinary typing, not by unusual
   input, so all of it was fixed rather than noted.
 
-1.3 How
+2.3 How
 -------
 - The project is an SDK-style .csproj targeting net48. The dev machine
   needs the .NET SDK; the finished .exe does not. Release builds suppress
@@ -148,7 +232,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The parity values are generated by running the v1.5 engine in a real
   browser and are never written by hand.
 
-1.4 Known limits
+2.4 Known limits
 ----------------
 - Only the C# edition exists. The Rust and Python folders are empty, so
   the cross-edition file checks cannot be run yet.
@@ -162,10 +246,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   properties. Session files are unaffected, as they start with the date.
 
 
-2. v1.5 - EXPORT HISTORY AND IMPORT HISTORY REPLACE SAVE
+3. v1.5 - EXPORT HISTORY AND IMPORT HISTORY REPLACE SAVE
 ========================================================
 
-2.1 What changed
+3.1 What changed
 ----------------
 - Removed the "Save history and notes" button. The page no longer
   saves anything to the browser.
@@ -188,12 +272,12 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Version is now v1.5 in the file name, top comment, meta tag, page
   title, and on-screen label.
 
-2.2 Why
+3.2 Why
 -------
 - A single file you control is easier to keep, move, and back up than
   data held inside one browser.
 
-2.3 How
+3.3 How
 -------
 - Export History uses the browser's Save As window where it exists
   (Chrome and Edge). The file is written to the folder and name you pick.
@@ -206,7 +290,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The leave-page warning text is written by the browser. The page
   cannot change it.
 
-2.4 Known limits
+3.4 Known limits
 ----------------
 - Firefox and Safari cannot show a Save As window from a web page. If
   you want a folder prompt there, turn on the browser setting that asks
@@ -215,10 +299,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   opens. Use Import History to load a file.
 
 
-3. v1.4 - MULTIPLY AND DIVIDE, NUMBERS UNDER 1, EXPORT AND IMPORT
+4. v1.4 - MULTIPLY AND DIVIDE, NUMBERS UNDER 1, EXPORT AND IMPORT
 =================================================================
 
-3.1 What changed
+4.1 What changed
 ----------------
 - Every calculator can now multiply and divide as well as add and
   subtract. Use x, X, or the multiplication sign for multiply, and /
@@ -250,7 +334,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Version is now v1.4 in the file name, top comment, meta tag, page
   title, and on-screen label.
 
-3.2 Why
+4.2 Why
 -------
 - Leave calculations need scaling (for example, a half day, or a
   split across several days), not only adding and subtracting.
@@ -258,7 +342,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Export and import give a copy of the data that does not depend on
   one browser, one computer, or one file name.
 
-3.3 How
+4.3 How
 -------
 - Times are converted to minutes from the typed text, so .9 and 0.9
   give the same 54 minutes without floating point errors.
@@ -274,7 +358,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   marks the page as having unsaved changes so the exit prompt still
   applies. Press Save to keep imported data in the browser.
 
-3.4 Known limits
+4.4 Known limits
 ----------------
 - Dividing or multiplying by a time (for example 4.5 / 1.5 to count
   1.5-hour blocks) is not supported. The number after x or / is
@@ -285,10 +369,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   (the breakdown line shows the exact minutes).
 
 
-4. v1.3 - VERSION ADDED TO THE APP FILE
+5. v1.3 - VERSION ADDED TO THE APP FILE
 =======================================
 
-4.1 What changed
+5.1 What changed
 ----------------
 - The app file is now named with its version: time_calculator-v1.3.html
   (it was time_calculator.html).
@@ -298,12 +382,12 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The page title and on-screen version label now read v1.3.
 - No calculation, layout, color, or save behavior changed.
 
-4.2 Why
+5.2 Why
 -------
 - The version should be visible in the file itself, not only in the
   zip name, so any copy of the file can be identified on its own.
 
-4.3 How
+5.3 How
 -------
 - The version appears in four places in the HTML: the top comment,
   the meta tag, the page title, and the label next to the heading.
@@ -312,10 +396,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   separate file instead of overwriting the previous one.
 
 
-5. v1.2 - COLOR CODING
+6. v1.2 - COLOR CODING
 ======================
 
-5.1 What changed
+6.1 What changed
 ----------------
 - Each of the nine categories now has its own color, used on the
   card header, the card border, and its chip in the summary bar:
@@ -331,7 +415,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   colored left edge, so they match their cards at a glance.
 - Version label updated to v1.2.
 
-5.2 Why
+6.2 Why
 -------
 - With nine calculators on screen, color makes it faster to find a
   category and to tell the total, history, and notes apart.
@@ -339,7 +423,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   so once learned they work everywhere. The category color is the only
   thing that changes from card to card.
 
-5.3 How
+6.3 How
 -------
 - Added a palette in the script with one base color per category.
   Lighter and darker shades are calculated from that base color and
@@ -350,10 +434,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - No calculation, save, or history logic changed.
 
 
-6. v1.1 - MULTI-CATEGORY LAYOUT
+7. v1.1 - MULTI-CATEGORY LAYOUT
 ===============================
 
-6.1 What changed
+7.1 What changed
 ----------------
 - Replaced the single calculator with nine independent calculators:
   Vacation, HIL, SLS, SLF, CTO, LWOP, Wellness, Bereavement, Misc.
@@ -373,14 +457,14 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Added a check that rejects more than one digit after the decimal
   point (for example 4.65) instead of silently rounding it.
 
-6.2 Why
+7.2 Why
 -------
 - Each leave type needs its own running total, history, and notes,
   and all of them need to be checked side by side.
 - The keypad was not needed for typed entry, so it was removed.
 - Rounding 4.65 to 4.7 without a warning could produce wrong totals.
 
-6.3 How
+7.3 How
 -------
 - Calculator logic (decimal time to minutes and back, bucket floor)
   is unchanged from v1.0 and is reused by every category.
@@ -392,7 +476,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   you press Save first.
 - Expressions are not saved. Only history and notes are.
 
-6.4 Known limits
+7.4 Known limits
 ----------------
 - The exit prompt uses the browser's own wording. A web page cannot
   change that text or add a "Save" button to it.
@@ -402,7 +486,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   different location by some browsers, which would start with no saved data.
 
 
-7. v1.0 - BASELINE (SINGLE CALCULATOR)
+8. v1.0 - BASELINE (SINGLE CALCULATOR)
 ======================================
 - One decimal time calculator with an expression box, keypad,
   result, breakdown, shared history, and a minute-to-decimal
