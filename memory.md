@@ -7,9 +7,13 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Current app version: v1.11, built and tested 2026-12-06. NOT released yet:
-  no tag, no GitHub release, no dist zip. The code is pushed to main.
-- Last released app version: v1.10, released 2026-12-06 on GitHub (see below).
+- Current app version: v1.11, RELEASED 2026-12-06. Tag `v1.11`, GitHub
+  release published with four assets: the .exe, its .exe.config, the manual
+  .docx, and `DecimalTimeCalculator-v1.11.zip`. The published .exe was
+  checked by hash against the local build and matches.
+  https://github.com/VagueScorpio/payroll-leave-calculator/releases/tag/v1.11
+- Previous release: v1.10, also 2026-12-06, the first release made in this
+  repo.
 - Earlier history: v1.7 was the last version built outside this repo, in
   claude.ai chats.
   - v1.7 Windows edition: C# WinForms, compiled with the built-in .NET
@@ -23,9 +27,10 @@ where things stand, what was decided, and what is still open.
   their fixes landed. The changelog gap that was holding the release back is
   now closed: one entry covers v1.8-v1.10.
 - Next app version: v1.12.
-- No `dist\` zip was made for v1.10. The GitHub release carries the loose
-  files instead: the .exe, its .exe.config, and the manual .docx. Decide
-  whether the zip is still wanted before the next release.
+- Release assets: v1.11 settled the open question left by v1.10. The release
+  carries BOTH the zip the release skill asks for AND the loose files, so
+  someone who wants only the program clicks one .exe and never opens an
+  archive. Keep doing both.
 - Repo root: `C:\Users\eliwa\Claude Code Projects\Payroll-Leave-Calculator`
   (Windows dev machine, path has spaces).
 - Under git since 2026-12-06, pushed to
@@ -38,7 +43,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | written, builds, tested, audited | 1.11 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | released | 1.11 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -177,7 +182,24 @@ where things stand, what was decided, and what is still open.
   docx-js route fails at the first require. Pandoc (C:/Program Files/Pandoc)
   and Word via COM are both available. Write Markdown, convert with
   `pandoc in.md -o out.docx --toc --toc-depth=2`, then open it through Word COM
-  to refresh the table of contents and export a PDF for checking.
+  to refresh the table of contents and export a PDF for checking. Word COM
+  throws RPC_E_DISCONNECTED on ComputeStatistics after ExportAsFixedFormat;
+  the save and the PDF are both already done by then, so check the files
+  rather than trusting the exit code. The PDF cannot be viewed here either
+  (no poppler): read the .docx back with `pandoc file.docx -t plain` instead,
+  which also proves the table of contents picked up real page numbers.
+
+- Capturing the app's windows for the manual: use PrintWindow, not a screen
+  grab. `PrintWindow(hwnd, hdc, 2)` asks the window to draw itself, so
+  nothing on top of it gets into the picture and no window has to be moved
+  or minimised first. A plain CopyFromScreen caught the Claude window lying
+  over the app. Two traps. The capturing process must stay DPI-UNAWARE, or
+  GetWindowRect returns physical pixels while this DPI-unaware app still
+  draws at logical size, leaving black slack in the bitmap. And PrintWindow
+  leaves anything it did not draw as pure black, so trim black rows and
+  columns from the edges afterwards; that also removes the invisible resize
+  border Windows keeps outside a sizable window. The working script lives in
+  the session scratchpad only - rewrite it when needed, it is about 60 lines.
 
 - The version series is 1.8, 1.9, 1.10, 1.11 ... with a two-digit minor, not
   1.9 then 2.0. .NET compares version numbers component by component, so
@@ -276,6 +298,28 @@ where things stand, what was decided, and what is still open.
   node is NOT installed on this machine; use the browser pane instead.
 
 ## Session log (newest first)
+
+- 2026-12-06 (v1.11 released): Released v1.11, tag and all. Work done after
+  the on-screen check and the two layout fixes: amended the v1.11 changelog
+  entry so it records the layout faults and no longer claims the manual is
+  stale or the window unseen; rewrote the manual as
+  DecimalTimeCalculator-Manual-v1.11.md/.docx with a new chapter 12 on the
+  Time Calculator and chapters 12-24 renumbered to 13-25; retook ALL NINE
+  figures from the running v1.11 with PrintWindow (see Gotchas), two of them
+  new; rebuilt; made dist\DecimalTimeCalculator-v1.11.zip; tagged v1.11 and
+  published the GitHub release with the zip plus the loose .exe, .exe.config
+  and manual.
+
+  Verified rather than assumed: the published .exe has the same SHA-256 as
+  the local build, no source file is newer than the .exe, FileVersion reads
+  1.11.0.0, and the rebuilt docx reads back with real page numbers in its
+  table of contents.
+
+  Not done: the Rust and Python editions still do not exist, so the bundle
+  carries an EDITIONS-NOT-BUILT.txt saying so. The two things the manual
+  lists as never tested by running - the two-minute autosave timer firing on
+  its own, and File > Open Autosave Folder - are still untested, and are
+  named in the release notes as such.
 
 - 2026-12-06 (v1.11: card order and the time calculator): Two things Stephen
   asked for. The card order is now Vacation, HIL, CTO, SLS / Misc, SLF, LWOP,
