@@ -322,12 +322,19 @@ where things stand, what was decided, and what is still open.
   hand with real mouse clicks: Copy, Copy history, Clear history, Close, and
   reopening from the menu. 1494 checks still pass.
 
-  Still open: each field box shows a few pixels of grey panel under it,
-  because a single-line TextBox will not grow to the 26px BorderPanel that
-  Wrap puts round it. Cosmetic only, and it does not happen in the main
-  window's cards. The v1.10 manual is also now wrong in two ways - its
-  screenshots show the old card order, and it does not mention the new menu.
-  And v1.11 is not released: no tag, no GitHub release.
+  A second, cosmetic fault was found in the same look and also fixed: every
+  field box showed a few pixels of grey under it. A single-line TextBox sizes
+  itself to its font and will not grow, so docking it into the 26px
+  BorderPanel filled only the top and left the panel's own colour, which is
+  the BORDER colour, showing through. Wrap now gives the panel an inner face
+  in the box's own colour, centres the box in it at its natural height with a
+  5px inset, and focuses the box when the margin is clicked so the inset is
+  not dead ground. The fields now read as proper bordered inputs, matching
+  the main window's cards.
+
+  Still open: the v1.10 manual is now wrong in two ways - its screenshots
+  show the old card order, and it does not mention the new menu. And v1.11 is
+  not released: no tag, no GitHub release.
 
   One thing in the request contradicted itself and was resolved by following
   the worked example rather than the prose. The words say "subtract the first

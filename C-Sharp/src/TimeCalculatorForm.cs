@@ -297,13 +297,44 @@ namespace DecimalTimeCalculator
         /// cards in the main window do.</summary>
         private static BorderPanel Wrap(Control box, int x, int y, int width)
         {
+            const int Height = 26;
+            const int Inset = 5;
+
             BorderPanel border = new BorderPanel(Categories.Line)
             {
-                Bounds = new Rectangle(x, y, width, 26),
+                Bounds = new Rectangle(x, y, width, Height),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            box.Dock = DockStyle.Fill;
-            border.Controls.Add(box);
+
+            // A single-line TextBox sizes itself to its font and will not grow
+            // past it, so docking the box straight into the border panel filled
+            // only the top and left the panel's own colour showing underneath
+            // as a grey strip. The panel gets a face in the box's colour, and
+            // the box sits in the middle of that face, which is how
+            // CategoryCard centres the expression box inside its row.
+            Panel face = new Panel
+            {
+                Bounds = new Rectangle(1, 1, width - 2, Height - 2),
+                Dock = DockStyle.Fill,
+                BackColor = box.BackColor
+            };
+            border.Controls.Add(face);
+
+            // Parent first, then place, then anchor. An anchor keeps whatever
+            // gap it finds when it is set, so the face has to be its real size
+            // by then. Same trap as the one at the end of the constructor.
+            face.Controls.Add(box);
+            box.SetBounds(
+                Inset,
+                (face.ClientSize.Height - box.Height) / 2,
+                face.ClientSize.Width - Inset * 2,
+                box.Height);
+            box.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            // The face is now wider than the box, so a click on the margin
+            // would otherwise land on dead ground.
+            face.Click += delegate { box.Focus(); };
+
             return border;
         }
 
