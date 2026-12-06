@@ -251,6 +251,17 @@ where things stand, what was decided, and what is still open.
 - WinForms: setting Width, Height or ClientSize in a constructor fires the
   resize handlers before the child controls exist. Guard layout with a
   `_built` flag or it throws a NullReferenceException on startup.
+- WinForms, the same trap from the other side: setting ClientSize AFTER the
+  anchored controls are added is just as wrong. An Anchor measures the gap to
+  the form's edge at the moment it is set, so every control ends up measured
+  against the DEFAULT client size, 284 x 261 for the default 300 x 300 form.
+  Growing the form to the real size then drags anchored controls that far
+  past the edge, and no amount of resizing brings them back, because the bad
+  gap is what the anchor preserves. Found 2026-12-06 in TimeCalculatorForm:
+  one button cut off on the right, three pushed clean off the bottom. Set
+  ClientSize before anything anchored goes in, or assign the Anchors after
+  the size is final. Symptom to watch for: controls that stay off-screen no
+  matter how large the window is made.
 - Testing a desktop app with computer-use on this machine: a Chrome window
   sits invisibly over roughly x 996-1518 of the screen and swallows clicks
   there. Screenshots do not show it. Move the app window left before clicking
@@ -279,12 +290,29 @@ where things stand, what was decided, and what is still open.
   paths, the .csproj and the no-SDK script's ENGINE list. 36 new checks, so
   1494 pass with 0 failures. The .exe reports 1.11.0.0 and starts.
 
-  NOT done, and worth picking up: the window was never looked at on screen.
-  The computer-use access card timed out with no answer, so the layout,
-  the resize behaviour and the buttons are unverified by eye. The v1.10
-  manual is also now wrong in two ways - its screenshots show the old card
-  order, and it does not mention the new menu. And v1.11 is not released:
-  no tag, no GitHub release.
+  Checked on screen later the same day. The card order is right in both the
+  grid and the summary chips. Every behaviour of the time calculator works:
+  2:00 pm less 12:00 pm gives 2:00 and 2.0; Swap turns it to -2:00 and -2.0
+  in the negative red; "14:13 am" ignores the stray am as the spec requires;
+  5:13 buckets to 5.2; a bad time shows the hint and blanks both results;
+  Enter logs newest first; Copy puts "-2.0" on the clipboard and Copy history
+  puts both lines on it; Clear history confirms, default No, and clears.
+
+  BUT the window's layout is broken, and it is one bug. The anchored controls
+  capture their offsets against the form's DEFAULT client size (284 x 261,
+  which is what Size 300 x 300 leaves), because TimeCalculatorForm sets
+  ClientSize at the END of the constructor, after every control is added.
+  Setting it to 332 x 551 then shifts everything by +48 across and +290 down.
+  Measured on the running window: the Copy button sits at x 574-638 in a
+  604-wide client, so it is cut off, and Copy history / Clear history / Close
+  sit at y 1030-1056, a few hundred pixels below the bottom edge - invisible
+  at any window size, because the bad offset is baked into the anchor. Both
+  were reached only through their Alt mnemonics. Fix: set ClientSize before
+  the anchors are established, or assign every Anchor after ClientSize. This
+  is the same family as the existing "_built flag" gotcha, seen from the
+  other side. The v1.10 manual is also now wrong in two ways - its
+  screenshots show the old card order, and it does not mention the new menu.
+  And v1.11 is not released: no tag, no GitHub release.
 
   One thing in the request contradicted itself and was resolved by following
   the worked example rather than the prose. The words say "subtract the first
