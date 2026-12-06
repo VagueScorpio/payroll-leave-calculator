@@ -44,9 +44,19 @@ namespace DecimalTimeCalculator
 
         private readonly List<string> _history = new List<string>();
 
+        // Controls waiting to be put on the form. Nothing is parented until
+        // the end of the constructor, once ClientSize is its final size. See
+        // the note on Hold for why that matters.
+        private readonly List<Control> _pending = new List<Control>();
+
         public TimeCalculatorForm()
         {
             Text = "Time Calculator";
+            // Every size in this file is a real pixel count, the same way
+            // MainForm and CategoryCard work. Without this the framework is
+            // free to rescale the children out from under the hand-built
+            // layout below.
+            AutoScaleMode = AutoScaleMode.None;
             // Sizable, so it can be dragged about and resized as asked.
             FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = false;
@@ -66,12 +76,12 @@ namespace DecimalTimeCalculator
 
             y += AddFieldLabel("First time", Pad, y, inner);
             _firstBox = MakeTimeBox("10:47 am", Pad, y, inner);
-            Controls.Add(Wrap(_firstBox, Pad, y, inner));
+            Hold(Wrap(_firstBox, Pad, y, inner));
             y += 26 + 8;
 
             y += AddFieldLabel("Second time", Pad, y, inner);
             _secondBox = MakeTimeBox("2:24 pm  or  14:13", Pad, y, inner);
-            Controls.Add(Wrap(_secondBox, Pad, y, inner));
+            Hold(Wrap(_secondBox, Pad, y, inner));
             y += 26 + 8;
 
             Button swap = new Button
@@ -82,7 +92,7 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
             swap.Click += SwapClicked;
-            Controls.Add(swap);
+            Hold(swap);
             y += 26 + 10;
 
             // Not given a fixed height: a wrapping label measured at a fixed
@@ -96,7 +106,7 @@ namespace DecimalTimeCalculator
                 Bounds = new Rectangle(Pad, y, inner, 32),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            Controls.Add(_message);
+            Hold(_message);
             y += 32 + 4;
 
             y += AddSectionLabel("Difference", Pad, y, inner);
@@ -104,13 +114,13 @@ namespace DecimalTimeCalculator
 
             y += AddFieldLabel("Hours and minutes", Pad, y, inner);
             _gapBox = MakeReadOnlyBox(Pad, y, inner);
-            Controls.Add(Wrap(_gapBox, Pad, y, inner));
+            Hold(Wrap(_gapBox, Pad, y, inner));
             y += 26 + 8;
 
             y += AddFieldLabel("Decimal time", Pad, y, inner);
             int copyWidth = 64;
             _decimalBox = MakeReadOnlyBox(Pad, y, inner - copyWidth - 6);
-            Controls.Add(Wrap(_decimalBox, Pad, y, inner - copyWidth - 6));
+            Hold(Wrap(_decimalBox, Pad, y, inner - copyWidth - 6));
             _copyDecimal = new Button
             {
                 Text = "&Copy",
@@ -119,7 +129,7 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
             _copyDecimal.Click += CopyDecimalClicked;
-            Controls.Add(_copyDecimal);
+            Hold(_copyDecimal);
             y += 26 + 12;
 
             y += AddSectionLabel("History", Pad, y, inner);
@@ -133,7 +143,7 @@ namespace DecimalTimeCalculator
                 Bounds = new Rectangle(Pad, y, inner, 18),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            Controls.Add(hint);
+            Hold(hint);
             y += 20;
 
             _historyBox = new TextBox
@@ -159,7 +169,7 @@ namespace DecimalTimeCalculator
             };
             historyBorder.Controls.Add(_historyBox);
             _historyBox.Dock = DockStyle.Fill;
-            Controls.Add(historyBorder);
+            Hold(historyBorder);
             y += 120 + 8;
 
             _copyHistory = new Button
@@ -170,7 +180,7 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
             _copyHistory.Click += CopyHistoryClicked;
-            Controls.Add(_copyHistory);
+            Hold(_copyHistory);
 
             _clearHistory = new Button
             {
@@ -180,7 +190,7 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
             _clearHistory.Click += ClearHistoryClicked;
-            Controls.Add(_clearHistory);
+            Hold(_clearHistory);
 
             Button close = new Button
             {
@@ -190,12 +200,25 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
             };
             close.Click += CloseClicked;
-            Controls.Add(close);
+            Hold(close);
 
             y += 26 + Pad;
 
             ClientSize = new Size(Width, y);
             MinimumSize = new Size(Width + 16, y + 38);
+
+            // Only now, with the form at its real size, do the controls go on.
+            // An Anchor measures its gap to the edge of the form the moment the
+            // control is parented, and it keeps that gap for ever after. Adding
+            // them earlier measured every one of them against the default
+            // 284 x 261 client a 300 x 300 form starts with, and growing the
+            // form to 332 x 551 then dragged them 48 across and 290 down. The
+            // Copy button went off the right edge and the three buttons under
+            // the history went off the bottom, where no amount of resizing
+            // could bring them back, because the wrong gap is exactly what the
+            // anchor preserves. Keep this line last.
+            Controls.AddRange(_pending.ToArray());
+            _pending.Clear();
 
             Recalculate();
             UpdateHistoryBox();
@@ -203,9 +226,19 @@ namespace DecimalTimeCalculator
 
         // ---- building blocks -------------------------------------------------
 
+        /// <summary>
+        /// Queues a control instead of parenting it straight away. The whole
+        /// queue goes on at the end of the constructor, once the form is its
+        /// final size, so that anchors measure the gaps the layout intended.
+        /// </summary>
+        private void Hold(Control c)
+        {
+            _pending.Add(c);
+        }
+
         private int AddSectionLabel(string text, int x, int y, int width)
         {
-            Controls.Add(new Label
+            Hold(new Label
             {
                 Text = text,
                 Font = Theme.SansBold(12.5),
@@ -219,7 +252,7 @@ namespace DecimalTimeCalculator
 
         private int AddFieldLabel(string text, int x, int y, int width)
         {
-            Controls.Add(new Label
+            Hold(new Label
             {
                 Text = text,
                 Font = Theme.Sans(11.5),

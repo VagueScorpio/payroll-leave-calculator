@@ -261,7 +261,9 @@ where things stand, what was decided, and what is still open.
   one button cut off on the right, three pushed clean off the bottom. Set
   ClientSize before anything anchored goes in, or assign the Anchors after
   the size is final. Symptom to watch for: controls that stay off-screen no
-  matter how large the window is made.
+  matter how large the window is made. Fixed the same day by queueing the
+  controls and parenting them with one AddRange after ClientSize is set;
+  Rust and Python need the same care if they hand-build a layout.
 - Testing a desktop app with computer-use on this machine: a Chrome window
   sits invisibly over roughly x 996-1518 of the screen and swallows clicks
   there. Screenshots do not show it. Move the app window left before clicking
@@ -298,19 +300,32 @@ where things stand, what was decided, and what is still open.
   Enter logs newest first; Copy puts "-2.0" on the clipboard and Copy history
   puts both lines on it; Clear history confirms, default No, and clears.
 
-  BUT the window's layout is broken, and it is one bug. The anchored controls
-  capture their offsets against the form's DEFAULT client size (284 x 261,
-  which is what Size 300 x 300 leaves), because TimeCalculatorForm sets
-  ClientSize at the END of the constructor, after every control is added.
-  Setting it to 332 x 551 then shifts everything by +48 across and +290 down.
-  Measured on the running window: the Copy button sits at x 574-638 in a
-  604-wide client, so it is cut off, and Copy history / Clear history / Close
-  sit at y 1030-1056, a few hundred pixels below the bottom edge - invisible
-  at any window size, because the bad offset is baked into the anchor. Both
-  were reached only through their Alt mnemonics. Fix: set ClientSize before
-  the anchors are established, or assign every Anchor after ClientSize. This
-  is the same family as the existing "_built flag" gotcha, seen from the
-  other side. The v1.10 manual is also now wrong in two ways - its
+  The check did find a broken layout, now FIXED the same day. One bug caused
+  all of it. The anchored controls captured their offsets against the form's
+  DEFAULT client size (284 x 261, which is what Size 300 x 300 leaves),
+  because TimeCalculatorForm set ClientSize at the END of the constructor,
+  after every control was added. Setting it to 332 x 551 then shifted
+  everything +48 across and +290 down. Measured on the running window before
+  the fix: the Copy button at x 574-638 in a 604-wide client, so cut off, and
+  Copy history / Clear history / Close at y 1030-1056, hundreds of pixels
+  below the bottom edge, unreachable at any window size because the bad gap
+  is exactly what an anchor preserves. Both were reached only by Alt
+  mnemonic.
+
+  The fix holds the controls in a _pending list and parents them with one
+  Controls.AddRange AFTER ClientSize and MinimumSize are set, so every anchor
+  measures the gap the layout intended. TimeCalculatorForm also now sets
+  AutoScaleMode.None, matching MainForm and CategoryCard; that was not the
+  cause, but it was the only form in the edition without it. Measured after:
+  a 14px gap (exactly Pad) on the right and the bottom at the default size,
+  enlarged to 684 x 741, squashed to 984 x 549, and back again. Re-tested by
+  hand with real mouse clicks: Copy, Copy history, Clear history, Close, and
+  reopening from the menu. 1494 checks still pass.
+
+  Still open: each field box shows a few pixels of grey panel under it,
+  because a single-line TextBox will not grow to the 26px BorderPanel that
+  Wrap puts round it. Cosmetic only, and it does not happen in the main
+  window's cards. The v1.10 manual is also now wrong in two ways - its
   screenshots show the old card order, and it does not mention the new menu.
   And v1.11 is not released: no tag, no GitHub release.
 
