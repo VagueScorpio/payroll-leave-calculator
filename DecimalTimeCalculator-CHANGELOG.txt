@@ -104,18 +104,28 @@ Editions touched: C#. Rust and Python are still not started.
   and say so in the window rather than failing.
 - Tools is a new top-level menu. Its access key was checked against File,
   Settings and Help first, after an audit found a duplicate in Settings.
+- The new window's controls are put on the form only after its size is
+  final. An anchor keeps whatever gap it finds at the moment the control
+  is added, so adding them first measured every one of them against the
+  size an empty form starts at. That pushed the Copy button off the right
+  edge and the three buttons under the history off the bottom, where
+  resizing could not bring them back. Found by opening the window and
+  measuring it, and fixed before release.
+- Each field is a bordered panel with a face in the box's own colour and
+  the text box centred in it. A single-line text box sizes itself to its
+  font and will not grow, so putting it straight into the panel left the
+  panel's border colour showing underneath as a grey strip.
 
 1.4 Known limits
 ----------------
-- The user manual is still the v1.10 one. Its screenshots show the old
-  card order and it does not document Tools > Time Calculator.
 - The time calculator's history is not saved. It is cleared when the
   window closes, and it is not part of the export or import file.
 - Times are a clock position, not a date. Two times are compared within
   one day, so a shift that runs past midnight reads as a negative rather
   than as the hours worked.
-- The new window was built and its rules tested, but it was not opened and
-  looked at on screen for this release.
+- The two-minute autosave timer firing on its own, and File > Open
+  Autosave Folder, are still carried over from v1.10 as untested by
+  execution.
 
 
 2. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING

@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.10 — C# edition for Windows"
-date: "6 October 2026"
+subtitle: "User Manual — Software version 1.11 — C# edition for Windows"
+date: "6 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.10, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.11, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -23,7 +23,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.10 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.11 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -108,7 +108,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.10.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.11.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -121,7 +121,7 @@ There is no installer. The program is one file.
 - The **Autosave** tick box is clear, because autosave is off by default
 - The cursor is already in the Vacation expression box, ready for typing
 
-![**Figure 1.** The main window at full screen width, showing four columns. Vacation has a positive total and logged history, HIL shows a negative total in red, SLS shows an error message, and the chips along the top repeat every total.](figures/fig-main-window.png){width=6.5in}
+![**Figure 1.** The main window at full screen width, showing four columns. Vacation has a positive total and logged history, HIL shows a negative total in red, SLS shows an error message, and the chips along the top repeat every total.](manual-figures/fig-main-window.png){width=6.5in}
 
 ## What is created on disk, and when
 
@@ -154,20 +154,20 @@ The window has four areas, stacked top to bottom: the menu bar, the header, the 
 
 ## 7.1 Menu bar
 
-Three menus: **File**, **Settings** and **Help**. Each is described in full later.
+Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in full later. **Tools** holds a single item, **Time Calculator…**, which opens the second window described in section 12.
 
 ## 7.2 Header
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.10` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.11` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
 | Status line | Right, under the buttons | The saving state of your work |
 | Message line | Right, under the status line | The result of the last file action — which file was written, or why one failed |
 
-![**Figure 2.** The header. The Autosave tick box and Save Now button sit on the right, with the status line and the message line beneath them.](figures/fig-header.png){width=6.5in}
+![**Figure 2.** The header. The Autosave tick box and Save Now button sit on the right. The status line beneath them reads `Changes not exported yet`; the message line under it is empty, because no file has been written yet in this session.](manual-figures/fig-header.png){width=6.5in}
 
 ## 7.3 Summary bar
 
@@ -177,13 +177,23 @@ Clicking a chip scrolls that category's card into view and puts the cursor in it
 
 The number on a chip is grey when the card is empty, the category colour when the total is positive, and red when negative. If the expression is not valid, the chip shows the word **Error** in red.
 
-![**Figure 3.** The summary bar. Vacation shows a positive total in its own colour, HIL a negative one in red, SLS the word Error, and the untouched categories show 0.0 in grey.](figures/fig-summary-bar.png){width=6.5in}
+![**Figure 3.** The summary bar. Vacation shows a positive total in its own colour, HIL a negative one in red, SLS the word Error, and the untouched categories show 0.0 in grey.](manual-figures/fig-summary-bar.png){width=6.5in}
 
 The summary bar stays in place while the cards scroll, so totals are always visible.
 
 ## 7.4 The category cards
 
-Nine cards, in this fixed order: **Vacation, HIL, SLS, SLF, CTO, LWOP, Wellness, Bereavement, Misc**.
+Nine cards, in this fixed order: **Vacation, HIL, CTO, SLS, Misc, SLF, LWOP, Wellness, Bereavement**.
+
+At the full four-column width that reads as three rows:
+
+| Row | Cards |
+|-----|-------|
+| First | Vacation, HIL, CTO, SLS |
+| Second | Misc, SLF, LWOP, Wellness |
+| Third | Bereavement |
+
+The grid reflows to three, two or one column on a narrower window, so the rows only line up this way when four columns fit. The order itself never changes, and the summary bar follows it.
 
 The cards reflow to fit the window. At full screen width you see four across; narrow the window and they drop to three, then two, then one. Four columns is the maximum, so a very wide screen gives four comfortable columns rather than five thin ones.
 
@@ -197,7 +207,7 @@ Each card has five bands, top to bottom:
 | History | Cool grey | The word History, a **Clear history** link, and the logged results. Three visible; scroll for more. |
 | Note | Cream | The word Note and a small text box. Scrolls if you type more than fits. |
 
-![**Figure 4.** One card, showing all five bands: the coloured header, the expression box with its Clear button, the total with its breakdown line, the history, and the note.](figures/fig-card.png){width=3in}
+![**Figure 4.** One card, showing all five bands: the coloured header, the expression box with its Clear button, the total with its breakdown line, the history, and the note.](manual-figures/fig-card.png){width=3in}
 
 > **Note — colours carry meaning.** Each category has its own colour, used on its card header, its chip edge and its total. Red is never used as a category colour. Red always means either a negative total or an error message.
 
@@ -207,11 +217,11 @@ Two windows are available from the **Help** menu.
 
 **Reference table** shows the minute-to-decimal conversion in full, the same table printed in section 3 of this manual. Use it when you need to check which block a number of minutes falls into.
 
-![**Figure 6.** Help → Reference table.](figures/fig-reference-table.png){width=2.6in}
+![**Figure 6.** Help → Reference table.](manual-figures/fig-reference-table.png){width=2.6in}
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.10.](figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.11.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -222,7 +232,7 @@ Both windows have a single **Close** button. Neither changes anything.
 | Jump to a category | Click its chip in the summary bar |
 | See cards further down | Scroll the grid area; the header and summary bar stay put |
 | Move between boxes | **Tab** forward, **Shift+Tab** back |
-| Open a menu by keyboard | **Alt+F** File, **Alt+S** Settings, **Alt+H** Help |
+| Open a menu by keyboard | **Alt+F** File, **Alt+S** Settings, **Alt+T** Tools, **Alt+H** Help |
 | Choose a menu item | With the menu open, press the underlined letter |
 | Close a menu | **Escape** |
 | See more cards at once | Widen the window, up to four columns, or maximise it |
@@ -265,7 +275,7 @@ A sign is allowed straight after an operator: `4.5 x -1` gives `-4.5`. A trailin
 | `Can't divide by zero.` | You divided by nought. |
 | `That result is too large.` | The running total grew beyond what the program will handle. |
 
-![**Figure 5.** Left, a negative total shown in red with its breakdown. Right, an invalid entry: the error message replaces the total, and the chip above shows the word Error.](figures/fig-negative-and-error.png){width=6in}
+![**Figure 5.** The chips and the top of the first row. HIL shows a negative total in red with its breakdown, and SLS shows an invalid entry, where the error message replaces the total. The chips above repeat both, SLS as the word Error.](manual-figures/fig-negative-and-error.png){width=6.5in}
 
 **Common mistakes.** Expecting multiply to take a time. Expecting normal maths precedence. Typing `4.65` and expecting 4 hours 39 minutes.
 
@@ -381,7 +391,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.10",
+  "version": "1.11",
   "autosaveAtStartup": true
 }
 ```
@@ -454,9 +464,104 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 
 **Use.** Copying a saved file somewhere safe, or tidying old session files, which the program never deletes by itself.
 
-# 12. Files and Data
+# 12. The Time Calculator
 
-## 12.1 What the program writes, and where
+Leave is often written on a timesheet as a start and an end time. This window turns a pair of clock times into the gap between them, and then into decimal time, using the same rounding the cards use. It saves doing that conversion in your head, which is where mistakes are made.
+
+![**Figure 8.** The Time Calculator. Two clock times at the top, the difference in hours and minutes, the same difference in decimal with its Copy button, and the history below.](manual-figures/fig-time-calculator.png){width=3.2in}
+
+## 12.1 Opening and closing it
+
+Open it with **Tools → Time Calculator…**, or **Alt+T** then **T**.
+
+It is a separate window, not a box that blocks the program. The main window stays usable while it is open, and you can put the two side by side. The window can be moved anywhere and resized; it will not go smaller than its starting size, so nothing is ever cut off.
+
+Choosing the menu item again does not open a second copy. It brings the one you already have to the front.
+
+Close it with the **Close** button or the **X** in its title bar. Closing it does not affect the main window, and reopening gives you an empty one.
+
+## 12.2 Entering the two times
+
+Type a clock time into **First time** and another into **Second time**. The window works them out as you type; there is no button to press.
+
+| You can type | It is read as |
+|--------------|---------------|
+| `10:47 am` | 10:47 in the morning |
+| `2:24 pm` | 14:24 |
+| `14:13` | 14:13 |
+| `947` | 9:47 |
+| `1413` | 14:13 |
+| `12:00 am` | midnight |
+| `12:00 pm` | noon |
+
+Spaces and full stops are ignored, so `2.24 pm`, `2:24pm` and `2:24 p` all work.
+
+> **The am/pm rule.** A time already in 24-hour form ignores any `am` or `pm` written after it. `14:13 am` is 14:13, not an error. Only an hour of 1 to 12 can be changed by a suffix, because only those are ambiguous. An hour with no suffix is read exactly as written, so `2:24` is twenty-four minutes past two in the morning.
+
+## 12.3 The difference, and the same difference in decimal
+
+**Hours and minutes** shows the gap as `H:MM`.
+
+**Decimal time** shows that same gap in H.T form, bucketed the way every total in the main window is: rounded **down** to the nearest 6-minute block. A gap of 5:13 is `5.2`, because 13 minutes falls in the `.2` block, not `.3`.
+
+The difference is **the first box minus the second**. Put the later time first and the answer is positive:
+
+| First time | Second time | Difference | Decimal |
+|------------|-------------|------------|---------|
+| `2:00 pm` | `12:00 pm` | `2:00` | `2.0` |
+| `12:00 pm` | `2:00 pm` | `-2:00` | `-2.0` |
+| `14:13` | `09:00` | `5:13` | `5.2` |
+
+A negative answer is shown in red in both boxes, so the two orders never look alike. As in the main window, a gap of only a few minutes in the negative shows as `0.0` rather than `-0.1`.
+
+![**Figure 9.** The same two times entered the other way round, after pressing Swap. The difference and the decimal are both negative and shown in red.](manual-figures/fig-time-calculator-negative.png){width=3.2in}
+
+## 12.4 Swap the two times
+
+The **Swap the two times** button, or **Alt+W**, exchanges the contents of the two boxes. The answer turns over with them: `2:00` becomes `-2:00`. Use it when you have typed the times in the order they appear on a timesheet and want the positive figure.
+
+## 12.5 Copying a value
+
+The **Copy** button beside the decimal box, or **Alt+C**, puts that value on the clipboard on its own, ready to paste into a card's expression box or anywhere else. The window shows `Copied.` when it has worked.
+
+If another program is holding the clipboard, the window says so rather than failing silently.
+
+## 12.6 The history
+
+Press **Enter** in either time box to log the current calculation. Each line records both times, the difference and the decimal:
+
+```
+02:00 pm  -  12:00 pm  =  2:00    2.0
+```
+
+Newest is at the top. The box holds up to 50 lines and scrolls. Logging the same calculation twice in a row is ignored, the same rule the cards use.
+
+**Copy history**, or **Alt+H**, puts every line on the clipboard at once.
+
+**Clear history**, or **Alt+L**, empties it. It asks `Clear the time calculator history?` first, and **No** is the default, so pressing Enter by mistake does not lose anything.
+
+## 12.7 Messages in this window
+
+A problem with either box is reported under the Swap button, naming the box it applies to.
+
+| Message | What it means |
+|---------|---------------|
+| `First time: Enter a time.` | The other box has a time in it but this one is empty |
+| `First time: Use a time like 10:47 am, 2:24 pm, or 14:13.` | The text is not a clock time at all |
+| `First time: The hour must be 0 to 23.` | The hour part is out of range |
+| `First time: The minutes must be 00 to 59.` | The minute part is out of range |
+
+The same four appear as `Second time: …` for the lower box. While both boxes are still empty the window says nothing. When a time is not readable, both answer boxes go blank rather than showing a stale figure.
+
+## 12.8 What this window does not do
+
+- **Its history is not saved.** It is not written to the session file, it is not in an export, and it is gone when the window closes. Only the nine cards are saved.
+- **It does not add anything to a card.** Use **Copy** and paste the value into the card you want it in.
+- **Times are a clock position, not a date.** Both times are treated as being on the same day, so a shift running past midnight reads as a negative rather than as hours worked. Work out the two halves either side of midnight separately and add them.
+
+# 13. Files and Data
+
+## 13.1 What the program writes, and where
 
 | File | Where | When |
 |------|-------|------|
@@ -464,20 +569,20 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 | `Time Calculator Settings.json` | Beside the program | The moment you change Autosave at startup |
 | Your export files | Wherever you chose | When you use Export History |
 
-## 12.2 What is saved, and what is not
+## 13.2 What is saved, and what is not
 
 **Saved:** the history list and the note, for all nine categories.
 
 **Not saved:** whatever is currently typed in the expression boxes. Those always start empty. If a calculation matters, press **Enter** to log it to history first.
 
-## 12.3 The file format
+## 13.3 The file format
 
 All three kinds of file share one format, so any of them can be imported. It is ordinary text, readable in Notepad:
 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.10",
+  "version": "1.11",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -490,13 +595,13 @@ All three kinds of file share one format, so any of them can be imported. It is 
 
 History is listed newest first. The expression is stored exactly as you typed it. When importing, the version and time stamp are ignored, which is why files from older versions still load.
 
-## 12.4 Housekeeping
+## 13.4 Housekeeping
 
 The program never deletes its own files. Each run leaves one session file behind, so the autosave folder grows slowly. Delete old ones yourself via **File → Open Autosave Folder**.
 
 > **Caution — nothing can be undone.** There is no undo command, no recycle bin, and no backup of a previous save. Clearing a history, importing over your work, or overwriting an export is final.
 
-# 13. Settings Reference
+# 14. Settings Reference
 
 | Setting | Where | Default | Choices | Effect | Restart needed |
 |---------|-------|---------|---------|--------|----------------|
@@ -505,7 +610,7 @@ The program never deletes its own files. Each run leaves one session file behind
 
 > **Note.** These are the only settings. There are no hidden options, no configuration file you are expected to edit by hand, and no command-line switches.
 
-# 14. Keyboard and Shortcuts
+# 15. Keyboard and Shortcuts
 
 | Key | Where it works | What it does |
 |-----|---------------|--------------|
@@ -514,18 +619,26 @@ The program never deletes its own files. Each run leaves one session file behind
 | **Ctrl+S** | Anywhere | Save Now |
 | **Tab** | Anywhere | Moves to the next box |
 | **Shift+Tab** | Anywhere | Moves to the previous box |
-| **Alt+F** | Anywhere | Opens the File menu |
-| **Alt+S** | Anywhere | Opens the Settings menu |
-| **Alt+H** | Anywhere | Opens the Help menu |
+| **Alt+F** | Main window | Opens the File menu |
+| **Alt+S** | Main window | Opens the Settings menu |
+| **Alt+T** | Main window | Opens the Tools menu |
+| **Alt+H** | Main window | Opens the Help menu |
 | **Escape** | An open menu | Closes it without choosing |
+| **Enter** | A time box in the Time Calculator | Logs that calculation to its history |
+| **Alt+W** | Time Calculator | Swap the two times |
+| **Alt+C** | Time Calculator | Copy the decimal value |
+| **Alt+H** | Time Calculator | Copy history |
+| **Alt+L** | Time Calculator | Clear history |
 
-With a menu open, pressing the underlined letter chooses that item. For example **Alt+F** then **N** is Save Now; **Alt+F** then **E** is Export History.
+With a menu open, pressing the underlined letter chooses that item. For example **Alt+F** then **N** is Save Now; **Alt+F** then **E** is Export History; **Alt+T** then **T** opens the Time Calculator.
+
+**Alt+H** does two different things depending on which window is in front: the Help menu in the main window, Copy history in the Time Calculator. The two windows never have focus at the same time, so there is no clash in practice.
 
 > **Note.** There is no right-click menu anywhere in the program, no drag and drop, and no undo or redo. These were checked and are genuinely absent.
 
-# 15. Every Message, Explained
+# 16. Every Message, Explained
 
-## 15.1 The status line
+## 16.1 The status line
 
 | Message | Meaning |
 |---------|---------|
@@ -536,20 +649,21 @@ With a menu open, pressing the underlined letter chooses that item. For example 
 | `Exported at h:mm` | Export History wrote your chosen file |
 | `Imported <file name>` | That file was read into the window |
 
-## 15.2 The message line
+## 16.2 The message line
 
 The line under the status shows the outcome of the last file action — which file was written, how many categories were imported, or why something failed. Failure messages appear in red and include the reason reported by Windows.
 
-## 15.3 Boxes that ask a question
+## 16.3 Boxes that ask a question
 
 | When | Question | Your choices |
 |------|----------|--------------|
-| Clearing a history | `Clear the <category> history?` | **OK** empties it, **Cancel** leaves it |
+| Clearing a card's history | `Clear the <category> history?` | **OK** empties it, **Cancel** leaves it |
+| Clearing the Time Calculator history | `Clear the time calculator history?` | **Yes** empties it, **No** leaves it. **No** is the default. |
 | Importing a file | `Import <file>? This replaces the history and notes for <n> categories in this window.` | **OK** imports, **Cancel** stops |
 | Closing with unsaved work, autosave off | `Save your changes before closing?` | **Yes** saves and closes, **No** closes without saving, **Cancel** stays open |
 | Closing with autosave on and the save failing | `Autosave could not save your changes: … Close anyway and lose them?` | **Yes** closes and loses them, **No** stays open |
 
-# 16. Closing the Program
+# 17. Closing the Program
 
 | Situation | What happens |
 |-----------|--------------|
@@ -560,9 +674,9 @@ The line under the status shows the outcome of the last file action — which fi
 
 > **Note.** If you export your work, the program considers it safe and will not prompt on closing, even though this session's own file may be older than the export.
 
-# 17. Troubleshooting
+# 18. Troubleshooting
 
-## 17.1 My work was not there when I reopened the program
+## 18.1 My work was not there when I reopened the program
 
 **Likely cause.** The program does not reload the last session automatically. It always starts empty by design.
 
@@ -570,7 +684,7 @@ The line under the status shows the outcome of the last file action — which fi
 
 **Avoiding it.** Press Save Now before closing, and remember that getting work back is a deliberate import.
 
-## 17.2 Saving fails, saying the file is used by another process
+## 18.2 Saving fails, saying the file is used by another process
 
 **Likely cause.** Something is holding the file open — a backup tool, a sync folder such as OneDrive, or a second copy of this program.
 
@@ -578,7 +692,7 @@ The line under the status shows the outcome of the last file action — which fi
 
 **Avoiding it.** Keep the program somewhere not continuously synchronised, or close the second copy.
 
-## 17.3 Saving fails with a permission error
+## 18.3 Saving fails with a permission error
 
 **Likely cause.** The folder cannot be written to — commonly Program Files, inside a zip file, or a read-only network location.
 
@@ -586,13 +700,13 @@ The line under the status shows the outcome of the last file action — which fi
 
 **Avoiding it.** Choose a writable folder when you first place the program.
 
-## 17.4 The total shows an error while I am still typing
+## 18.4 The total shows an error while I am still typing
 
 **Likely cause.** An expression that stops at an operator is not yet complete. This is normal.
 
 **What to do.** Carry on typing. The error clears when the expression is complete.
 
-## 17.5 The answer is not what I expected from a multiplication
+## 18.5 The answer is not what I expected from a multiplication
 
 **Likely cause.** Either the value after multiply or divide is a plain number rather than a time, or the arithmetic ran left to right.
 
@@ -600,7 +714,7 @@ The line under the status shows the outcome of the last file action — which fi
 
 **Avoiding it.** Break complicated sums into separate steps and log each to history.
 
-## 17.6 I imported a file and lost what was on screen
+## 18.6 I imported a file and lost what was on screen
 
 **Likely cause.** Import replaces the history and note for every category found in the file. It does not merge.
 
@@ -608,19 +722,19 @@ The line under the status shows the outcome of the last file action — which fi
 
 **Avoiding it.** Export before importing whenever the current contents matter.
 
-## 17.7 A file will not import
+## 18.7 A file will not import
 
 **Likely cause.** It is not one of this program's files, or it is damaged, or it holds none of the nine category names.
 
 **What to do.** Read the message line, which says which. Files from this program, from its older versions back to 1.4, and from the other language editions all import.
 
-## 17.8 The newest file does not appear last in the folder
+## 18.8 The newest file does not appear last in the folder
 
 **Likely cause.** File Explorer sorts names as text, so `v1.10` sorts before `v1.9`. Session files are unaffected, as they begin with the date.
 
 **What to do.** Sort the folder by **Date modified** rather than by name.
 
-# 18. Best Practice
+# 19. Best Practice
 
 - Keep the program in a folder you own and can write to. Everything it saves goes beside it.
 - Press **Enter** to log any calculation that matters. Expressions left in the box are never saved.
@@ -631,7 +745,7 @@ The line under the status shows the outcome of the last file action — which fi
 - Tidy the autosave folder occasionally. The program never deletes anything.
 - Keep a copy of an important export somewhere other than the program's own folder.
 
-# 19. Frequently Asked Questions
+# 20. Frequently Asked Questions
 
 **Why does 4.6 mean four hours thirty-six minutes?**
 Because the digit after the point counts six-minute blocks, not fractions of an hour.
@@ -675,7 +789,7 @@ No. The nine are fixed.
 **Can I print?**
 No. Export the file and print it from another program if you need paper.
 
-# 20. Worked Examples
+# 21. Worked Examples
 
 ## Example 1 — Adding up a few part-days (basic)
 
@@ -766,7 +880,7 @@ No. Export the file and print it from another program if you need paper.
 
 **Common mistake.** Closing the program in frustration. With autosave off you would be asked first, but choosing **No** would lose the work.
 
-# 21. End-to-End Workflow
+# 22. End-to-End Workflow
 
 | Stage | What you do | How you know it worked |
 |-------|-------------|------------------------|
@@ -777,7 +891,7 @@ No. Export the file and print it from another program if you need paper.
 | Save | **Ctrl+S**, and **File → Export History** for a copy elsewhere | Status line reads **Saved at** or **Exported at** |
 | Finish | Close the window | Closes without asking, because nothing is unsaved |
 
-# 22. Quick Reference
+# 23. Quick Reference
 
 | Task | How |
 |------|-----|
@@ -801,7 +915,7 @@ No. Export the file and print it from another program if you need paper.
 - The program never reloads your work by itself; importing is deliberate
 - Nothing can be undone
 
-# 23. Glossary
+# 24. Glossary
 
 **Autosave** — A setting that writes this session's file every two minutes when something has changed.
 
@@ -835,19 +949,25 @@ No. Export the file and print it from another program if you need paper.
 
 **Tenth** — Another word for a block: one tenth of an hour, six minutes.
 
-# 24. Documentation Audit
+# 25. Documentation Audit
 
 This section records how the manual was produced and which statements rest on direct observation.
 
-## 24.1 Coverage
+## 25.1 Coverage
 
-Documented: the whole window; all three menus and every item in them; all nine cards and each of their five bands; the expression language and all six error messages; history behaviour; notes; saving; autosave; the startup setting; export; import; the file format; closing behaviour; every status and message string; keyboard shortcuts; and both Help windows.
+Documented: the whole window; all four menus and every item in them; all nine cards and each of their five bands; the expression language and all six error messages; history behaviour; notes; saving; autosave; the startup setting; export; import; the file format; closing behaviour; every status and message string; keyboard shortcuts; both Help windows; and the Time Calculator window with all of its buttons, rules and messages.
 
-## 24.2 About the screenshots
+## 25.2 About the screenshots
 
-All seven figures were captured from the running version 1.10 program on 6 October 2026, on Windows 11 at a screen width of 1516 pixels. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.10`, which is how to confirm a screenshot matches the version you are running.
+All nine figures were captured from the running version 1.11 program on 6 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.11`, and the About window in Figure 7 reads `Version 1.11`, which is how to confirm a screenshot matches the program you are running.
 
-## 24.3 Verified by running the program
+They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
+
+## 25.3 Verified by running the program
+
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.11. The second list was checked against version 1.11 itself.
+
+**Carried forward from version 1.10:**
 
 - Live totals, breakdown lines and chip colours, checked against the reference calculation engine
 - All six error messages, reproduced and read from the running window
@@ -864,36 +984,56 @@ All seven figures were captured from the running version 1.10 program on 6 Octob
 - Both Help windows, read and closed
 - Layout reflowing between four columns and three
 
-## 24.4 Partly verified
+**Checked against version 1.11:**
+
+- The card order, in the grid and in the summary bar, matching section 7.4
+- **Tools → Time Calculator** opening the window, and the menu item bringing the existing window forward instead of opening a second
+- `2:00 pm` less `12:00 pm` giving `2:00` and `2.0`, the worked example in section 12.3
+- `14:13` less `09:00` giving `5:13` and `5.2`, confirming the rounding goes down
+- `14:13 am` read as 14:13, the am/pm rule in section 12.2
+- A negative result showing `-2:00` and `-2.0` in red
+- Text that is not a time producing `First time: Use a time like 10:47 am, 2:24 pm, or 14:13.` and blanking both answer boxes
+- **Enter** logging a line, newest at the top, in the format shown in section 12.6
+- **Swap the two times**, by mouse and by **Alt+W**
+- **Copy** and **Copy history**, by mouse and by keyboard, with the clipboard contents read back and checked
+- **Clear history**, its confirmation, and **No** being the default
+- **Close**, and reopening from the menu
+- Every control staying inside the window at its starting size, enlarged, and made wide and short
+- The automated suite, 1494 checks, passing with no failures
+
+## 25.4 Partly verified
 
 - **The suggested export file name.** The format is set in the program and covered by its automated tests, but the name was not read back out of the Save As window during this documentation pass.
 - **Windows versions older than Windows 10.** Not tested.
 
-## 24.5 Not verified
+## 25.5 Not verified
 
 - **The two-minute autosave timer actually firing.** Autosave was confirmed through the saving code it shares with Save Now, and through closing behaviour, but no test waited two minutes for a timed save.
 - **File → Open Autosave Folder.** The command exists and is wired to open the folder in File Explorer, but it was not run during this documentation pass.
 - **Disk-full conditions, and network or removable drives.**
 
-## 24.6 Known limitations
+## 25.6 Known limitations
 
 - No undo anywhere in the program
 - Work is never reloaded automatically; importing is always deliberate
 - Expressions are not saved, only history and notes
 - Multiplying or dividing *by a time* is not supported; the value after those operators is always a plain number
-- The nine categories are fixed and cannot be renamed or added to
+- The nine categories are fixed and cannot be renamed, reordered by you, or added to
 - No printing, no search, no sorting and no filtering
 - Old session files are never cleaned up by the program
 - A long expression in a history entry is shortened with an ellipsis so the value stays visible
+- The Time Calculator's history is not saved, exported or imported
+- The Time Calculator compares two times within one day, so a shift past midnight reads as a negative
 
-## 24.7 Possible gaps
+## 25.7 Possible gaps
 
 - The wording of the autosave status messages has not been checked against version 1.7 of this program, which the project notes say should be the model for them.
 - The screenshots show the window at full screen width, where four columns fit. A narrower window showing three or two columns is not pictured.
 - No screenshot shows the Export or Import windows, which are standard Windows file dialogs rather than parts of this program.
+- The Time Calculator was not tested with the two times split across a date boundary, because the window has no concept of a date.
 
-## 24.8 Recommended follow-up
+## 25.8 Recommended follow-up
 
 - Run a session with autosave on for longer than two minutes and confirm the timed save and its message.
 - Run **File → Open Autosave Folder** and confirm it opens the right folder.
-- Reissue this manual alongside each release so the version on the title page always matches the program, and retake the screenshots so the version in the title bar matches too.
+- Reissue this manual alongside each release so the version on the title page always matches the program.
