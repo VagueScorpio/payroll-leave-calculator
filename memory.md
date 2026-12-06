@@ -7,23 +7,30 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Last released app version: v1.7 (built outside this repo, in claude.ai chats).
+- Last released app version: v1.10, released 2026-12-06 on GitHub (see below).
+- Earlier history: v1.7 was the last version built outside this repo, in
+  claude.ai chats.
   - v1.7 Windows edition: C# WinForms, compiled with the built-in .NET
     Framework 4 `csc.exe`, written to C# 5 syntax (no string interpolation,
     no `?.`), custom JSON reader/writer, no dependencies.
   - v1.7 Linux edition: Python 3 + Tkinter, PyInstaller build script.
     In this repo the Python edition targets Windows instead (see Decisions).
   - Both read and write the same JSON format.
-- Next app version: v1.10 (first release made in this repo). The C# edition is
-  written and tested at v1.10. It went v1.8 -> v1.9 -> v1.10 over 5-6 October
-  as the layout work, the audits and their fixes landed. Rust and Python are
-  still empty. That does NOT block a release: the release skill step 6 says to
-  note an edition that cannot be built here, and step 7 says the zip carries
-  "source plus build script if not built". The real gap to a v1.10 release is
-  the changelog and the zip, which are work, not blockers.
+- v1.10 was the first release made in this repo. The C# edition went
+  v1.8 -> v1.9 -> v1.10 over 5-6 October as the layout work, the audits and
+  their fixes landed. The changelog gap that was holding the release back is
+  now closed: one entry covers v1.8-v1.10.
+- Next app version: v1.11.
+- No `dist\` zip was made for v1.10. The GitHub release carries the loose
+  files instead: the .exe, its .exe.config, and the manual .docx. Decide
+  whether the zip is still wanted before the next release.
 - Repo root: `C:\Users\eliwa\Claude Code Projects\Payroll-Leave-Calculator`
   (Windows dev machine, path has spaces).
-- Repo status: C# edition complete and audited. Rust and Python folders empty.
+- Under git since 2026-12-06, pushed to
+  https://github.com/VagueScorpio/payroll-leave-calculator - PUBLIC, branch
+  `main`. Build output is gitignored and ships on the release instead.
+- Repo status: C# edition complete, audited and released. Rust and Python
+  folders empty, holding only a placeholder `.gitkeep`.
 
 ## Editions
 
@@ -45,6 +52,20 @@ where things stand, what was decided, and what is still open.
 | v1.7 Python source (.py, build_linux.sh) | still missing - ask Stephen |
 
 ## Decisions (newest first)
+
+- 2026-12-06: The GitHub repo is `VagueScorpio/payroll-leave-calculator` and it
+  is PUBLIC. Stephen's call. An earlier private repo of his, capitalised
+  `Payroll-Leave-Calculator`, was deleted by him and is gone; so is the stub
+  folder it was cloned into under OneDrive\Documents. Do not reference either.
+
+- 2026-12-06: Build output is NOT committed. `.gitignore` excludes `bin/`,
+  `obj/`, `C-Sharp/build/`, `*.pdb` and `dist/`. The shipping files are
+  attached to the GitHub release instead, so the repo stays source-only while
+  end users still get a single .exe to download.
+
+- 2026-12-06: One changelog entry covers v1.8-v1.10 rather than reconstructing
+  v1.6 and v1.7 (open question 0). Stephen's call. Those two were built outside
+  this repo and their history is not worth rebuilding from memory.md alone.
 
 - 2026-10-05: Notes must round trip byte for byte. Ordinary text and emoji are
   written as plain UTF-8; only a lone half of a character is escaped. This
@@ -101,10 +122,10 @@ where things stand, what was decided, and what is still open.
 
 ## Open questions (ask Stephen before the work that depends on them)
 
-0. The changelog at the repo root stops at v1.5. There are no entries for
-   v1.6 or v1.7, which were built outside this repo, nor for v1.8, v1.9 or
-   v1.10. Before releasing, ask Stephen whether he wants the v1.6/v1.7 history
-   reconstructed or a single entry covering the repo work from v1.8 on.
+0. CLOSED 2026-12-06: Stephen chose one entry covering v1.8-v1.10 rather than
+   reconstructing v1.6 and v1.7. That entry is written and the older entries
+   and the table of contents were renumbered to suit. v1.6 and v1.7 remain
+   absent on purpose, and the entry says so.
 
 1. CLOSED 2026-10-05: .NET Framework 4.8 with an SDK-style project, and
    Stephen installed .NET SDK 10.0.401. `build_windows.bat` is the real build
@@ -134,6 +155,16 @@ where things stand, what was decided, and what is still open.
 - Nothing at runtime, in any edition.
 
 ## Gotchas and lessons
+
+- Editing a Windows path inside a file from Git Bash: do not use `sed` with the
+  path in the command line. Two things bite at once. Git Bash collapses the
+  doubled backslashes before sed sees them, and GNU sed then reads the
+  remaining `\U` of `\Users` as its own "uppercase from here" operator, so
+  `C:\Users\eliwa\...` silently becomes `C:SERSELIWA...`. A quoted heredoc does
+  not save it. Use an editor tool that does literal string replacement, or a
+  language with real string handling. Note that python is NOT installed on this
+  machine either - `python3` resolves to the Microsoft Store stub, which prints
+  an install advert and exits. Verified 2026-12-06.
 
 - Producing a .docx on this machine: node is not installed, so the docx skill's
   docx-js route fails at the first require. Pandoc (C:/Program Files/Pandoc)
@@ -225,6 +256,28 @@ where things stand, what was decided, and what is still open.
   node is NOT installed on this machine; use the browser pane instead.
 
 ## Session log (newest first)
+
+- 2026-12-06 (git, GitHub, v1.10 released): Put the project under git for the
+  first time and released v1.10. The repo had never been under version
+  control; an unrelated, nearly empty repo of the same name had been created a
+  month earlier against a stub folder in OneDrive\Documents, and Stephen
+  deleted it before this session. Work done: wrote `.gitignore` so build
+  output stays out; corrected the repo root in CLAUDE.md and memory.md, which
+  both still named `C:\Users\swlod\...\Time Calculator` - the wrong user and
+  the wrong folder; wrote the v1.8-v1.10 changelog entry and renumbered the
+  rest; wrote the root README the project never had; created the public repo
+  and pushed two commits; tagged `v1.10` and published the release with the
+  .exe, the .exe.config and the manual attached. Verified rather than assumed:
+  the attached .exe reports FileVersion 1.10.0.0, and no source file is newer
+  than it, so the build matches the committed source. Left alone on purpose:
+  the app itself was not touched, so no version bump. Still open: a copy of the
+  whole project sits at
+  `OneDrive\Documents\Payroll-Leave-Calculator\Time Calculator`, 78 files,
+  strictly older than the working copy and with no unique files in it -
+  Stephen was asked whether to delete it. Also queued and NOT started: his
+  request to reorder the category heading boxes (Vacation, HIL, CTO, SLS on
+  the first row; Misc, SLF, LWOP on the second; Bereavement last) and to add a
+  Time-Hour-Minute calculator in a resizable child window off the menu bar.
 
 - 2026-10-06 (manual staging): The build script now stages the user manual
   into the edition's build folder, rather than it being copied in by hand, so
