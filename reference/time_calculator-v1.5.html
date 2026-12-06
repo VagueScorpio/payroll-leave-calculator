@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<!--
+  Decimal Time Calculator
+  Version: 1.5
+  File: time_calculator-v1.5.html
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="version" content="1.5">
+<title>Decimal Time Calculator v1.5</title>
+<style>
+  :root {
+    --ink: #1c2430;
+    --ink-soft: #5b6472;
+    --line: #d8dde3;
+    --paper: #fafbfc;
+    --panel: #ffffff;
+    --accent: #2f5d50;
+    --accent-soft: #e6eeea;
+    --neg: #9a3b3b;
+    --warn: #8a5a12;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    padding: 32px 16px 48px;
+    min-height: 100vh;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  /* ---- Header ---- */
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0 0 2px;
+    color: var(--ink);
+  }
+
+  .version {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    margin-left: 6px;
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin: 0;
+    line-height: 1.5;
+    max-width: 600px;
+  }
+
+  .save-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .save-status {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .save-status.dirty { color: var(--warn); }
+  .save-status.error { color: var(--neg); }
+
+  .save-btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 7px 14px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .save-btn:hover { background: #264d42; }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---- Summary bar ---- */
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0 14px;
+    margin-bottom: 18px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 700px) {
+    .summary {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+  }
+
+  .chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 92px;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--sans);
+    text-align: left;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .chip:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .chip-name {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+
+  .chip-val {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .chip-val.idle { color: #aab1bb; }
+  .chip-val.negative { color: var(--neg); }
+  .chip-val.error { color: var(--neg); font-size: 13px; }
+
+  /* ---- Calculator grid ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    scroll-margin-top: 90px;
+  }
+
+  .card-head {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .card-head h2 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .expression-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .expression {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 17px;
+    padding: 14px 16px;
+    color: var(--ink);
+    outline: none;
+    min-width: 0;
+  }
+
+  .expression:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .expression::placeholder { color: #aab1bb; }
+
+  .clear-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 0 14px;
+    cursor: pointer;
+    border-left: 1px solid var(--line);
+  }
+
+  .clear-btn:hover { color: var(--ink); }
+
+  .result-row { padding: 16px 16px 14px; }
+
+  .result-label {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin: 0 0 6px;
+  }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--accent);
+  }
+
+  .result-value.negative { color: var(--neg); }
+  .result-value.error {
+    color: var(--neg);
+    font-size: 13px;
+    font-family: var(--sans);
+    line-height: 1.4;
+  }
+
+  .breakdown {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    font-family: var(--mono);
+    min-height: 1.2em;
+  }
+
+  .history {
+    border-top: 1px solid var(--line);
+    padding: 10px 16px 12px;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  .link-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  .link-btn:hover { color: var(--ink); }
+
+  .history-list {
+    max-height: 150px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .history-empty {
+    padding: 6px 0;
+    font-size: 12px;
+    color: #8b93a0;
+  }
+
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+  }
+
+  .history-item:last-child { border-bottom: none; }
+  .history-item .expr { color: var(--ink-soft); overflow-x: auto; white-space: nowrap; }
+  .history-item .val { color: var(--ink); padding-left: 12px; }
+
+  .note {
+    border-top: 1px solid var(--line);
+    padding: 10px 16px 14px;
+  }
+
+  .note textarea {
+    width: 100%;
+    min-height: 56px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink);
+    padding: 8px 10px;
+  }
+
+  .note textarea::placeholder { color: #aab1bb; }
+
+  /* ---- Reference ---- */
+  .reference {
+    margin-top: 28px;
+    max-width: 480px;
+  }
+
+  .reference summary {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .reference summary:hover { color: var(--ink); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 12.5px;
+  }
+
+  td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    color: var(--ink-soft);
+  }
+
+  td.dec { color: var(--ink); text-align: right; }
+
+  /* ---- Color coding (v1.2) ----
+     Each category sets its own --c colors on the card and its summary chip.
+     Sections use fixed cues: Total = category tint, History = cool gray, Notes = cream. */
+  .chip {
+    border: 1px solid var(--cline);
+    border-left: 4px solid var(--c);
+    background: var(--csoft);
+  }
+  .chip:hover {
+    background: var(--cmid);
+    border-color: var(--cline);
+    border-left-color: var(--c);
+  }
+  .chip-name { color: var(--cdark); font-weight: 600; }
+  .chip-val { color: var(--c); }
+  .chip-val.idle { color: #7d8693; }
+
+  .card {
+    border: 1px solid var(--cline);
+    overflow: hidden;
+  }
+  .card-head {
+    background: var(--c);
+    border-bottom: none;
+  }
+  .card-head h2 { color: #ffffff; }
+
+  .card .expression-row {
+    background: var(--panel);
+    border-bottom: 1px solid var(--cline);
+  }
+
+  .result-row { background: var(--ctint); }
+  .result-label { color: var(--cdark); font-weight: 600; }
+  .result-value { color: var(--c); }
+  .breakdown { color: var(--cdark); }
+
+  .history {
+    background: #f1f2f4;
+    border-top: 1px solid var(--cline);
+  }
+  .history .section-head { color: #3b4452; font-weight: 600; }
+  .history .link-btn { color: #4b5666; font-weight: 400; }
+  .history-item { border-bottom-color: #d9dce1; }
+  .history-item .expr { color: #4b5666; }
+  .history-item .val { color: var(--cdark); font-weight: 500; }
+  .history-empty { color: #667080; }
+
+  .note {
+    background: #fff7dc;
+    border-top: 1px solid #ecd990;
+  }
+  .note .section-head { color: #6a5210; font-weight: 600; }
+  .note textarea {
+    background: #fffdf4;
+    border-color: #e6d58f;
+  }
+
+  /* ---- Export / import (v1.4) ---- */
+  .save-area {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .file-btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 7px 14px;
+    border: 1px solid var(--accent);
+    background: var(--panel);
+    color: var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .file-btn:hover { background: var(--accent-soft); }
+  .file-msg {
+    font-size: 12px;
+    color: var(--ink-soft);
+    max-width: 420px;
+    text-align: right;
+    min-height: 1em;
+  }
+  .file-msg.error { color: var(--neg); }
+  @media (max-width: 700px) {
+    .save-area { align-items: flex-start; }
+    .save-row { justify-content: flex-start; }
+    .file-msg { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="page-head">
+    <div>
+      <h1>Decimal time calculator<span class="version">v1.5</span></h1>
+      <p class="subtitle">
+        Enter times in H.T format, where T is a tenth representing a 6-minute block
+        (.1 = 6&ndash;11 min, .2 = 12&ndash;17 min, &hellip; .9 = 54&ndash;59 min).
+        Times under 1 work too: .9, .4, 0.1.
+        Use + and &minus; with times. Use &times; (or x) and &divide; (or /) with a plain number: 4.5 &times; 2 = 9.0.
+        Math runs left to right. Press Enter or type = to log a result to that category's history.
+      </p>
+    </div>
+    <div class="save-area">
+      <span class="save-status" id="saveStatus" role="status">No changes yet</span>
+      <div class="save-row">
+        <button class="save-btn" id="exportBtn" type="button"
+                title="Save the history and notes for all categories to a file">Export History</button>
+        <button class="file-btn" id="importBtn" type="button"
+                title="Load history and notes from a file made by Export History">Import History</button>
+      </div>
+      <span class="file-msg" id="fileMsg" role="status"></span>
+      <input type="file" id="importInput" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
+  <div class="summary" id="summary" aria-label="Current result for each category"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <details class="reference">
+    <summary>Minute-to-decimal reference table</summary>
+    <table id="refTable"></table>
+  </details>
+</div>
+
+<script>
+(function () {
+  const CATEGORIES = [
+    'Vacation', 'HIL', 'SLS', 'SLF', 'CTO',
+    'LWOP', 'Wellness', 'Bereavement', 'Misc'
+  ];
+
+  const MAX_HISTORY = 10;
+  const APP_VERSION = '1.5';
+
+  // One color per category. All are dark enough for white header text.
+  const PALETTE = {
+    'Vacation':    '#2b6cb0',
+    'HIL':         '#6b46c1',
+    'SLS':         '#b4501b',
+    'SLF':         '#b02e75',
+    'CTO':         '#2f6b4f',
+    'LWOP':        '#4a5568',
+    'Wellness':    '#0b7a7c',
+    'Bereavement': '#7b5a3c',
+    'Misc':        '#5f7a14'
+  };
+
+  // Blend a hex color toward a target (white or black) by amount 0..1.
+  function blend(hex, target, amount) {
+    const n = parseInt(hex.slice(1), 16);
+    const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+      return Math.round(v + (target - v) * amount);
+    });
+    return 'rgb(' + ch.join(',') + ')';
+  }
+
+  function applyColors(el, name) {
+    const c = PALETTE[name];
+    el.style.setProperty('--c', c);
+    el.style.setProperty('--cdark', blend(c, 0, 0.3));
+    el.style.setProperty('--ctint', blend(c, 255, 0.86));
+    el.style.setProperty('--csoft', blend(c, 255, 0.9));
+    el.style.setProperty('--cmid', blend(c, 255, 0.78));
+    el.style.setProperty('--cline', blend(c, 255, 0.55));
+  }
+  // Versions 1.1-1.4 saved to the browser under this key. It is only read now,
+  // so an older save is not lost.
+  const LEGACY_STORAGE_KEY = 'decimalTimeCalculator.v1';
+
+  const gridEl = document.getElementById('grid');
+  const summaryEl = document.getElementById('summary');
+  const refTable = document.getElementById('refTable');
+  const saveStatus = document.getElementById('saveStatus');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importInput = document.getElementById('importInput');
+  const fileMsg = document.getElementById('fileMsg');
+
+  // Per-category state: history + note are saved, expression is not.
+  const state = {};
+  // Per-category DOM references.
+  const ui = {};
+
+  let dirty = false; // true when there are changes that have not been exported
+
+  // ---- Reference table ----
+  function buildReferenceTable() {
+    let rows = '';
+    for (let t = 0; t <= 9; t++) {
+      const startMin = t * 6;
+      const endMin = startMin + 5;
+      rows += `<tr><td>${startMin}&ndash;${endMin} min</td><td class="dec">.${t}</td></tr>`;
+    }
+    refTable.innerHTML = rows;
+  }
+
+  // ---- Core conversion ----
+  const ROUND_SCALE = 1e6;
+  const NUMBER = '(?:\\d+\\.?\\d*|\\.\\d+)';
+
+  // A decimal time such as "4.6" => 4 hours + tenth-bucket 6 => 4*60 + 6*6 = 276 minutes.
+  // Works on the typed text so ".9" and "0.9" both mean 54 minutes.
+  function decimalTimeToMinutes(text) {
+    const negative = text.charAt(0) === '-';
+    const parts = text.replace(/^[+-]/, '').split('.');
+    const hours = parts[0] === '' ? 0 : parseInt(parts[0], 10);
+    const tenths = parts[1] ? parseInt(parts[1].charAt(0), 10) : 0;
+    const minutes = hours * 60 + tenths * 6;
+    return negative ? -minutes : minutes;
+  }
+
+  function minutesToDecimalTime(totalMinutes) {
+    const sign = totalMinutes < 0 ? -1 : 1;
+    // Round away tiny floating point noise (e.g. 11.9999999) before bucketing.
+    const abs = Math.round(Math.abs(totalMinutes) * ROUND_SCALE) / ROUND_SCALE;
+    const hours = Math.floor(abs / 60);
+    const remMinutes = abs - hours * 60;
+    const tenth = Math.min(9, Math.floor(remMinutes / 6)); // bucket floor, matching the table
+    const decimal = sign * (hours + tenth / 10);
+    return {
+      decimal: decimal,
+      hours: sign * hours,
+      tenth: tenth,
+      minuteRangeLabel: `${tenth * 6}\u2013${tenth * 6 + 5} min`
+    };
+  }
+
+  // ---- Expression parsing ----
+  // Chains such as: 4.6 - 3.7 + 4.6 x 2 / 3
+  // Runs left to right. + and - take times. x and / take a plain number.
+  // A trailing "=" is allowed and ignored: 4.7+3.2+4.5=
+  function cleanExpression(expr) {
+    return expr
+      .replace(/\s+/g, '')
+      .replace(/\u2212/g, '-')
+      .replace(/[xX\u00d7]/g, '*')
+      .replace(/\u00f7/g, '/')
+      .replace(/=+$/, '');
+  }
+
+  function parseExpression(expr) {
+    const cleaned = cleanExpression(expr);
+    if (cleaned === '') return { error: 'Enter an expression.' };
+
+    const shape = new RegExp('^[+-]?' + NUMBER + '(?:[-+*/][+-]?' + NUMBER + ')*$');
+    if (!shape.test(cleaned)) {
+      return { error: 'Use numbers with + \u2212 \u00d7 \u00f7 only, e.g. 4.6 - 3.7 + 4.6' };
+    }
+
+    const first = cleaned.match(new RegExp('^[+-]?' + NUMBER))[0];
+    const rest = cleaned.slice(first.length);
+    const steps = [{ op: '+', text: first, isTime: true }];
+
+    const stepRe = new RegExp('([-+*/])([+-]?' + NUMBER + ')', 'g');
+    let m;
+    while ((m = stepRe.exec(rest)) !== null) {
+      steps.push({ op: m[1], text: m[2], isTime: (m[1] === '+' || m[1] === '-') });
+    }
+
+    for (const step of steps) {
+      const value = Math.abs(Number(step.text));
+      if (step.isTime) {
+        const frac = step.text.split('.')[1];
+        if (frac && frac.length > 1) {
+          return { error: 'Times take one digit after the decimal point, e.g. 4.6' };
+        }
+        if (value > 10000) return { error: 'That number looks too large.' };
+      } else if (value > 100000) {
+        return { error: 'That number looks too large.' };
+      }
+    }
+
+    return { steps };
+  }
+
+  function evaluate(expr) {
+    const parsed = parseExpression(expr);
+    if (parsed.error) return { error: parsed.error };
+
+    let total = 0;
+    for (let i = 0; i < parsed.steps.length; i++) {
+      const step = parsed.steps[i];
+      if (step.isTime) {
+        const mins = decimalTimeToMinutes(step.text);
+        if (i === 0 || step.op === '+') total += mins;
+        else total -= mins;
+      } else {
+        const n = Number(step.text);
+        if (step.op === '/') {
+          if (n === 0) return { error: "Can't divide by zero." };
+          total = total / n;
+        } else {
+          total = total * n;
+        }
+      }
+    }
+
+    if (!isFinite(total) || Math.abs(total) > 1e9) {
+      return { error: 'That result is too large.' };
+    }
+
+    // Keep exact minutes through the whole chain; only the final answer is bucketed.
+    total = Math.round(total * ROUND_SCALE) / ROUND_SCALE;
+
+    return {
+      steps: parsed.steps,
+      totalMinutes: total,
+      result: minutesToDecimalTime(total)
+    };
+  }
+
+  function formatDecimal(d) {
+    const sign = d < 0 ? '-' : '';
+    const abs = Math.abs(d);
+    return sign + abs.toFixed(1);
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function slug(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  }
+
+  // ---- Build the UI ----
+  function buildCards() {
+    CATEGORIES.forEach(function (name) {
+      const id = slug(name);
+      state[name] = { history: [], note: '' };
+
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.id = 'card-' + id;
+      card.innerHTML = `
+        <div class="card-head"><h2>${escapeHtml(name)}</h2></div>
+        <div class="expression-row">
+          <input class="expression" type="text"
+                 placeholder="4.7 + 3.2 + 4.5" autocomplete="off" spellcheck="false"
+                 aria-label="${escapeHtml(name)} expression" />
+          <button class="clear-btn" type="button" aria-label="Clear ${escapeHtml(name)} expression">Clear</button>
+        </div>
+        <div class="result-row">
+          <p class="result-label">Total</p>
+          <div class="result-value">0.0</div>
+          <div class="breakdown"></div>
+        </div>
+        <div class="history">
+          <div class="section-head">
+            <span>History</span>
+            <button class="link-btn" type="button">Clear history</button>
+          </div>
+          <div class="history-list"></div>
+        </div>
+        <div class="note">
+          <div class="section-head"><label for="note-${id}">Note</label></div>
+          <textarea id="note-${id}" placeholder="Add a note for ${escapeHtml(name)}"></textarea>
+        </div>
+      `;
+      gridEl.appendChild(card);
+      applyColors(card, name);
+
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.type = 'button';
+      applyColors(chip, name);
+      chip.innerHTML = `<span class="chip-name">${escapeHtml(name)}</span><span class="chip-val idle">0.0</span>`;
+      summaryEl.appendChild(chip);
+
+      ui[name] = {
+        card: card,
+        input: card.querySelector('.expression'),
+        clearBtn: card.querySelector('.clear-btn'),
+        resultEl: card.querySelector('.result-value'),
+        breakdownEl: card.querySelector('.breakdown'),
+        historyList: card.querySelector('.history-list'),
+        clearHistoryBtn: card.querySelector('.link-btn'),
+        noteEl: card.querySelector('textarea'),
+        chipVal: chip.querySelector('.chip-val')
+      };
+
+      wireCard(name, chip);
+    });
+  }
+
+  // ---- Per-card behavior ----
+  function render(name) {
+    const r = ui[name];
+    const expr = r.input.value;
+    const empty = cleanExpression(expr) === '';
+
+    r.resultEl.classList.remove('negative', 'error');
+    r.chipVal.classList.remove('idle', 'negative', 'error');
+
+    if (empty) {
+      r.resultEl.textContent = '0.0';
+      r.breakdownEl.textContent = '';
+      r.chipVal.textContent = '0.0';
+      r.chipVal.classList.add('idle');
+      return;
+    }
+
+    const evaluated = evaluate(expr);
+
+    if (evaluated.error) {
+      r.resultEl.textContent = evaluated.error;
+      r.resultEl.classList.add('error');
+      r.breakdownEl.textContent = '';
+      r.chipVal.textContent = 'Error';
+      r.chipVal.classList.add('error');
+      return;
+    }
+
+    const decimalStr = formatDecimal(evaluated.result.decimal);
+    r.resultEl.textContent = decimalStr;
+    r.chipVal.textContent = decimalStr;
+
+    if (evaluated.result.decimal < 0) {
+      r.resultEl.classList.add('negative');
+      r.chipVal.classList.add('negative');
+    }
+
+    const totalAbsMin = Math.abs(evaluated.totalMinutes);
+    const h = Math.floor(totalAbsMin / 60);
+    const m = Math.round((totalAbsMin - h * 60) * 100) / 100;
+    const sign = evaluated.totalMinutes < 0 ? '-' : '';
+    r.breakdownEl.textContent =
+      `= ${sign}${h}h ${m}m total \u2022 falls in ${evaluated.result.minuteRangeLabel} bucket`;
+  }
+
+  function renderHistory(name) {
+    const list = ui[name].historyList;
+    const items = state[name].history;
+    if (items.length === 0) {
+      list.innerHTML = '<div class="history-empty">No entries yet. Press Enter or type = to log a result.</div>';
+      return;
+    }
+    list.innerHTML = items.map(function (h) {
+      return `<div class="history-item"><span class="expr">${escapeHtml(h.expr)} =</span><span class="val">${escapeHtml(h.value)}</span></div>`;
+    }).join('');
+  }
+
+  function commitToHistory(name) {
+    const r = ui[name];
+    const raw = r.input.value;
+    if (cleanExpression(raw) === '') return;
+    const evaluated = evaluate(raw);
+    if (evaluated.error) return;
+
+    // Store the expression without a trailing "=" or extra spaces at the ends.
+    const exprText = raw.trim().replace(/=+$/, '').trim();
+    const value = formatDecimal(evaluated.result.decimal);
+
+    const items = state[name].history;
+    // Skip an exact repeat of the most recent entry.
+    if (items.length && items[0].expr === exprText && items[0].value === value) return;
+
+    items.unshift({ expr: exprText, value: value });
+    state[name].history = items.slice(0, MAX_HISTORY);
+    renderHistory(name);
+    markDirty();
+  }
+
+  function wireCard(name, chip) {
+    const r = ui[name];
+
+    r.input.addEventListener('input', function () {
+      // Typing "=" at the end logs the result.
+      if (/=\s*$/.test(r.input.value)) {
+        render(name);
+        commitToHistory(name);
+        r.input.value = r.input.value.replace(/\s*=+\s*$/, '');
+      }
+      render(name);
+    });
+
+    r.input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        commitToHistory(name);
+      }
+    });
+
+    r.clearBtn.addEventListener('click', function () {
+      r.input.value = '';
+      render(name);
+      r.input.focus();
+    });
+
+    r.clearHistoryBtn.addEventListener('click', function () {
+      if (state[name].history.length === 0) return;
+      if (!window.confirm('Clear the ' + name + ' history?')) return;
+      state[name].history = [];
+      renderHistory(name);
+      markDirty();
+    });
+
+    r.noteEl.addEventListener('input', function () {
+      state[name].note = r.noteEl.value;
+      markDirty();
+    });
+
+    chip.addEventListener('click', function () {
+      r.card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      r.input.focus({ preventScroll: true });
+    });
+  }
+
+  // ---- Status ----
+  function setStatus(text, cls) {
+    saveStatus.textContent = text;
+    saveStatus.className = 'save-status' + (cls ? ' ' + cls : '');
+  }
+
+  function markDirty() {
+    dirty = true;
+    setStatus('Changes not exported yet', 'dirty');
+  }
+
+  // Earlier versions saved history and notes in the browser. If an older save
+  // is still there, load it once and flag it as not yet exported.
+  function loadLegacySave() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    } catch (err) {
+      return;
+    }
+    if (!raw) return;
+
+    try {
+      const saved = JSON.parse(raw);
+      let found = false;
+      CATEGORIES.forEach(function (name) {
+        const s = saved.data && saved.data[name];
+        if (!s) return;
+        if (Array.isArray(s.history) && s.history.length) {
+          state[name].history = cleanHistory(s.history);
+          found = true;
+        }
+        if (typeof s.note === 'string' && s.note !== '') {
+          state[name].note = s.note;
+          ui[name].noteEl.value = s.note;
+          found = true;
+        }
+      });
+      if (found) {
+        markDirty();
+        showFileMsg('Loaded history from an earlier browser save. Press Export History to keep it as a file.');
+      }
+    } catch (err) {
+      // An unreadable old save is ignored.
+    }
+  }
+
+  // ---- Export and import ----
+  function cleanHistory(list) {
+    return list
+      .filter(function (h) { return h && typeof h.expr === 'string' && typeof h.value === 'string'; })
+      .map(function (h) { return { expr: h.expr, value: h.value }; })
+      .slice(0, MAX_HISTORY);
+  }
+
+  function showFileMsg(text, isError) {
+    fileMsg.textContent = text;
+    fileMsg.className = 'file-msg' + (isError ? ' error' : '');
+  }
+
+  function exportStamp() {
+    const d = new Date();
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  function finishExport(message) {
+    dirty = false;
+    const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    setStatus('Exported at ' + t);
+    showFileMsg(message);
+    // The history is now in a file, so the old browser copy is no longer needed.
+    try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (err) { /* ignore */ }
+  }
+
+  // Older browsers path: ask for a name, then download. The browser decides the folder.
+  function exportByDownload(text, suggestedName) {
+    let name = window.prompt('Name the export file:', suggestedName);
+    if (name === null) {
+      showFileMsg('Export canceled. Nothing was saved.');
+      return;
+    }
+    name = name.trim().replace(/[\\/:*?"<>|]+/g, '-');
+    if (name === '' || name === '.json') name = suggestedName;
+    if (!/\.json$/i.test(name)) name += '.json';
+
+    try {
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      finishExport('Exported ' + name + '. Your browser chose the folder, so check your downloads.');
+    } catch (err) {
+      showFileMsg('Could not create the export file in this browser.', true);
+    }
+  }
+
+  async function exportToFile() {
+    const data = {};
+    CATEGORIES.forEach(function (name) {
+      data[name] = { history: state[name].history, note: state[name].note };
+    });
+    const text = JSON.stringify({
+      app: 'Decimal Time Calculator',
+      version: APP_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: data
+    }, null, 2);
+
+    const suggestedName = 'decimal-time-calculator-' + exportStamp() + '.json';
+
+    // Chrome and Edge: a Save As window to pick the folder and rename the file.
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: suggestedName,
+          types: [{
+            description: 'Calculator history (JSON)',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(text);
+        await writable.close();
+        finishExport('Exported to ' + handle.name + '.');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          showFileMsg('Export canceled. Nothing was saved.');
+          return;
+        }
+        // Any other problem: fall back to the download method below.
+      }
+    }
+
+    exportByDownload(text, suggestedName);
+  }
+
+  function importFromText(text, fileName) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      showFileMsg('That file could not be read. Choose a file made by Export History.', true);
+      return;
+    }
+
+    const src = parsed && parsed.data;
+    if (!src || typeof src !== 'object') {
+      showFileMsg('That file is not a calculator export. Choose a file made by Export History.', true);
+      return;
+    }
+
+    const found = CATEGORIES.filter(function (name) {
+      return src[name] && typeof src[name] === 'object';
+    });
+    if (found.length === 0) {
+      showFileMsg('No matching categories were found in that file.', true);
+      return;
+    }
+
+    const ok = window.confirm(
+      'Import ' + fileName + '?\n\n' +
+      'This replaces the history and notes for ' + found.length +
+      (found.length === 1 ? ' category' : ' categories') + ' on this page. ' +
+      'Export first if you want to keep what is here now.'
+    );
+    if (!ok) {
+      showFileMsg('Import canceled. Nothing changed.');
+      return;
+    }
+
+    found.forEach(function (name) {
+      const s = src[name];
+      state[name].history = Array.isArray(s.history) ? cleanHistory(s.history) : [];
+      state[name].note = typeof s.note === 'string' ? s.note : '';
+      ui[name].noteEl.value = state[name].note;
+      renderHistory(name);
+    });
+
+    // The page now matches the file that was just imported.
+    dirty = false;
+    setStatus('Imported ' + fileName);
+    showFileMsg('Imported ' + found.length +
+      (found.length === 1 ? ' category' : ' categories') + ' from ' + fileName + '.');
+  }
+
+  exportBtn.addEventListener('click', exportToFile);
+
+  importBtn.addEventListener('click', function () {
+    importInput.click();
+  });
+
+  importInput.addEventListener('change', function () {
+    const file = importInput.files && importInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      importFromText(String(reader.result), file.name);
+      importInput.value = '';
+    };
+    reader.onerror = function () {
+      showFileMsg('That file could not be opened.', true);
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Ask before leaving if there is anything unsaved.
+  // Browsers show their own wording for this prompt; the page cannot change it.
+  window.addEventListener('beforeunload', function (e) {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
+  // ---- Start up ----
+  buildReferenceTable();
+  buildCards();
+  loadLegacySave();
+  CATEGORIES.forEach(function (name) {
+    render(name);
+    renderHistory(name);
+  });
+  ui[CATEGORIES[0]].input.focus();
+})();
+</script>
+
+</body>
+</html>
