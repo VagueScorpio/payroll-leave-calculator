@@ -1,6 +1,6 @@
 # Decimal Time Calculator - C# edition
 
-Version 1.11. Windows. WinForms.
+Version 1.12. Windows. WinForms.
 
 This folder is the C# edition of the Decimal Time Calculator. It is a port of
 `reference/time_calculator-v1.5.html` plus the desktop features added in v1.6
@@ -9,7 +9,7 @@ its own build, its own tests.
 
 ## What end users need
 
-Nothing. One file, `DecimalTimeCalculator-v1.11.exe`. Copy it anywhere and run
+Nothing. One file, `DecimalTimeCalculator-v1.12.exe`. Copy it anywhere and run
 it.
 
 The program targets .NET Framework 4.8, which is already installed on every
@@ -29,29 +29,39 @@ build_windows.bat
 That builds the .exe into `build\` and then runs the parity tests. It stops
 with a clear message if the SDK is missing.
 
-`build\` ends up with two files: `DecimalTimeCalculator-v1.11.exe` and a small
+`build\` ends up with two files: `DecimalTimeCalculator-v1.12.exe` and a small
 `.exe.config`. Only the .exe ships. It was tested on its own in an empty
 folder and runs without the config. Release builds produce no `.pdb`.
 
 The `obj\` folders are scratch space the SDK uses while compiling. They can be
 deleted at any time.
 
-### Building before the SDK is installed
+### Building without the SDK
 
-The SDK is not on this machine yet, so there is a fallback:
+The .NET SDK is installed on this machine, so `build_windows.bat` above is the
+real build and the one that runs. The fallback is kept for a machine that has no
+SDK:
 
 ```bash
 build_windows_nosdk.bat
 ```
 
 It compiles the same source files with `csc.exe`, the C# compiler that ships
-inside Windows itself, and then builds and runs the parity tests. Nothing has
-to be installed. This is how the edition was verified.
+inside Windows itself, and then builds and runs the parity tests. Nothing has to
+be installed.
+
+Both scripts run the full suite and both pass. Until the December 2026 audit the
+fallback could not compile the tests at all — it was missing four assembly
+references and `src\Controls.cs` — so it reported a successful build after the
+compile of the tests had failed. It now builds and runs them, writing the runner
+to `tests\nosdk-bin` so the shipping `build` folder holds only the .exe and its
+config.
 
 It works only because the source deliberately avoids any syntax newer than
-C# 5. The day someone adds string interpolation, `?.` or a tuple, this script
-starts failing while `build_windows.bat` keeps working. That is the signal to
-install the SDK and delete the fallback. It also produces an .exe with no
+C# 5. Both `.csproj` files now set `<LangVersion>5</LangVersion>`, so the SDK
+build refuses newer syntax too and the two cannot drift apart silently — before
+that, string interpolation or `?.` compiled happily in the real build and broke
+only the fallback. It also produces an .exe with no
 assembly version metadata, because `csc.exe` has no `.csproj` to read it from.
 Treat `build_windows.bat` as the real build.
 
@@ -90,13 +100,15 @@ round.
 | `src\Categories.cs` | The nine categories, their colours, and the shade blending |
 | `src\SimpleJson.cs` | A small JSON reader and writer, so there is no NuGet dependency |
 | `src\SessionStore.cs` | The file format, the autosave paths, and the settings file |
+| `src\ClockTime.cs` | Reading a time of day, and the gap between two of them |
 | `src\Theme.cs` | Fonts, and the conversion from the reference CSS pixels to points |
 | `src\Controls.cs` | A text box with hint text, and two small helper controls |
 | `src\CategoryCard.cs` | One of the nine cards, and the history list |
 | `src\SummaryChip.cs` | One chip in the summary bar |
 | `src\MainForm.cs` | The window, the grid, the menus, and all the saving |
 | `src\Dialogs.cs` | The reference table and About windows |
-| `src\Program.cs` | The starting point |
+| `src\TimeCalculatorForm.cs` | The Tools → Time Calculator window |
+| `src\Program.cs` | The starting point, and the crash handler |
 
 ## Three things that would quietly break parity
 
@@ -129,8 +141,16 @@ signs, and 400 random expressions. Each case checks the displayed value, the
 exact minute total, and the breakdown line, or the exact error text.
 
 The tests also cover the file format round trip, reading v1.5-era files,
-refusing bad files, the ten-entry history cap, the settings file, and the
-colour blending.
+refusing bad files, the ten-entry history cap, the settings file, the file
+writer, the clock parser behind the time calculator, and the colour blending.
+
+Two notes on what "covers the settings file" means, after the December 2026
+audit. It now calls the shipped `LoadAutosaveAtStartup` and
+`SaveAutosaveAtStartup` through a path overload; it used to exercise a copy of
+that logic living in the test file, so the real functions were never run. And
+`WriteFile` — the temp-file-then-replace writer that every save goes through —
+had no test at all. It now has four, including a locked destination, which must
+leave the previous file intact and no `.tmp` behind.
 
 To rebuild the fixture, follow the parity-test skill.
 
@@ -171,7 +191,6 @@ changing either changes the card. `MaxColumns` and `PageMaxWidth` in
   character, which some broken sources produce: that is written as an escape,
   because written raw it is not valid UTF-8 and would be silently replaced.
   Every edition's reader has to accept those escapes - see CLAUDE.md.
-
 
 - **Display scaling.** Every position in the UI is a literal pixel taken from
   the reference stylesheet, and the program is DPI-unaware, so Windows scales

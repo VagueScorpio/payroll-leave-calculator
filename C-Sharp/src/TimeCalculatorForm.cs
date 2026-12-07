@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/TimeCalculatorForm.cs
 //
 // The Tools > Time Calculator window. Two clock times in, the gap between them
@@ -75,12 +75,12 @@ namespace DecimalTimeCalculator
             y += 2;
 
             y += AddFieldLabel("First time", Pad, y, inner);
-            _firstBox = MakeTimeBox("10:47 am", Pad, y, inner);
+            _firstBox = MakeTimeBox("10:47 am");
             Hold(Wrap(_firstBox, Pad, y, inner));
             y += 26 + 8;
 
             y += AddFieldLabel("Second time", Pad, y, inner);
-            _secondBox = MakeTimeBox("2:24 pm  or  14:13", Pad, y, inner);
+            _secondBox = MakeTimeBox("2:24 pm  or  14:13");
             Hold(Wrap(_secondBox, Pad, y, inner));
             y += 26 + 8;
 
@@ -95,31 +95,40 @@ namespace DecimalTimeCalculator
             Hold(swap);
             y += 26 + 10;
 
-            // Not given a fixed height: a wrapping label measured at a fixed
-            // height has lost its last line three times in this app already.
+            // MEASURED, not given a fixed height. The comment here used to say
+            // exactly that and the code below it then hard-coded 32 pixels,
+            // which is the fault that has cost this app its last line of text
+            // four times now.
+            //
+            // The label's text changes as the user types, so what is measured is
+            // the longest message it can ever hold, at the narrowest width the
+            // window allows. The space is then reserved once and the layout does
+            // not jump about while someone is typing. Whichever font Theme.Pick
+            // lands on, the message fits.
+            Font messageFont = Theme.Sans(12);
             _message = new Label
             {
                 Text = string.Empty,
-                Font = Theme.Sans(12),
+                Font = messageFont,
                 ForeColor = Categories.Warn,
                 AutoSize = false,
-                Bounds = new Rectangle(Pad, y, inner, 32),
+                Bounds = new Rectangle(Pad, y, inner, LongestMessageHeight(messageFont, inner)),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             Hold(_message);
-            y += 32 + 4;
+            y += _message.Height + 4;
 
             y += AddSectionLabel("Difference", Pad, y, inner);
             y += 2;
 
             y += AddFieldLabel("Hours and minutes", Pad, y, inner);
-            _gapBox = MakeReadOnlyBox(Pad, y, inner);
+            _gapBox = MakeReadOnlyBox();
             Hold(Wrap(_gapBox, Pad, y, inner));
             y += 26 + 8;
 
             y += AddFieldLabel("Decimal time", Pad, y, inner);
             int copyWidth = 64;
-            _decimalBox = MakeReadOnlyBox(Pad, y, inner - copyWidth - 6);
+            _decimalBox = MakeReadOnlyBox();
             Hold(Wrap(_decimalBox, Pad, y, inner - copyWidth - 6));
             _copyDecimal = new Button
             {
@@ -157,7 +166,10 @@ namespace DecimalTimeCalculator
                 ForeColor = Categories.HistoryText,
                 BorderStyle = BorderStyle.None,
                 TabStop = false,
-                Bounds = new Rectangle(Pad + 1, y + 1, inner - 2, 118),
+
+                // No Bounds here. The box is docked to fill its border panel a
+                // few lines down, which discards whatever bounds it had, and
+                // setting them anyway read as though this line placed the box.
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom
                          | AnchorStyles.Left | AnchorStyles.Right
             };
@@ -205,7 +217,16 @@ namespace DecimalTimeCalculator
             y += 26 + Pad;
 
             ClientSize = new Size(Width, y);
-            MinimumSize = new Size(Width + 16, y + 38);
+
+            // MinimumSize constrains the OUTER window, so it needs the client
+            // size plus this form's actual border and caption. That used to be
+            // written as "+ 16" and "+ 38", which are the right numbers for a
+            // standard sizable window at 100% scaling and the wrong ones for
+            // any other theme or DPI. Where the real frame was thinner, the
+            // window could be dragged smaller than the layout needs, and the
+            // bottom row of buttons and the history box are anchored, so they
+            // are what gets squeezed. SizeFromClientSize asks the form itself.
+            MinimumSize = SizeFromClientSize(ClientSize);
 
             // Only now, with the form at its real size, do the controls go on.
             // An Anchor measures its gap to the edge of the form the moment the
@@ -264,7 +285,13 @@ namespace DecimalTimeCalculator
             return 18;
         }
 
-        private PlaceholderTextBox MakeTimeBox(string hint, int x, int y, int width)
+        /// <summary>
+        /// A time entry box. It takes no position: Wrap places it, centred
+        /// inside its border panel. Both factories used to take x, y and width
+        /// and use none of them, so every call site worked out three numbers
+        /// that went nowhere and the code read as though it set the position.
+        /// </summary>
+        private PlaceholderTextBox MakeTimeBox(string hint)
         {
             PlaceholderTextBox box = new PlaceholderTextBox
             {
@@ -280,7 +307,8 @@ namespace DecimalTimeCalculator
             return box;
         }
 
-        private TextBox MakeReadOnlyBox(int x, int y, int width)
+        /// <summary>An answer box. Positioned by Wrap, as MakeTimeBox is.</summary>
+        private TextBox MakeReadOnlyBox()
         {
             return new TextBox
             {
@@ -312,9 +340,12 @@ namespace DecimalTimeCalculator
             // as a grey strip. The panel gets a face in the box's colour, and
             // the box sits in the middle of that face, which is how
             // CategoryCard centres the expression box inside its row.
+            // Dock only. The explicit Bounds that used to be here were thrown
+            // away by the Dock in the same initialiser. The Dock has to stay:
+            // the code below reads face.ClientSize to centre the box, and that
+            // is only right once the face has filled the border panel.
             Panel face = new Panel
             {
-                Bounds = new Rectangle(1, 1, width - 2, Height - 2),
                 Dock = DockStyle.Fill,
                 BackColor = box.BackColor
             };
@@ -361,22 +392,21 @@ namespace DecimalTimeCalculator
                 _decimalBox.Text = string.Empty;
 
                 // Say nothing at all while the window is still being filled in.
-                if (firstEmpty && secondEmpty) _message.Text = string.Empty;
-                else if (first == null && !firstEmpty) _message.Text = "First time: " + firstError;
-                else if (second == null && !secondEmpty) _message.Text = "Second time: " + secondError;
-                else _message.Text = string.Empty;
+                if (firstEmpty && secondEmpty) ShowMessage(string.Empty, false);
+                else if (first == null && !firstEmpty) ShowMessage("First time: " + firstError, false);
+                else if (second == null && !secondEmpty) ShowMessage("Second time: " + secondError, false);
+                else ShowMessage(string.Empty, false);
 
                 return null;
             }
 
-            _message.Text = string.Empty;
+            ShowMessage(string.Empty, false);
 
-            // First minus second, which is what the worked example in the
-            // request asks for: 2:00 pm and 12:00 pm give 2:00. The result is
-            // signed rather than always positive, so entering them the other
-            // way round shows -2:00 instead of quietly looking the same. Swap
-            // the two times to turn it round.
-            int gapMinutes = first.MinutesSinceMidnight - second.MinutesSinceMidnight;
+            // First minus second. The direction, and why it is that way round,
+            // is documented on ClockTime.GapMinutes. It lives there rather than
+            // here so a test can pin it; a subtraction written inline in a
+            // WinForms event handler is reachable only by opening the window.
+            int gapMinutes = ClockTime.GapMinutes(first, second);
 
             _gapBox.Text = ClockTime.FormatGap(gapMinutes);
 
@@ -462,7 +492,13 @@ namespace DecimalTimeCalculator
         {
             if (_history.Count == 0)
             {
-                _message.Text = "There is no history to copy yet.";
+                // UpdateHistoryBox disables both history buttons while the list
+                // is empty, and it runs in the constructor and after every
+                // change, so this should be unreachable. It is kept as a safety
+                // net rather than deleted as dead code: if the Enabled
+                // bookkeeping is ever broken, a plain message is a far better
+                // outcome than a button that silently does nothing.
+                ShowMessage("There is no history to copy yet.", false);
                 return;
             }
 
@@ -481,21 +517,71 @@ namespace DecimalTimeCalculator
         {
             if (string.IsNullOrEmpty(text))
             {
-                _message.Text = emptyMessage;
+                ShowMessage(emptyMessage, false);
                 return;
             }
 
             try
             {
                 Clipboard.SetText(text);
-                _message.ForeColor = Categories.Accent;
-                _message.Text = "Copied.";
+                ShowMessage("Copied.", true);
             }
             catch (Exception)
             {
-                _message.ForeColor = Categories.Warn;
-                _message.Text = "Could not copy. Another program is holding the clipboard.";
+                ShowMessage("Could not copy. Another program is holding the clipboard.", false);
             }
+        }
+
+        /// <summary>
+        /// The height needed by the longest message this window can show, at
+        /// the given width and font.
+        ///
+        /// Every message is listed here. If a new one is added to the window it
+        /// belongs in this array too, or the line it lands on may be cut off.
+        /// The clock parser's own messages are included with the prefix the
+        /// window puts in front of them, since that is what is actually drawn.
+        /// </summary>
+        private static int LongestMessageHeight(Font font, int width)
+        {
+            string[] candidates = new string[]
+            {
+                "First time: " + ClockTime.ErrShape,
+                "Second time: " + ClockTime.ErrShape,
+                "First time: " + ClockTime.ErrEmpty,
+                "First time: " + ClockTime.ErrHour,
+                "First time: " + ClockTime.ErrMinute,
+                "Copied.",
+                "Could not copy. Another program is holding the clipboard.",
+                "There is no history to copy yet.",
+                "There is no decimal value to copy yet."
+            };
+
+            int tallest = 0;
+            foreach (string candidate in candidates)
+            {
+                Size measured = TextRenderer.MeasureText(
+                    candidate,
+                    font,
+                    new Size(width, int.MaxValue),
+                    TextFormatFlags.WordBreak);
+
+                if (measured.Height > tallest) tallest = measured.Height;
+            }
+
+            return tallest + 4;
+        }
+
+        /// <summary>
+        /// The one way this window writes to its message line. The colour is
+        /// set every time the text is, because they were set separately before
+        /// and drifted: a successful Copy turned the line green, nothing turned
+        /// it back, and every error message after it in that window appeared in
+        /// the green that means a thing worked.
+        /// </summary>
+        private void ShowMessage(string text, bool good)
+        {
+            _message.ForeColor = good ? Categories.Accent : Categories.Warn;
+            _message.Text = text;
         }
 
         private void ClearHistoryClicked(object sender, EventArgs e)
@@ -524,7 +610,6 @@ namespace DecimalTimeCalculator
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            _message.ForeColor = Categories.Warn;
             _firstBox.Focus();
         }
     }

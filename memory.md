@@ -7,13 +7,21 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Current app version: v1.11, RELEASED 2026-12-06. Tag `v1.11`, GitHub
-  release published with four assets: the .exe, its .exe.config, the manual
-  .docx, and `DecimalTimeCalculator-v1.11.zip`. The published .exe was
-  checked by hash against the local build and matches.
-  https://github.com/VagueScorpio/payroll-leave-calculator/releases/tag/v1.11
-- Previous release: v1.10, also 2026-12-06, the first release made in this
-  repo.
+- Current app version: v1.12, RELEASED 2026-12-06. Audit repairs only, no new
+  features. Tag `v1.12`, GitHub release with the zip plus the loose .exe,
+  .exe.config and manual .docx.
+- v1.12 came from an independent inspector audit of the whole project: 42
+  faults found, 40 repaired, 2 left for Stephen (open questions 8 and 9), 1
+  informational, 0 reverted. The report is `audit/AUDIT_REPORT_v1.0.md`, with
+  a Fix Log as its section 9; pre-change copies of all 26 touched files are
+  in `audit/backup/`. Both are committed.
+- Test suite is now 1542 checks, 0 failures (was 1494). Both
+  `build_windows.bat` and `build_windows_nosdk.bat` pass, from any working
+  directory. The fallback script could not compile the tests at all before
+  this audit.
+- Previous releases: v1.11 and v1.10, both 2026-12-06. v1.10 was the first
+  release made in this repo.
+  https://github.com/VagueScorpio/payroll-leave-calculator/releases
 - Earlier history: v1.7 was the last version built outside this repo, in
   claude.ai chats.
   - v1.7 Windows edition: C# WinForms, compiled with the built-in .NET
@@ -26,7 +34,7 @@ where things stand, what was decided, and what is still open.
   v1.8 -> v1.9 -> v1.10 over 5-6 October as the layout work, the audits and
   their fixes landed. The changelog gap that was holding the release back is
   now closed: one entry covers v1.8-v1.10.
-- Next app version: v1.12.
+- Next app version: v1.13.
 - Release assets: v1.11 settled the open question left by v1.10. The release
   carries BOTH the zip the release skill asks for AND the loose files, so
   someone who wants only the program clicks one .exe and never opens an
@@ -43,7 +51,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | released | 1.11 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | released | 1.12 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -134,6 +142,18 @@ where things stand, what was decided, and what is still open.
 
 ## Open questions (ask Stephen before the work that depends on them)
 
+8. NEW 2026-12-06, from the audit. Import clears the unsaved-changes flag, so
+   after an import the OTHER categories' unsaved work can be closed with no
+   "Save your changes?" prompt. The v1.5 changelog shows this was deliberate
+   then and the C# edition inherited it. Changing it is a behaviour change
+   that affects the cross-edition contract. Audit finding F-002, Deferred.
+9. NEW 2026-12-06, from the audit. Clear, Clear history and the nine summary
+   chips cannot be reached by Tab. Making them reachable changes the tab order
+   the manual documents and adds nine stops to it. Audit finding F-012,
+   Deferred.
+10. CLOSED 2026-12-06: Stephen said release it. v1.12 is tagged and published.
+
+
 0. CLOSED 2026-12-06: Stephen chose one entry covering v1.8-v1.10 rather than
    reconstructing v1.6 and v1.7. That entry is written and the older entries
    and the table of contents were renumbered to suit. v1.6 and v1.7 remain
@@ -167,6 +187,77 @@ where things stand, what was decided, and what is still open.
 - Nothing at runtime, in any edition.
 
 ## Gotchas and lessons
+
+- A .bat file MUST have CRLF line endings. cmd.exe reads a batch file by byte
+  offset as it runs, so with LF endings `goto` is unreliable - it failed once
+  with "cannot find the batch label specified - manualdone" on a label plainly
+  present in the file, and the SAME endings ran fine on the other script, so
+  the failure is intermittent. Git will happily store a .bat as LF
+  (`git ls-files --eol` showed `i/lf w/lf`). Both scripts are CRLF now.
+  Found 2026-12-06.
+
+- A .bat that names source files relatively must `cd /d "%HERE%"` first, or it
+  works only when launched from its own folder. `setlocal` already restores
+  the caller's directory on exit, so there is no need for pushd/popd - and
+  pushd would need a matching popd at every one of the five exit paths.
+
+- Run a build script before believing it. The fallback script was missing four
+  assembly references and one source file, so it could not compile the tests
+  AT ALL - and still printed a successful build, because the failure was after
+  the step that was checked. Its README called it "how the edition was
+  verified". Reading it would never have shown this.
+
+- A promise in a document enforces nothing. Three documents said the source
+  stays within C# 5 and nothing checked it, so string interpolation or `?.`
+  would have compiled in the real build and broken only the fallback. Both
+  .csproj files now set `<LangVersion>5</LangVersion>`, which makes the real
+  build fail first, where it is obvious. Rust and Python need the equivalent
+  if they ever gain a second build path.
+
+- .NET: `Control.Dispose` does NOT dispose the font assigned to `Control.Font`.
+  The framework leaves it to the owner, because one font is usually shared.
+  Each opening of a hand-built dialog therefore leaked every font it made -
+  about two dozen for the reference table. Theme now caches and shares them,
+  and they are deliberately never disposed. SO: no caller may dispose a font
+  from Theme.
+
+- .NET: `NumberStyles.HexNumber` quietly includes AllowLeadingWhite and
+  AllowTrailingWhite, so `int.TryParse("\u 041"[2..6], HexNumber, ...)`
+  accepted a `\u` escape with a space in it. Validate hex digits one at a
+  time. Same family as the `\d` matching non-ASCII digits trap.
+
+- A test that cannot fail is worse than no test. `box.Focus()` on a control
+  whose host form was only CreateControl'd, never Shown, returns false and
+  does nothing - `CanFocus` needs every parent visible. The assertion after it
+  had guarded a real past defect and could not have caught its return. Show
+  the host off-screen at (-30000, -30000) and assert the focus happened first.
+
+- A test that asserts a name rather than a property goes vacuous the moment the
+  name changes. My own WriteFile test checked for `path + ".tmp"`, and the same
+  audit then put the process id into that name. It now sweeps the folder for
+  `*.tmp` instead.
+
+- WinForms: `MinimumSize` constrains the OUTER window, so it needs the client
+  size plus the real frame. Measured on this machine the frame is 16 wide and
+  39 tall, so the hard-coded `+16, +38` was already a pixel short HERE, before
+  considering another theme or DPI. Use `SizeFromClientSize(ClientSize)`.
+
+- WinForms: a panel with `AutoScroll` that draws its own content in `OnPaint`
+  must invalidate on `OnScroll` AND `OnMouseWheel`. WinForms scrolls by
+  shifting the pixels already on screen and invalidating only the newly
+  exposed strip, which is right for child controls and can smear owner-drawn
+  content. `DoubleBuffered` tends to hide it, which is not the same as fixing
+  it.
+
+- Driving this app with computer-use does not work: the app resolver does not
+  match `DecimalTimeCalculator-v1.11`, and SendKeys from a background
+  PowerShell is blocked by the Windows foreground lock, so menus never open.
+  What DOES work, and is better, is a probe .exe compiled against the
+  edition's own source that constructs the forms directly, measures every
+  control and PrintWindows them. That exercises the real layout code and
+  yields numbers, not impressions. Also note a process has only ONE
+  MainWindowTitle, so `Get-Process` cannot see a second window - use
+  EnumWindows.
 
 - Editing a Windows path inside a file from Git Bash: do not use `sed` with the
   path in the command line. Two things bite at once. Git Bash collapses the
@@ -298,6 +389,75 @@ where things stand, what was decided, and what is still open.
   node is NOT installed on this machine; use the browser pane instead.
 
 ## Session log (newest first)
+
+- 2026-12-06 (v1.12 released): Released the audit repairs as v1.12. Version
+  bumped across 20 code, project and build files plus both READMEs and the
+  manual, longest patterns first. The manual was renamed to
+  DecimalTimeCalculator-Manual-v1.12.md (git mv), rebuilt as .docx with the
+  table of contents refreshed through Word COM, and all nine figures retaken
+  from the v1.12 build with FigureProbe. Changelog entry 1 retitled to v1.12
+  with the "NOT RELEASED" caveats removed. Both build scripts pass, 1542
+  checks, 0 failures; the .exe reports FileVersion 1.12.0.0 and the shipped
+  copy smoke-ran with the title "Decimal Time Calculator v1.12" leaving no
+  stray files. dist\DecimalTimeCalculator-v1.12.zip holds 7 entries and the
+  v1.11 zip was deleted. Tagged v1.12 and published the GitHub release with
+  the zip plus the loose .exe, .exe.config and manual .docx.
+
+  Still not verified by running: the two-minute autosave timer firing on its
+  own. Still absent: the Rust and Python editions, so the bundle again carries
+  EDITIONS-NOT-BUILT.txt. Open questions 8 and 9 are the two audit findings
+  held back for Stephen.
+
+- 2026-12-06 (independent inspector audit, and its repairs): Audited the whole
+  project as a hostile stranger, line by line, then auto-fixed everything
+  Stephen's answer allowed. 42 findings, 2 of them High. Report in
+  `audit/AUDIT_REPORT_v1.0.md`; backups of every touched file in
+  `audit/backup/`. 40 fixed, 2 Deferred to Stephen (open questions 8 and 9),
+  1 informational, 0 reverted, 0 skipped. Suite 1494 -> 1542, 0 failures.
+
+  The two worst, both places where a document was believed and the code was
+  not checked: the fallback build script could NOT compile the parity tests
+  (four missing assembly references plus `src\Controls.cs`), while its own
+  README said "this is how the edition was verified"; and importing a file
+  clears the dirty flag, which is the Deferred one.
+
+  The user-visible fix that matters most: the Time Calculator deleted every
+  full stop before parsing, so `10.4` became `104` and then 1:04 am - a
+  confident wrong answer, in a program whose subject is decimal time. A dot is
+  now a separator, so `2.24 pm` still works and `10.4` is refused. Also added
+  `9am`-style whole hours, which were refused before.
+
+  Also: both destructive confirmations (clear a card's history, import) now
+  default to No like the newest one already did; the Time Calculator's error
+  messages are no longer drawn in the success green; the status-line clock
+  uses the culture's own short-time pattern, so a 24-hour machine no longer
+  shows 14:30 as "2:30"; the crash handler tells the truth on the path where
+  the process is dying, and tries to save first; Theme caches fonts, so the
+  Help dialogs stop leaking GDI handles.
+
+  Found only by RUNNING the build scripts, not reading them: both .bat files
+  had LF endings, which makes cmd's `goto` unreliable (one run died on a label
+  that was plainly there), and the fallback only worked from its own folder.
+  Both proven pre-existing via `audit/backup/` and `git ls-files --eol`.
+
+  Verified by execution, not inspection: probes compiled against the edition's
+  own source proved the font cache shares instances across 50 dialogs' worth
+  of calls, that the error message is no longer green after a Copy, and that
+  this machine's window frame is 16x39 - so the hard-coded `+38` in
+  MinimumSize was already a pixel short HERE. File > Open Autosave Folder was
+  actually run for the first time. All three windows captured with
+  PrintWindow and every control measured at starting, minimum and enlarged
+  size; nothing outside the client area, every edge keeping its 14px Pad.
+
+  I corrected myself once: I first suspected cmd's no-match wildcard `for`
+  iterates once with the literal pattern, making the "no manual" branch dead.
+  Tested it - it iterates zero times - and dropped the finding.
+
+  NOT done: nothing committed, no tag, no release, version still 1.11. The
+  manual's screenshots were not retaken (two windows grew by 1 and 12 pixels
+  because labels that were pinned to a fixed height now measure themselves);
+  its text was corrected. memory.md is over the ~300-line guideline and the
+  old log entries want rolling up.
 
 - 2026-12-06 (v1.11 released): Released v1.11, tag and all. Work done after
   the on-screen check and the two layout fixes: amended the v1.11 changelog

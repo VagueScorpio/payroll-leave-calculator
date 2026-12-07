@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: tests/ParityTests.cs
 //
 // Checks the C# engine against the values the reference HTML engine produced,
@@ -75,7 +75,19 @@ namespace DecimalTimeCalculator.Tests
                     PlaceholderColor = System.Drawing.Color.Gray
                 };
                 host.Controls.Add(box);
-                host.CreateControl();
+
+                // The host is SHOWN, off the side of the screen, not merely
+                // created. A control cannot take focus unless it and every
+                // parent are visible, and CreateControl leaves the form
+                // invisible. With only CreateControl the box.Focus() call below
+                // returned false and did nothing, so the assertion after it -
+                // the guard against the 2026-10-05 placeholder defect coming
+                // back - passed no matter what the control did. ShowInTaskbar
+                // off and a far-off position keep it from flickering into view.
+                host.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+                host.Location = new System.Drawing.Point(-30000, -30000);
+                host.ShowInTaskbar = false;
+                host.Show();
                 box.CreateControl();
 
                 int raised = 0;
@@ -96,8 +108,12 @@ namespace DecimalTimeCalculator.Tests
                 Check(raised == 1,
                       "a value set without focus should raise ValueChanged once (raised " + raised + ")");
 
-                // And it must survive the box being focused afterwards.
-                box.Focus();
+                // And it must survive the box being focused afterwards. The
+                // focus is asserted first: if it did not happen, the check
+                // below is vacuous and must say so rather than pass.
+                bool tookFocus = box.Focus() && box.Focused;
+                Check(tookFocus,
+                      "the box must actually take focus, or the next check proves nothing");
                 Check(box.Value == "4.6 + 3.7",
                       "focusing the box must not wipe a value that was set externally");
 
@@ -238,8 +254,18 @@ namespace DecimalTimeCalculator.Tests
             // ever swaps in Math.Round, these fail.
             Check(TimeMath.RoundToMicro(0.0000005) == 0.000001,
                   "RoundToMicro(0.0000005) should be 0.000001");
+            // The one that separates half-up from banker's rounding. Half-up,
+            // which is what JavaScript's Math.round does and what the reference
+            // engine therefore relies on, gives 0.000002. Banker's rounding -
+            // the DEFAULT for C#'s Math.Round - rounds a tie to the nearest
+            // even digit and gives 0.000002 here as well, so this case alone
+            // does not tell them apart; the 0.0000005 case above does, where
+            // half-up gives 0.000001 and banker's gives 0.
             Check(TimeMath.RoundToMicro(0.0000015) == 0.000002,
-                  "RoundToMicro(0.0000015) should be 0.000002 and not 0.000002 by chance");
+                  "RoundToMicro(0.0000015) should be 0.000002, rounding the half up");
+            Check(Math.Round(0.0000005, 6) == 0.0,
+                  "this machine's Math.Round should still be banker's by default, "
+                  + "which is why the engine must not use it");
             Check(TimeMath.RoundToMicro(-0.0000005) == 0.0,
                   "RoundToMicro(-0.0000005) should be 0, matching JavaScript");
 
@@ -369,7 +395,88 @@ namespace DecimalTimeCalculator.Tests
             Check(SessionStore.BuildJson(emoji).IndexOf("\\ud83c", StringComparison.OrdinalIgnoreCase) < 0,
                   "a properly paired emoji should not be escaped");
 
+            // The \u escape itself. A well-formed one must be read, and a
+            // malformed one must be REFUSED rather than guessed at - this
+            // reader is one end of a contract with the other editions, and one
+            // that accepts more than the others do accepts files they reject.
+            CheckEscapeRead("a well-formed escape", "\\u0041", "A");
+            CheckEscapeRead("lower-case hex", "\\u00e9", "\u00e9");
+            CheckEscapeRead("upper-case hex", "\\u00E9", "\u00e9");
+
+            // "\u 041" was accepted as the letter A, because
+            // NumberStyles.HexNumber quietly allows leading and trailing
+            // whitespace inside the four digits.
+            CheckEscapeRefused("a space inside the escape", "\\u 041");
+            CheckEscapeRefused("a trailing space inside the escape", "\\u41 ");
+            CheckEscapeRefused("a tab inside the escape", "\\u\t041");
+            CheckEscapeRefused("a sign inside the escape", "\\u+041");
+            CheckEscapeRefused("letters that are not hex", "\\uzzzz");
+            CheckEscapeRefused("an escape cut short", "\\u41");
+
+            // A repeated key. The JSON specification leaves this open, so the
+            // choice is written down in SimpleJson's header and pinned here:
+            // the LAST occurrence wins. Every edition has to agree, or one file
+            // means two things.
+            ImportResult repeated = SessionStore.ParseImport(
+                "{ \"app\": \"Decimal Time Calculator\", \"data\": { \"Misc\": "
+                + "{ \"history\": [], \"note\": \"first\", \"note\": \"second\" } } }");
+            Check(repeated.Ok, "a file with a repeated key should still be readable");
+            if (repeated.Ok)
+            {
+                Check(repeated.Found["Misc"].Note == "second",
+                      "a repeated key should take the last occurrence (got "
+                      + Show(repeated.Found["Misc"].Note) + ")");
+            }
+
             Console.WriteLine("File format round trip: checked");
+        }
+
+        /// <summary>
+        /// Reads a note value containing a raw escape sequence and checks what
+        /// the reader makes of it. The JSON is assembled by hand, because the
+        /// point is to feed the reader text this edition would never write.
+        /// </summary>
+        private static void CheckEscapeRead(string description, string escape, string expected)
+        {
+            string json = "{ \"app\": \"Decimal Time Calculator\", \"data\": { \"Misc\": "
+                          + "{ \"history\": [], \"note\": \"" + escape + "\" } } }";
+            try
+            {
+                ImportResult result = SessionStore.ParseImport(json);
+                if (!result.Ok)
+                {
+                    Fail(description + " should be read, not refused (" + result.Error + ")");
+                    return;
+                }
+
+                string note = result.Found["Misc"].Note;
+                Check(note == expected,
+                      description + " should read as " + Show(expected) + " (got " + Show(note) + ")");
+            }
+            catch (Exception ex)
+            {
+                Fail(description + " threw " + ex.GetType().Name);
+            }
+        }
+
+        /// <summary>
+        /// The same, for an escape the reader must refuse. It must say no
+        /// cleanly - a message, not an exception escaping to the caller.
+        /// </summary>
+        private static void CheckEscapeRefused(string description, string escape)
+        {
+            string json = "{ \"app\": \"Decimal Time Calculator\", \"data\": { \"Misc\": "
+                          + "{ \"history\": [], \"note\": \"" + escape + "\" } } }";
+            try
+            {
+                ImportResult result = SessionStore.ParseImport(json);
+                Check(!result.Ok && !string.IsNullOrEmpty(result.Error),
+                      description + " should be refused with a message");
+            }
+            catch (Exception ex)
+            {
+                Fail(description + " threw " + ex.GetType().Name + " instead of being refused");
+            }
         }
 
         /// <summary>
@@ -522,27 +629,56 @@ namespace DecimalTimeCalculator.Tests
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, "Time Calculator Settings.json");
 
+            // These call the SHIPPED reader through its path overload. They used
+            // to call a copy of its logic that lived in this file, so the real
+            // function was never executed by the suite and the two could have
+            // drifted apart silently.
             try
             {
-                Check(ReadSetting(path) == false, "a missing settings file should mean off");
+                Check(SessionStore.LoadAutosaveAtStartup(path) == false,
+                      "a missing settings file should mean off");
 
                 File.WriteAllText(path, "{ not valid json", Encoding.UTF8);
-                Check(ReadSetting(path) == false, "an unreadable settings file should mean off");
+                Check(SessionStore.LoadAutosaveAtStartup(path) == false,
+                      "an unreadable settings file should mean off");
 
                 File.WriteAllText(path, "{ \"autosaveAtStartup\": true }", Encoding.UTF8);
-                Check(ReadSetting(path), "autosaveAtStartup true should mean on");
+                Check(SessionStore.LoadAutosaveAtStartup(path),
+                      "autosaveAtStartup true should mean on");
 
                 File.WriteAllText(path, "{ \"autosaveAtStartup\": false }", Encoding.UTF8);
-                Check(ReadSetting(path) == false, "autosaveAtStartup false should mean off");
+                Check(SessionStore.LoadAutosaveAtStartup(path) == false,
+                      "autosaveAtStartup false should mean off");
 
                 File.WriteAllText(path, "{ \"autosaveAtStartup\": \"yes\" }", Encoding.UTF8);
-                Check(ReadSetting(path) == false,
+                Check(SessionStore.LoadAutosaveAtStartup(path) == false,
                       "a setting that is not true or false should mean off");
+
+                // And the writer, through the same door. The setting has to
+                // survive a round trip, because the program writes it the
+                // moment the user changes it and reads it on the next start.
+                File.Delete(path);
+                SessionStore.SaveAutosaveAtStartup(path, true);
+                Check(File.Exists(path), "saving the setting should create the file");
+                Check(SessionStore.LoadAutosaveAtStartup(path),
+                      "a saved ON setting should read back as on");
+
+                SessionStore.SaveAutosaveAtStartup(path, false);
+                Check(SessionStore.LoadAutosaveAtStartup(path) == false,
+                      "a saved OFF setting should read back as off");
+
+                // No byte order mark, which the file-format contract requires of
+                // every file the editions write.
+                byte[] raw = File.ReadAllBytes(path);
+                Check(!(raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF),
+                      "the settings file must not be written with a byte order mark");
             }
             finally
             {
                 try { Directory.Delete(folder, true); } catch (Exception) { }
             }
+
+            RunWriteFileCases();
 
             // The session file name is stamped once, so the whole session shares it.
             DateTime opened = new DateTime(2026, 10, 4, 9, 7, 5);
@@ -573,23 +709,86 @@ namespace DecimalTimeCalculator.Tests
         }
 
         /// <summary>
-        /// Reads a settings file at an arbitrary path, using the same logic as
-        /// SessionStore but without needing the program folder.
+        /// The file writer, which is the most data-sensitive code in the
+        /// edition and was not executed by this suite at all. Its promise is
+        /// that a failure part way through never leaves the user worse off than
+        /// before the save: either the new file is there, or the previous one
+        /// still is. These cases hold it to that.
         /// </summary>
-        private static bool ReadSetting(string path)
+        private static void RunWriteFileCases()
         {
+            string folder = Path.Combine(Path.GetTempPath(),
+                                         "dtc-writefile-test-" + Guid.NewGuid().ToString("N"));
+            string path = Path.Combine(folder, "written.json");
+
             try
             {
-                if (!File.Exists(path)) return false;
-                string text = File.ReadAllText(path, Encoding.UTF8);
-                Dictionary<string, object> root = SimpleJson.AsObject(SimpleJson.Read(text));
-                object value = SimpleJson.Get(root, "autosaveAtStartup");
-                return value is bool && (bool)value;
+                // A fresh write, into a folder that does not exist yet. The
+                // writer creates it, which is what makes the autosave folder
+                // appear on the first save.
+                SessionStore.WriteFile(path, "first");
+                Check(File.Exists(path), "a fresh write should create the file");
+                Check(File.ReadAllText(path, Encoding.UTF8) == "first",
+                      "a fresh write should hold what was written");
+                Check(NoTempLeftBehind(folder),
+                      "a successful write should leave no .tmp behind");
+
+                // An overwrite goes through File.Replace rather than a delete
+                // and a move, so there is no moment with no file at all.
+                SessionStore.WriteFile(path, "second");
+                Check(File.ReadAllText(path, Encoding.UTF8) == "second",
+                      "an overwrite should replace the contents");
+                Check(NoTempLeftBehind(folder),
+                      "an overwrite should leave no .tmp behind");
+
+                // No byte order mark, and real UTF-8 for text outside the basic
+                // range. The cross-edition file contract turns on this.
+                SessionStore.WriteFile(path, "café \U0001F600");
+                byte[] raw = File.ReadAllBytes(path);
+                Check(!(raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF),
+                      "WriteFile must not write a byte order mark");
+                Check(File.ReadAllText(path, Encoding.UTF8) == "café \U0001F600",
+                      "WriteFile should round trip text outside the basic range");
+
+                // The one that matters: the destination is LOCKED, so the swap
+                // cannot happen. The previous good file must survive untouched,
+                // and the attempt must not leave a stray .tmp in the folder for
+                // the user to find.
+                SessionStore.WriteFile(path, "good");
+                bool threw = false;
+                using (FileStream hold = new FileStream(path, FileMode.Open, FileAccess.Read,
+                                                        FileShare.None))
+                {
+                    try { SessionStore.WriteFile(path, "should not land"); }
+                    catch (Exception) { threw = true; }
+                }
+
+                Check(threw, "a write to a locked destination should report a failure, not fail quietly");
+                Check(File.Exists(path), "a failed write must leave the previous file in place");
+                Check(File.ReadAllText(path, Encoding.UTF8) == "good",
+                      "a failed write must leave the previous file's contents intact");
+                Check(NoTempLeftBehind(folder),
+                      "a failed write must clean up its own .tmp");
             }
-            catch (Exception)
+            finally
             {
-                return false;
+                try { Directory.Delete(folder, true); } catch (Exception) { }
             }
+        }
+
+        /// <summary>
+        /// True when the folder holds no temporary file at all.
+        ///
+        /// Deliberately a wildcard sweep rather than a check for one expected
+        /// name. The temporary file carries the writing process's id, so a test
+        /// that looked for "written.json.tmp" would pass without proving
+        /// anything the moment that name changed - which is exactly what
+        /// happened when the id was added.
+        /// </summary>
+        private static bool NoTempLeftBehind(string folder)
+        {
+            if (!Directory.Exists(folder)) return true;
+            return Directory.GetFiles(folder, "*.tmp").Length == 0;
         }
 
         // ---- 6. The colour shades ----
@@ -675,6 +874,20 @@ namespace DecimalTimeCalculator.Tests
             CheckClock("947", 9 * 60 + 47);
             CheckClock("947 pm", 21 * 60 + 47);
 
+            // A full stop standing in for the colon, which the manual documents.
+            CheckClock("2.24 pm", 14 * 60 + 24);
+            CheckClock("10.47 am", 10 * 60 + 47);
+            CheckClock("14.13", 14 * 60 + 13);
+
+            // A whole hour written the way people say it. The marker is what
+            // makes it unambiguous; a bare "9" is still refused below.
+            CheckClock("9am", 9 * 60);
+            CheckClock("9 am", 9 * 60);
+            CheckClock("2pm", 14 * 60);
+            CheckClock("12am", 0);
+            CheckClock("12pm", 12 * 60);
+            CheckClock("11 p.m.", 23 * 60);
+
             // Rejected.
             CheckClockRefused("empty", "");
             CheckClockRefused("only a suffix", "pm");
@@ -684,6 +897,22 @@ namespace DecimalTimeCalculator.Tests
             CheckClockRefused("seconds", "10:47:30");
             CheckClockRefused("one-digit minutes", "10:7");
             CheckClockRefused("a non-ASCII digit", "1٤:13");
+
+            // A bare hour with no marker stays refused. Nothing says whether
+            // "9" is nine in the morning or nine at night, and the window
+            // should not pick one silently.
+            CheckClockRefused("a bare one-digit hour", "9");
+            CheckClockRefused("a bare two-digit hour", "14");
+
+            // A decimal-looking entry must NOT be read as some other time.
+            // Deleting every full stop turned "10.4" into "104" and then into
+            // 01:04 am - a silent wrong answer in a program whose whole
+            // subject is decimal time. As a separator the dot reaches the
+            // minute-length check and is refused instead.
+            CheckClockRefused("decimal hours", "10.4");
+            CheckClockRefused("decimal hours with a marker", "10.4 pm");
+            CheckClockRefused("a trailing dot after the hour", "10.");
+            CheckClockRefused("both markers at once", "2:24 ampm");
 
             // The gap, signed, as the request's worked example asks: 2:00 pm in
             // the first box and 12:00 pm in the second gives 2:00.
@@ -696,6 +925,16 @@ namespace DecimalTimeCalculator.Tests
                   "five minutes should read 0:05, zero padded");
             Check(ClockTime.FormatGap(8 * 60 + 30) == "8:30",
                   "eight and a half hours should read 8:30");
+
+            // The subtraction itself, not just the formatting. This is the one
+            // that decides which way round every answer comes out, so the
+            // worked example from the request is pinned here rather than left
+            // inside the window where only a person could see it.
+            CheckGap("2:00 pm", "12:00 pm", 2 * 60);
+            CheckGap("12:00 pm", "2:00 pm", -(2 * 60));
+            CheckGap("5:13 pm", "12:00 pm", 5 * 60 + 13);
+            CheckGap("9:00 am", "9:00 am", 0);
+            CheckGap("12:00 am", "11:59 pm", -(23 * 60 + 59));
 
             // The decimal box must bucket exactly as the main window does,
             // including flooring to the 6-minute block and showing a small
@@ -740,6 +979,37 @@ namespace DecimalTimeCalculator.Tests
             catch (Exception ex)
             {
                 Fail(Show(input) + " threw " + ex.GetType().Name);
+            }
+        }
+
+        /// <summary>
+        /// Parses two times and checks the signed gap between them. Both texts
+        /// must be times, so a typo in a case here shows up as a parse failure
+        /// rather than as a wrong-looking gap.
+        /// </summary>
+        private static void CheckGap(string firstText, string secondText, int expectedMinutes)
+        {
+            try
+            {
+                string error;
+                ClockValue first = ClockTime.Parse(firstText, out error);
+                ClockValue second = ClockTime.Parse(secondText, out error);
+                if (first == null || second == null)
+                {
+                    Fail("the gap case " + Show(firstText) + " less " + Show(secondText)
+                         + " has a time in it that does not parse");
+                    return;
+                }
+
+                int got = ClockTime.GapMinutes(first, second);
+                Check(got == expectedMinutes,
+                      Show(firstText) + " less " + Show(secondText) + " should be "
+                      + expectedMinutes + " minutes (got " + got + ")");
+            }
+            catch (Exception ex)
+            {
+                Fail("the gap case " + Show(firstText) + " less " + Show(secondText)
+                     + " threw " + ex.GetType().Name);
             }
         }
 

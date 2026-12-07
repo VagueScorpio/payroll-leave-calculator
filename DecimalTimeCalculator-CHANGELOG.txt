@@ -1,50 +1,207 @@
-DECIMAL TIME CALCULATOR - CHANGELOG
+﻿DECIMAL TIME CALCULATOR - CHANGELOG
 ===================================
 
 TABLE OF CONTENTS
 -----------------
-1. v1.11 - Category order changed, and a time calculator window
+1. v1.12 - Independent inspector audit, and its repairs
    1.1 What changed
    1.2 Why
    1.3 How
    1.4 Known limits
-2. v1.10 - Windows desktop edition in C#, audits and hardening
+2. v1.11 - Category order changed, and a time calculator window
    2.1 What changed
    2.2 Why
    2.3 How
    2.4 Known limits
-3. v1.5 - Export History and Import History replace Save
+3. v1.10 - Windows desktop edition in C#, audits and hardening
    3.1 What changed
    3.2 Why
    3.3 How
    3.4 Known limits
-4. v1.4 - Multiply and divide, numbers under 1, export and import
+4. v1.5 - Export History and Import History replace Save
    4.1 What changed
    4.2 Why
    4.3 How
    4.4 Known limits
-5. v1.3 - Version added to the app file
+5. v1.4 - Multiply and divide, numbers under 1, export and import
    5.1 What changed
    5.2 Why
    5.3 How
-6. v1.2 - Color coding
+   5.4 Known limits
+6. v1.3 - Version added to the app file
    6.1 What changed
    6.2 Why
    6.3 How
-7. v1.1 - Multi-category layout
+7. v1.2 - Color coding
    7.1 What changed
    7.2 Why
    7.3 How
-   7.4 Known limits
-8. v1.0 - Baseline (single calculator)
+8. v1.1 - Multi-category layout
+   8.1 What changed
+   8.2 Why
+   8.3 How
+   8.4 Known limits
+9. v1.0 - Baseline (single calculator)
 
 
-1. v1.11 - CATEGORY ORDER CHANGED, AND A TIME CALCULATOR WINDOW
+1. v1.12 - INDEPENDENT INSPECTOR AUDIT, AND ITS REPAIRS
+=======================================================
+
+Editions touched: C#. Rust and Python are still not started.
+
+No new features. This release is forty repairs and nothing else, found by an
+audit that read every line of the project as a stranger would. Full detail,
+finding by finding, is in audit/AUDIT_REPORT_v1.0.md.
+
+1.1 What changed
+----------------
+
+Forty-two faults were found. Forty were repaired. Two were left for Stephen to
+decide, and are listed under Known limits below.
+
+What a user would notice:
+
+- The Time Calculator no longer misreads a decimal-looking time. Typing 10.4
+  used to be read silently as 1:04 in the morning, because every full stop was
+  deleted before parsing, turning 10.4 into 104. A full stop now works as a
+  separator, so 2.24 pm still means 14:24, and 10.4 is refused with a message
+  rather than answered wrongly.
+- A whole hour can be written the short way: 9am, 2 pm, 11 p.m. These were
+  refused before, which made the most natural way to type a whole hour the one
+  way that did not work. A bare 9 with no am or pm is still refused, because
+  nothing in it says morning or evening.
+- Clearing a card's history and importing a file now ask Yes/No with No as the
+  default. Both used to default to OK, so Enter went ahead. Import is the most
+  destructive thing the program does and is reached straight out of a file
+  dialog that you dismiss with Enter.
+- An error in the Time Calculator is no longer shown in the green that means
+  success. Pressing Copy turned the message line green and nothing turned it
+  back, so every later error in that window appeared in the colour of good
+  news.
+- The clock in the status line now follows your Windows settings properly. It
+  was written as a 12-hour hour plus an AM/PM marker, and on a machine set to a
+  24-hour clock that marker is empty, so a save at 14:30 read "Saved at 2:30" -
+  the same text as half past two in the morning.
+- If the program dies in a way it cannot recover from, it now tries to save
+  your work first and tells you the truth either way. It used to say "Your work
+  is still in the window. Use File then Save Now to keep it." on a path where
+  the process was about to exit, which was advice nobody could take.
+- Opening Help > Reference table repeatedly no longer leaks font handles. The
+  dialog built about two dozen new fonts every time it opened and released none
+  of them.
+
+What a developer would notice:
+
+- The fallback build script could not compile the parity tests at all. It was
+  missing four assembly references and one source file, so it reported a
+  successful build after the test compile had failed. It now builds and runs
+  them, to the same 1542 passing checks as the real build.
+- Both build scripts had Unix line endings, which makes cmd.exe's label
+  resolution unreliable - one run stopped with "cannot find the batch label
+  specified" on a label plainly present in the file. Both are now CRLF.
+- The fallback script only worked when run from its own folder.
+- Both project files now pin LangVersion to 5. Three documents promised the
+  source stays within C# 5 and nothing enforced it, so newer syntax would have
+  compiled in the real build and broken only the fallback.
+- The settings tests were exercising a COPY of the settings logic that lived in
+  the test file. The shipped functions were never run. The file writer, which
+  every save goes through, had no test at all.
+- The placeholder-box regression guard could not fail: it called Focus() on a
+  control whose host form was never shown, so the focus never happened and the
+  assertion after it proved nothing.
+- 48 checks were added, taking the suite from 1494 to 1542.
+
+1.2 Why
+-------
+
+The audit was run as a stranger would run it: assume nothing works, treat every
+comment, README and changelog entry as a claim rather than a fact, and read
+every line. That framing is what turned up the two worst findings, because both
+were places where a document and the code disagreed and the document had been
+believed.
+
+The decimal-time misreading is the one that matters most. This is a program
+about decimal time, and 10.4 is exactly what somebody would type into it. It
+did not refuse that, and it did not warn about it; it gave a confident answer
+for a completely different time of day.
+
+The confirmation defaults were inconsistent rather than wrong in isolation: the
+one window that already did it safely was the newest, and the two older and more
+destructive dialogs had never been brought into line.
+
+The fallback build is the clearest example of a claim that had never been
+checked. Its own README said "this is how the edition was verified", and it
+could not compile the tests.
+
+1.3 How
+-------
+
+Every file was copied to audit/backup/ before it was touched. The findings were
+worked in severity order, one at a time, with both the build and the full test
+suite re-run after each change. Nothing was committed.
+
+Fixes that could be proven by running something were proven that way rather than
+by reading:
+
+- Small probe programs were compiled against the edition's own source to confirm
+  the font cache hands out shared instances, that the Time Calculator's error
+  message is no longer green after a Copy, and that the window's real frame on
+  this machine is 16 by 39 pixels - so the hard-coded "+38" in MinimumSize was
+  already a pixel short here, never mind on another theme or display scaling.
+- File > Open Autosave Folder was actually run, not just read. The manual listed
+  it as one of two commands never executed; it can now list one.
+- The main window and both dialogs were captured with PrintWindow and checked on
+  screen, and every control's position was measured at the starting size, at the
+  minimum size and enlarged. Nothing falls outside the client area and every
+  edge keeps its intended 14-pixel margin.
+- The rounding test's message was rewritten to explain itself, and a check was
+  added proving this machine's Math.Round really is banker's by default - which
+  is the reason the engine must not use it.
+
+Two choices the JSON specification leaves open are now written down in
+SimpleJson's header and pinned by tests, so the Rust and Python editions make the
+same ones: a repeated key takes the last occurrence, and a \u escape must be
+exactly four hexadecimal digits. The reader used to accept "\u 041" as the
+letter A, because the hex parsing flag it leaned on quietly allows whitespace.
+
+CLAUDE.md's file-format contract was corrected rather than the code: it said an
+expression is "stored as typed", and the C# edition has always trimmed a
+trailing = and surrounding spaces. Every edition must do the same, or one
+expression logged in two editions produces two different files.
+
+The manual was rewritten as version 1.12 and all nine figures were retaken from
+the running program, because two windows changed size: labels that had been
+pinned to a fixed height now measure themselves, which made the Time Calculator
+a pixel taller and the reference table twelve taller.
+
+1.4 Known limits
+----------------
+
+- Two findings were deliberately left alone, because the right answer is a
+  decision rather than a repair:
+    - Importing a file clears the unsaved-changes flag, so work in the other
+      categories can then be closed without the "Save your changes?" prompt.
+      The v1.5 changelog shows this was deliberate at the time and the C#
+      edition inherited it. Changing it affects the cross-edition contract.
+    - Clear, Clear history and the nine summary chips cannot be reached by Tab.
+      Making them reachable changes the documented tab order and adds nine more
+      stops to it.
+- Some repairs are right by inspection but could not be made to fail here, so
+  they are recorded as verified structurally rather than by execution: a full
+  disk or a removed drive partway through a write, two copies of the program
+  racing on the settings temporary file, a machine whose locale has no AM/PM
+  marker, a font fallback wider than Segoe UI, and Screen.PrimaryScreen
+  returning null.
+- The two-minute autosave timer firing on its own is still untested by running.
+- Rust and Python still do not exist.
+
+
+2. v1.11 - CATEGORY ORDER CHANGED, AND A TIME CALCULATOR WINDOW
 ===============================================================
 
 Editions touched: C#. Rust and Python are still not started.
 
-1.1 What changed
+2.1 What changed
 ----------------
 - The nine category cards are in a new order, which Stephen set. Read as
   rows of the four-column grid it is:
@@ -70,7 +227,7 @@ Editions touched: C#. Rust and Python are still not started.
   the main window stays usable while it is open, and opening it a second
   time brings the existing one forward rather than starting another.
 
-1.2 Why
+2.2 Why
 -------
 - The card order now matches the order Stephen works through leave types,
   so the common ones are on the first row.
@@ -79,7 +236,7 @@ Editions touched: C#. Rust and Python are still not started.
   made. Doing it in the app means the same rounding rules apply as the
   totals use, rather than a mental approximation.
 
-1.3 How
+2.3 How
 -------
 - The order lives in one array in Categories.cs, which both the grid and
   the summary bar read, so one edit moved both.
@@ -116,7 +273,7 @@ Editions touched: C#. Rust and Python are still not started.
   font and will not grow, so putting it straight into the panel left the
   panel's border colour showing underneath as a grey strip.
 
-1.4 Known limits
+2.4 Known limits
 ----------------
 - The time calculator's history is not saved. It is cleared when the
   window closes, and it is not part of the export or import file.
@@ -128,7 +285,7 @@ Editions touched: C#. Rust and Python are still not started.
   execution.
 
 
-2. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING
+3. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING
 ==============================================================
 
 This entry covers v1.8, v1.9 and v1.10 together. All three were made on
@@ -136,7 +293,7 @@ This entry covers v1.8, v1.9 and v1.10 together. All three were made on
 its layout reworked, then audited twice, and the version moved up at each
 stage. Editions touched: C# (new). Rust and Python are not started.
 
-2.1 What changed
+3.1 What changed
 ----------------
 - The app is now a Windows desktop program. The C# edition is WinForms on
   .NET Framework 4.8, built as a single .exe. End users install nothing:
@@ -190,7 +347,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Added the v1.10 user manual, 28 pages, with seven screenshots of the
   running program. The build script stages it into the build folder.
 
-2.2 Why
+3.2 Why
 -------
 - The web page needed a browser, and the Windows machines this runs on
   should not need anything installed at all.
@@ -202,7 +359,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   Everything they found was reachable by ordinary typing, not by unusual
   input, so all of it was fixed rather than noted.
 
-2.3 How
+3.3 How
 -------
 - The project is an SDK-style .csproj targeting net48. The dev machine
   needs the .NET SDK; the finished .exe does not. Release builds suppress
@@ -242,7 +399,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The parity values are generated by running the v1.5 engine in a real
   browser and are never written by hand.
 
-2.4 Known limits
+3.4 Known limits
 ----------------
 - Only the C# edition exists. The Rust and Python folders are empty, so
   the cross-edition file checks cannot be run yet.
@@ -256,10 +413,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   properties. Session files are unaffected, as they start with the date.
 
 
-3. v1.5 - EXPORT HISTORY AND IMPORT HISTORY REPLACE SAVE
+4. v1.5 - EXPORT HISTORY AND IMPORT HISTORY REPLACE SAVE
 ========================================================
 
-3.1 What changed
+4.1 What changed
 ----------------
 - Removed the "Save history and notes" button. The page no longer
   saves anything to the browser.
@@ -282,12 +439,12 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Version is now v1.5 in the file name, top comment, meta tag, page
   title, and on-screen label.
 
-3.2 Why
+4.2 Why
 -------
 - A single file you control is easier to keep, move, and back up than
   data held inside one browser.
 
-3.3 How
+4.3 How
 -------
 - Export History uses the browser's Save As window where it exists
   (Chrome and Edge). The file is written to the folder and name you pick.
@@ -300,7 +457,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The leave-page warning text is written by the browser. The page
   cannot change it.
 
-3.4 Known limits
+4.4 Known limits
 ----------------
 - Firefox and Safari cannot show a Save As window from a web page. If
   you want a folder prompt there, turn on the browser setting that asks
@@ -309,26 +466,26 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   opens. Use Import History to load a file.
 
 
-4. v1.4 - MULTIPLY AND DIVIDE, NUMBERS UNDER 1, EXPORT AND IMPORT
+5. v1.4 - MULTIPLY AND DIVIDE, NUMBERS UNDER 1, EXPORT AND IMPORT
 =================================================================
 
-4.1 What changed
+5.1 What changed
 ----------------
 - Every calculator can now multiply and divide as well as add and
   subtract. Use x, X, or the multiplication sign for multiply, and /
   or the division sign for divide.
 - The number after x or / is a plain number, not a time:
-    4.5 x 2  = 9.0    (4h 30m, twice)
-    4.5 / 2  = 2.2    (4h 30m split in two = 2h 15m)
-    4.5 + 2  = 6.5    (+ and - still take times, so 2 means 2 hours)
+    5.5 x 2  = 9.0    (4h 30m, twice)
+    5.5 / 2  = 2.2    (4h 30m split in two = 2h 15m)
+    5.5 + 2  = 6.5    (+ and - still take times, so 2 means 2 hours)
 - Math runs left to right, like a basic calculator:
-    4.5 + 3.2 x 2 = 15.4    (4.5 + 3.2 first, then x 2)
+    5.5 + 3.2 x 2 = 15.4    (4.5 + 3.2 first, then x 2)
 - Results are rounded down to the 6-minute block, matching the
   reference table:
-    4.7 / 3 = 1h 34m = 1.5
+    5.7 / 3 = 1h 34m = 1.5
 - Exact minutes are kept through the whole chain. Only the final
   answer is rounded:
-    4.7 / 3 x 3 = 4.7
+    5.7 / 3 x 3 = 4.7
 - Times under 1 now work when typed without a leading zero:
   .9, .4, .1, -.4 (as well as 0.9, 0.4, 0.1).
 - Added error messages for dividing by zero and for times with more
@@ -344,7 +501,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Version is now v1.4 in the file name, top comment, meta tag, page
   title, and on-screen label.
 
-4.2 Why
+5.2 Why
 -------
 - Leave calculations need scaling (for example, a half day, or a
   split across several days), not only adding and subtracting.
@@ -352,7 +509,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Export and import give a copy of the data that does not depend on
   one browser, one computer, or one file name.
 
-4.3 How
+5.3 How
 -------
 - Times are converted to minutes from the typed text, so .9 and 0.9
   give the same 54 minutes without floating point errors.
@@ -368,7 +525,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   marks the page as having unsaved changes so the exit prompt still
   applies. Press Save to keep imported data in the browser.
 
-4.4 Known limits
+5.4 Known limits
 ----------------
 - Dividing or multiplying by a time (for example 4.5 / 1.5 to count
   1.5-hour blocks) is not supported. The number after x or / is
@@ -379,10 +536,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   (the breakdown line shows the exact minutes).
 
 
-5. v1.3 - VERSION ADDED TO THE APP FILE
+6. v1.3 - VERSION ADDED TO THE APP FILE
 =======================================
 
-5.1 What changed
+6.1 What changed
 ----------------
 - The app file is now named with its version: time_calculator-v1.3.html
   (it was time_calculator.html).
@@ -392,12 +549,12 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The page title and on-screen version label now read v1.3.
 - No calculation, layout, color, or save behavior changed.
 
-5.2 Why
+6.2 Why
 -------
 - The version should be visible in the file itself, not only in the
   zip name, so any copy of the file can be identified on its own.
 
-5.3 How
+6.3 How
 -------
 - The version appears in four places in the HTML: the top comment,
   the meta tag, the page title, and the label next to the heading.
@@ -406,10 +563,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   separate file instead of overwriting the previous one.
 
 
-6. v1.2 - COLOR CODING
+7. v1.2 - COLOR CODING
 ======================
 
-6.1 What changed
+7.1 What changed
 ----------------
 - Each of the nine categories now has its own color, used on the
   card header, the card border, and its chip in the summary bar:
@@ -425,7 +582,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   colored left edge, so they match their cards at a glance.
 - Version label updated to v1.2.
 
-6.2 Why
+7.2 Why
 -------
 - With nine calculators on screen, color makes it faster to find a
   category and to tell the total, history, and notes apart.
@@ -433,7 +590,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   so once learned they work everywhere. The category color is the only
   thing that changes from card to card.
 
-6.3 How
+7.3 How
 -------
 - Added a palette in the script with one base color per category.
   Lighter and darker shades are calculated from that base color and
@@ -444,10 +601,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - No calculation, save, or history logic changed.
 
 
-7. v1.1 - MULTI-CATEGORY LAYOUT
+8. v1.1 - MULTI-CATEGORY LAYOUT
 ===============================
 
-7.1 What changed
+8.1 What changed
 ----------------
 - Replaced the single calculator with nine independent calculators:
   Vacation, HIL, SLS, SLF, CTO, LWOP, Wellness, Bereavement, Misc.
@@ -467,14 +624,14 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Added a check that rejects more than one digit after the decimal
   point (for example 4.65) instead of silently rounding it.
 
-7.2 Why
+8.2 Why
 -------
 - Each leave type needs its own running total, history, and notes,
   and all of them need to be checked side by side.
 - The keypad was not needed for typed entry, so it was removed.
 - Rounding 4.65 to 4.7 without a warning could produce wrong totals.
 
-7.3 How
+8.3 How
 -------
 - Calculator logic (decimal time to minutes and back, bucket floor)
   is unchanged from v1.0 and is reused by every category.
@@ -486,7 +643,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   you press Save first.
 - Expressions are not saved. Only history and notes are.
 
-7.4 Known limits
+8.4 Known limits
 ----------------
 - The exit prompt uses the browser's own wording. A web page cannot
   change that text or add a "Save" button to it.
@@ -496,7 +653,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   different location by some browsers, which would start with no saved data.
 
 
-8. v1.0 - BASELINE (SINGLE CALCULATOR)
+9. v1.0 - BASELINE (SINGLE CALCULATOR)
 ======================================
 - One decimal time calculator with an expression box, keypad,
   result, breakdown, shared history, and a minute-to-decimal

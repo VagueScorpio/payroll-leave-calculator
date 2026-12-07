@@ -2,7 +2,15 @@
 [Bb]in/
 [Oo]bj/
 C-Sharp/build/
+C-Sharp/tests/nosdk-bin/
 *.pdb
+
+# Files the program writes beside itself when it is run. These normally land in
+# C-Sharp/build, which is already ignored, but they end up here if anyone
+# copies the .exe to the repo root to try it.
+Time Calculator Autosaves/
+Time Calculator Settings.json
+*.json.tmp
 
 # Release bundle (zip is attached to the GitHub release)
 dist/

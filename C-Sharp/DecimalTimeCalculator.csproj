@@ -2,7 +2,7 @@
 
   <!--
     Decimal Time Calculator - C# edition (Windows, WinForms)
-    Version: 1.11
+    Version: 1.12
     File: DecimalTimeCalculator.csproj
 
     Targets .NET Framework 4.8, which is already on every Windows 10 and 11
@@ -19,9 +19,16 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <LangVersion>7.3</LangVersion>
+    <!--
+      Pinned to C# 5, not left at a newer default, because build_windows_nosdk.bat
+      compiles this same source with the csc.exe inside Windows, which is a C# 5
+      compiler. Three documents promised the source stays within C# 5 and nothing
+      enforced it, so string interpolation or ?. would have compiled here and
+      broken the fallback build. Now it fails here first, where it is obvious.
+    -->
+    <LangVersion>5</LangVersion>
     <RootNamespace>DecimalTimeCalculator</RootNamespace>
-    <AssemblyName>DecimalTimeCalculator-v1.11</AssemblyName>
+    <AssemblyName>DecimalTimeCalculator-v1.12</AssemblyName>
     <Platforms>AnyCPU</Platforms>
 
     <!-- Compile items are listed by hand below, so the tests folder next to
@@ -36,9 +43,9 @@
     <Product>Decimal Time Calculator</Product>
     <AssemblyTitle>Decimal Time Calculator</AssemblyTitle>
     <Description>Leave-tracking calculator for decimal time. C# edition.</Description>
-    <Version>1.11.0</Version>
-    <AssemblyVersion>1.11.0.0</AssemblyVersion>
-    <FileVersion>1.11.0.0</FileVersion>
+    <Version>1.12.0</Version>
+    <AssemblyVersion>1.12.0.0</AssemblyVersion>
+    <FileVersion>1.12.0.0</FileVersion>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 

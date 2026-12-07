@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/Dialogs.cs
 //
 // The two windows under the Help menu: the minute-to-decimal reference table
@@ -12,6 +12,43 @@ using System.Windows.Forms;
 
 namespace DecimalTimeCalculator
 {
+    /// <summary>
+    /// Laying out wrapping text in a dialog.
+    ///
+    /// This used to live inside AboutForm as a private helper, which is why the
+    /// reference table next door had its own hard-coded 40-pixel label instead.
+    /// A wrapping label given a fixed height has lost this app its last line of
+    /// text four times; the only reliable guard is for every dialog to measure,
+    /// so the measuring lives somewhere both can reach.
+    /// </summary>
+    internal static class DialogLayout
+    {
+        /// <summary>
+        /// Adds a paragraph at the given position, sized to the height its text
+        /// actually needs at that width, and returns that height so the caller
+        /// can place the next control under it.
+        /// </summary>
+        internal static int AddLine(Form host, string text, Font font, Color color,
+                                    int x, int y, int width)
+        {
+            Size measured = TextRenderer.MeasureText(
+                text, font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak);
+
+            int height = measured.Height + 2;
+
+            host.Controls.Add(new Label
+            {
+                Text = text,
+                Font = font,
+                ForeColor = color,
+                AutoSize = false,
+                Bounds = new Rectangle(x, y, width, height)
+            });
+
+            return height;
+        }
+    }
+
     /// <summary>The ten 6-minute blocks, the same table the reference shows.</summary>
     internal sealed class ReferenceTableForm : Form
     {
@@ -23,21 +60,26 @@ namespace DecimalTimeCalculator
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
             BackColor = Categories.Panel;
-            ClientSize = new Size(300, 360);
             ShowIcon = false;
 
-            Label intro = new Label
-            {
-                Text = "A tenth stands for a 6-minute block. Minutes always round down to the block.",
-                Font = Theme.Sans(12.5),
-                ForeColor = Categories.InkSoft,
-                Bounds = new Rectangle(16, 14, 268, 40)
-            };
-            Controls.Add(intro);
+            const int Left = 16;
+            const int TextWidth = 268;
+
+            // Measured, not fixed at 40 pixels. Everything below flows from the
+            // height this comes out at, so a wider fallback font pushes the
+            // table down instead of cutting the sentence off. The window's own
+            // ClientSize is set at the end from the same running total.
+            int introTop = 14;
+            int introHeight = DialogLayout.AddLine(
+                this,
+                "A tenth stands for a 6-minute block. Minutes always round down to the block.",
+                Theme.Sans(12.5), Categories.InkSoft, Left, introTop, TextWidth);
+
+            int headerTop = introTop + introHeight + 4;
 
             Panel header = new Panel
             {
-                Bounds = new Rectangle(16, 58, 268, 26),
+                Bounds = new Rectangle(Left, headerTop, TextWidth, 26),
                 BackColor = Categories.AccentSoft
             };
             header.Controls.Add(new Label
@@ -57,7 +99,7 @@ namespace DecimalTimeCalculator
             });
             Controls.Add(header);
 
-            int y = 84;
+            int y = headerTop + 26;
             for (int tenth = 0; tenth <= 9; tenth++)
             {
                 int startMin = tenth * 6;
@@ -65,7 +107,7 @@ namespace DecimalTimeCalculator
 
                 Panel row = new Panel
                 {
-                    Bounds = new Rectangle(16, y, 268, 24),
+                    Bounds = new Rectangle(Left, y, TextWidth, 24),
                     BackColor = tenth % 2 == 0 ? Categories.Panel : Categories.Paper
                 };
                 row.Controls.Add(new Label
@@ -93,13 +135,13 @@ namespace DecimalTimeCalculator
                 Text = "Close",
                 Font = Theme.Sans(12.5),
                 DialogResult = DialogResult.OK,
-                Bounds = new Rectangle(212, y + 10, 72, 26)
+                Bounds = new Rectangle(Left + TextWidth - 72, y + 10, 72, 26)
             };
             Controls.Add(close);
             AcceptButton = close;
             CancelButton = close;
 
-            ClientSize = new Size(300, y + 50);
+            ClientSize = new Size(Left * 2 + TextWidth, y + 10 + 26 + Left);
         }
     }
 
@@ -113,21 +155,7 @@ namespace DecimalTimeCalculator
         private static int AddLine(Form host, string text, Font font, Color color,
                                    int x, int y, int width)
         {
-            Size measured = TextRenderer.MeasureText(
-                text, font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak);
-
-            int height = measured.Height + 2;
-
-            host.Controls.Add(new Label
-            {
-                Text = text,
-                Font = font,
-                ForeColor = color,
-                AutoSize = false,
-                Bounds = new Rectangle(x, y, width, height)
-            });
-
-            return height;
+            return DialogLayout.AddLine(host, text, font, color, x, y, width);
         }
 
         public AboutForm()

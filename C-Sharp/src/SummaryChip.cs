@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/SummaryChip.cs
 //
 // One chip in the summary bar: the category name over its current total, with a
@@ -54,6 +54,19 @@ namespace DecimalTimeCalculator
         /// <summary>Updates the number shown on the chip.</summary>
         public void SetValue(string text, TotalKind kind)
         {
+            // Nothing to do at all. Every keystroke in a card raises a total
+            // change, and most of them leave the chip reading exactly what it
+            // already read. Returning here skips the measuring AND the repaint.
+            //
+            // The width depends only on the text and on which font the kind
+            // selects, so past this point one of them has moved and the
+            // measurement is genuinely needed. It used to run on every total
+            // change regardless.
+            if (string.Equals(_valueText, text, StringComparison.Ordinal) && _kind == kind)
+            {
+                return;
+            }
+
             _valueText = text;
             _kind = kind;
             Width = MeasureWidth();

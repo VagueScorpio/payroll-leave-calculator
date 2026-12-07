@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/CategoryCard.cs
 //
 // One of the nine cards: expression box, live total, breakdown line, its own
@@ -392,7 +392,13 @@ namespace DecimalTimeCalculator
             string text = _exprBox.Value;
             if (EndsWithEquals(text))
             {
-                Render();
+                // No Render() here. CommitToHistory re-evaluates from
+                // _exprBox.Value itself and does not depend on the labels
+                // having been updated first, and the Render() at the end of
+                // this method runs on every path. Doing both evaluated the
+                // expression twice on one keystroke, raised TotalChanged twice,
+                // and so re-measured the summary chip and could re-lay the
+                // summary bar out twice.
                 CommitToHistory();
                 _exprBox.SetValueQuietly(StripTrailingEquals(text));
             }
@@ -422,13 +428,19 @@ namespace DecimalTimeCalculator
         {
             if (_state.History.Count == 0) return;
 
+            // Yes/No with No as the default, matching the time calculator's
+            // Clear history. This used to be OK/Cancel with no default set,
+            // which makes OK the default, so Enter went ahead and wiped the
+            // list. The more destructive of the app's three confirmations were
+            // the two that confirmed on Enter.
             DialogResult answer = MessageBox.Show(
                 "Clear the " + _name + " history?",
                 AppInfo.AppName,
-                MessageBoxButtons.OKCancel,
-                MessageBoxIcon.Question);
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2);
 
-            if (answer != DialogResult.OK) return;
+            if (answer != DialogResult.Yes) return;
 
             _state.History.Clear();
             _historyList.ReloadItems();
@@ -506,12 +518,32 @@ namespace DecimalTimeCalculator
         /// Narrow the window and the cards narrow with it, and the end of
         /// "falls in 30-35 min bucket" was dropping off the card.
         /// </summary>
+        /// <summary>
+        /// The text of this label last fitted, and the width it was fitted at.
+        /// Together they say whether the measuring below can be skipped.
+        /// </summary>
+        private string _fittedText;
+        private int _fittedWidth = -1;
+
         private void FitBreakdown()
         {
             if (_breakdownLabel.Text.Length == 0) return;
 
             int available = _breakdownLabel.Width;
             if (available <= 0) return;
+
+            // Up to three TextRenderer.MeasureText calls ran on every keystroke
+            // in the active card, re-deciding a font size that almost never
+            // changes. The answer depends only on the text and the width, so
+            // when neither has moved the previous answer still stands.
+            if (_fittedWidth == available
+                && string.Equals(_fittedText, _breakdownLabel.Text, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _fittedText = _breakdownLabel.Text;
+            _fittedWidth = available;
 
             for (int i = 0; i < _breakdownFonts.Length; i++)
             {
@@ -606,15 +638,31 @@ namespace DecimalTimeCalculator
         private readonly Font _rowFont;
         private readonly Font _emptyFont;
 
+        /// <summary>
+        /// The separator between rows. Owned by this panel and disposed with
+        /// it, unlike the fonts above, which are shared out by Theme and must
+        /// never be disposed by a caller.
+        /// </summary>
+        private readonly Pen _rowLine;
+
         public HistoryListPanel(List<HistoryEntry> items)
         {
             _items = items;
             _rowFont = Theme.Mono(11.5);
             _emptyFont = Theme.Sans(11);
+            _rowLine = new Pen(Categories.HistoryLine);
 
             BackColor = Categories.HistoryBack;
             AutoScroll = true;
             DoubleBuffered = true;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            // Only the pen. The two fonts belong to Theme's cache and are
+            // shared with every other card.
+            if (disposing && _rowLine != null) _rowLine.Dispose();
+            base.Dispose(disposing);
         }
 
         /// <summary>Call after the underlying list changes.</summary>
@@ -680,11 +728,12 @@ namespace DecimalTimeCalculator
 
                 if (i < _items.Count - 1)
                 {
-                    using (Pen pen = new Pen(Categories.HistoryLine))
-                    {
-                        int lineY = top + RowHeight - 1;
-                        e.Graphics.DrawLine(pen, 0, lineY, ClientSize.Width, lineY);
-                    }
+                    // One pen for the panel's lifetime. This used to be a new
+                    // Pen inside the loop, so a card with nine entries made and
+                    // threw away nine GDI pens on every single repaint, and a
+                    // repaint happens on every keystroke in that card.
+                    int lineY = top + RowHeight - 1;
+                    e.Graphics.DrawLine(_rowLine, 0, lineY, ClientSize.Width, lineY);
                 }
             }
         }
@@ -692,6 +741,33 @@ namespace DecimalTimeCalculator
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
+            Invalidate();
+        }
+
+        /// <summary>
+        /// Repaint the whole panel when it scrolls.
+        ///
+        /// This panel draws its rows itself in OnPaint, positioned from
+        /// AutoScrollPosition. WinForms scrolls an AutoScroll panel by shifting
+        /// the pixels that are already on screen and invalidating only the
+        /// strip newly exposed at the edge. That is right for child controls,
+        /// which move with the shift, and wrong for content drawn by hand,
+        /// which can be left torn or doubled. DoubleBuffered is on, which tends
+        /// to hide it, but relying on that is relying on an implementation
+        /// detail of a path this panel does not control.
+        ///
+        /// Both entry points are covered: OnScroll is the scrollbar, and the
+        /// mouse wheel does not always go through it.
+        /// </summary>
+        protected override void OnScroll(ScrollEventArgs e)
+        {
+            base.OnScroll(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
             Invalidate();
         }
     }

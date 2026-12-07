@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/ClockTime.cs
 //
 // Reading and formatting a time of day, for the Tools > Time Calculator window.
@@ -55,8 +55,9 @@ namespace DecimalTimeCalculator
         public const string ErrMinute = "The minutes must be 00 to 59.";
 
         /// <summary>
-        /// Reads "10:47 am", "2:24 pm", "14:13", "1413" or "947". Returns null
-        /// and sets error when the text is not a time.
+        /// Reads "10:47 am", "2:24 pm", "14:13", "1413", "947", "2.24 pm" and,
+        /// when an am or pm marker makes it unambiguous, a bare hour such as
+        /// "9am". Returns null and sets error when the text is not a time.
         ///
         /// A 24-hour time ignores any am or pm written after it, as asked. An
         /// hour of 13 to 23, or an hour of 0, can only be a 24-hour time, so
@@ -74,10 +75,8 @@ namespace DecimalTimeCalculator
                 return null;
             }
 
-            // Lower case, drop spaces, and drop the dots so a.m. and p.m. work
-            // as well as am and pm.
             string s = text.Trim().ToLowerInvariant();
-            s = s.Replace(" ", string.Empty).Replace(".", string.Empty);
+            s = s.Replace(" ", string.Empty);
 
             if (s.Length == 0)
             {
@@ -85,28 +84,31 @@ namespace DecimalTimeCalculator
                 return null;
             }
 
-            bool sawAm = false;
-            bool sawPm = false;
+            // Pull the am/pm marker off the end, however it is punctuated. Every
+            // spelling of it - "am", "a.m.", "p", "pm." - is a run of the
+            // letters a, p and m with full stops among them, and the numeric
+            // part of a time never contains one of those letters. So walking
+            // back from the end over that character set finds the marker
+            // whatever shape it is in.
+            int end = s.Length;
+            while (end > 0)
+            {
+                char tail = s[end - 1];
+                if (tail == 'a' || tail == 'p' || tail == 'm' || tail == '.') end--;
+                else break;
+            }
 
-            if (s.EndsWith("am", StringComparison.Ordinal))
+            string marker = s.Substring(end);
+            s = s.Substring(0, end);
+
+            bool sawAm = marker.IndexOf('a') >= 0;
+            bool sawPm = marker.IndexOf('p') >= 0;
+
+            // "2:24 ampm" is not a time.
+            if (sawAm && sawPm)
             {
-                sawAm = true;
-                s = s.Substring(0, s.Length - 2);
-            }
-            else if (s.EndsWith("pm", StringComparison.Ordinal))
-            {
-                sawPm = true;
-                s = s.Substring(0, s.Length - 2);
-            }
-            else if (s.EndsWith("a", StringComparison.Ordinal))
-            {
-                sawAm = true;
-                s = s.Substring(0, s.Length - 1);
-            }
-            else if (s.EndsWith("p", StringComparison.Ordinal))
-            {
-                sawPm = true;
-                s = s.Substring(0, s.Length - 1);
+                error = ErrShape;
+                return null;
             }
 
             if (s.Length == 0)
@@ -114,6 +116,16 @@ namespace DecimalTimeCalculator
                 error = ErrShape;
                 return null;
             }
+
+            // A full stop standing in for the colon is accepted, so "2.24 pm"
+            // works as the manual documents it.
+            //
+            // It is turned into a colon rather than deleted. Deleting every dot
+            // was how "10.4" became "104" and then 01:04 am - a decimal-looking
+            // entry silently read as a completely different time, in a program
+            // whose whole subject is decimal time. As a separator it instead
+            // reaches the minute-length check below and is refused.
+            s = s.Replace('.', ':');
 
             string hourText;
             string minuteText;
@@ -136,6 +148,16 @@ namespace DecimalTimeCalculator
                 // 947 is 9:47 and 1413 is 14:13.
                 hourText = s.Substring(0, s.Length - 2);
                 minuteText = s.Substring(s.Length - 2);
+            }
+            else if ((sawAm || sawPm) && (s.Length == 1 || s.Length == 2))
+            {
+                // A whole hour written the way people say it: "9am", "2pm",
+                // "12 am". These were refused before, which made the most
+                // natural way to type a whole hour the one way that did not
+                // work. The marker is what makes it unambiguous, so a bare "9"
+                // with nothing after it is still refused below.
+                hourText = s;
+                minuteText = "00";
             }
             else
             {
@@ -195,6 +217,26 @@ namespace DecimalTimeCalculator
                 if (s[i] < '0' || s[i] > '9') return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// The gap between two times in minutes: the FIRST less the second.
+        ///
+        /// This one subtraction decides which way round every answer in the time
+        /// calculator comes out, so it lives here rather than inside the window,
+        /// where no test could reach it. The direction is the one the worked
+        /// example in the request asks for: 2:00 pm first and 12:00 pm second
+        /// give 2:00, not -2:00. The request's prose said the opposite of its own
+        /// example; the example won, and Swap turns the answer over for anyone
+        /// who wants the other order.
+        ///
+        /// The result is signed on purpose. Returning the absolute gap would make
+        /// the two orders look identical on screen.
+        /// </summary>
+        public static int GapMinutes(ClockValue first, ClockValue second)
+        {
+            if (first == null || second == null) return 0;
+            return first.MinutesSinceMidnight - second.MinutesSinceMidnight;
         }
 
         /// <summary>Formats a signed minute count as H:MM, or -H:MM.</summary>

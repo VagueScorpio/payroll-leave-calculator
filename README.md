@@ -4,7 +4,7 @@ A leave-tracking calculator for payroll work. It keeps a running total, a
 history and a note for each of nine leave categories, and it does its maths in
 decimal hours rather than hours and minutes.
 
-Current version: **v1.11**. Windows, single `.exe`, nothing to install.
+Current version: **v1.12**. Windows, single `.exe`, nothing to install.
 
 ## Decimal time
 
@@ -24,8 +24,8 @@ reference table does.
 
 ## What it does
 
-- Nine categories, all on screen at once: Vacation, HIL, SLS, SLF, CTO, LWOP,
-  Wellness, Bereavement, Misc. Each has its own colour.
+- Nine categories, all on screen at once, in this order: Vacation, HIL, CTO,
+  SLS, Misc, SLF, LWOP, Wellness, Bereavement. Each has its own colour.
 - Type an expression per category and the total updates as you go, with a
   breakdown line showing the exact minutes and the block the result falls in.
 - `+` and `-` take times. `x` and `/` take plain numbers, so `4.5 x 2` is that
@@ -92,7 +92,7 @@ CLAUDE.md                              project rules and the full feature spec
 memory.md                              current state, decisions, open questions
 skills.md                              index of the Claude Code skills
 DecimalTimeCalculator-CHANGELOG.txt    one rolling changelog, newest first
-DecimalTimeCalculator-Manual-v1.10.*   user manual, Word and Markdown
+DecimalTimeCalculator-Manual-v1.12.*   user manual, Word and Markdown
 manual-figures/                        screenshots used by the manual
 reference/                             read-only originals, never edited
 C-Sharp/ Rust/ Python/                 one folder per edition
@@ -109,7 +109,7 @@ desktop app at v1.6, and was rewritten for Windows in C# at v1.7. Versions
 v1.8 to v1.10 were the move into this repo: the C# edition rewritten from the
 v1.5 engine and the spec, reworked for layout, then audited twice and hardened.
 
-The version series runs 1.8, 1.9, 1.10, 1.11 — a two-digit minor, not 2.0.
+The version series runs 1.8, 1.9, 1.10, 1.11, 1.12 — a two-digit minor, not 2.0.
 Note that File Explorer sorts `v1.10` before `v1.9` as text, so the newest
 build may not be last in a folder listing.
 

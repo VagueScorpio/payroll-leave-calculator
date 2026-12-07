@@ -1,17 +1,23 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/MainForm.cs
 //
 // The window: header, summary bar, the grid of nine cards, the menu bar, and
 // everything to do with saving.
 //
-// The grid copies the CSS rule the reference uses,
+// The grid works the way the CSS rule in the reference does,
 //
-//   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr))
+//   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))
 //
-// which means "fit as many 320-pixel columns as will go, then share the leftover
+// which means "fit as many 260-pixel columns as will go, then share the leftover
 // space between them equally". LayoutGrid works that out from the window width
-// on every resize, so the cards reflow the same way the web page does.
+// on every resize, so the cards reflow the same way the web page does. It is
+// capped at four columns, so a wide screen does not give five thin ones.
+//
+// The reference page itself says 320px. The October 2026 rework narrowed the
+// cards to 260 (CategoryCard.MinWidth) so that four fit across, which is what
+// Stephen asked for; this comment said 320 for a while afterwards, describing
+// the reference rather than the code.
 //
 // The summary bar is docked above the scrolling area rather than placed inside
 // it. In the browser it is sticky, so it stays put while the cards scroll, and
@@ -94,7 +100,17 @@ namespace DecimalTimeCalculator
 
             // Open wide enough for four columns, but never bigger than the
             // screen it is opening on.
-            Rectangle work = Screen.PrimaryScreen.WorkingArea;
+            //
+            // Screen.PrimaryScreen can be null where there is no display to
+            // report - a disconnected remote session, for one. That would have
+            // thrown before Application.Run, taking the dying-process crash
+            // path. A plain fallback is better than a crash whose message
+            // cannot help.
+            Screen primary = Screen.PrimaryScreen;
+            Rectangle work = primary != null
+                ? primary.WorkingArea
+                : new Rectangle(0, 0, 1280, 800);
+
             ClientSize = new Size(
                 Math.Min(1480, Math.Max(640, work.Width - 60)),
                 Math.Min(900, Math.Max(480, work.Height - 60)));
@@ -257,6 +273,11 @@ namespace DecimalTimeCalculator
             LayoutHeader();
             LayoutSummary();
             LayoutGrid();
+
+            // Last line of the constructor: from here the window is complete
+            // enough that the crash handler's last-chance save can collect its
+            // state. See TryEmergencySave.
+            _live = this;
         }
 
         // ---- Layout ----
@@ -360,8 +381,11 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
-        /// Works out how many 320-pixel columns fit, then shares the leftover
-        /// space between them, which is what the CSS auto-fill rule does.
+        /// Works out how many columns fit, then shares the leftover space
+        /// between them, which is what the CSS auto-fill rule does. The column
+        /// width is CategoryCard.MinWidth, which is 260 - read it from there
+        /// rather than repeating the number here, which is how this comment
+        /// came to claim 320 for a while.
         /// </summary>
         private void LayoutGrid()
         {
@@ -436,9 +460,24 @@ namespace DecimalTimeCalculator
             SetStatus("Changes not exported yet", true);
         }
 
+        /// <summary>
+        /// The time of day for the status line, in the machine's own format.
+        ///
+        /// "t" is the culture's OWN short-time pattern, not a hand-written one.
+        /// This used to be "h:mm tt": a 12-hour hour plus an AM/PM designator.
+        /// Plenty of cultures define that designator as an empty string because
+        /// they use a 24-hour clock, and on one of those a save at 14:30 was
+        /// reported as "Saved at 2:30" - the same text as a save at half past
+        /// two in the morning. Telling the user when their work was last
+        /// written is this line's whole job.
+        ///
+        /// CurrentCulture is deliberate here, and the one place in the program
+        /// where the machine's settings are followed rather than
+        /// InvariantCulture. The engine and every file stay invariant.
+        /// </summary>
         private static string ShortTime(DateTime when)
         {
-            return when.ToString("h:mm tt", CultureInfo.CurrentCulture);
+            return when.ToString("t", CultureInfo.CurrentCulture);
         }
 
         // ---- Saving ----
@@ -459,6 +498,53 @@ namespace DecimalTimeCalculator
         /// Writes this session's file in the autosave folder. The same file is
         /// overwritten every time, so a session leaves one file behind.
         /// </summary>
+        /// <summary>
+        /// The open window, for the crash handler's last-chance save. Set once
+        /// the constructor has finished, so a crash DURING construction finds
+        /// nothing here - which is correct, because there is nothing built to
+        /// save at that point.
+        /// </summary>
+        private static MainForm _live;
+
+        /// <summary>
+        /// Best-effort save from the crash handler, on the path where the
+        /// process is about to end.
+        ///
+        /// It deliberately refuses to work across threads. Collecting the state
+        /// walks every card's controls, and touching controls from a thread
+        /// other than the one that made them is undefined - and the usual fix,
+        /// Invoke, waits on a message loop that in this situation may already be
+        /// gone, which would hang the dying process instead of letting it report
+        /// and exit. So: if we are not on the UI thread, this says no, and the
+        /// crash message then tells the user plainly that the work could not be
+        /// saved rather than claiming otherwise.
+        ///
+        /// Never throws. Never retries.
+        /// </summary>
+        internal static bool TryEmergencySave(out string savedAs)
+        {
+            savedAs = null;
+
+            try
+            {
+                MainForm form = _live;
+                if (form == null) return false;
+                if (form.IsDisposed) return false;
+                if (!form.IsHandleCreated) return false;
+                if (form.InvokeRequired) return false;
+
+                string error;
+                if (!form.WriteSessionFile(out error)) return false;
+
+                savedAs = SessionStore.SessionFilePath(form._openedAt);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         private bool WriteSessionFile(out string error)
         {
             error = null;
@@ -646,15 +732,22 @@ namespace DecimalTimeCalculator
                 int count = result.Found.Count;
                 string categoryWord = count == 1 ? " category" : " categories";
 
+                // No is the default. This is the most destructive thing the
+                // program does - it replaces history and notes across up to
+                // nine categories - and it is reached straight out of a file
+                // dialog that the user dismisses with Enter or a double click.
+                // With OK as the default, a second Enter went ahead with the
+                // replacement.
                 DialogResult answer = MessageBox.Show(
                     "Import " + fileName + "?\n\n"
                     + "This replaces the history and notes for " + count + categoryWord
                     + " in this window. Export first if you want to keep what is here now.",
                     AppInfo.AppName,
-                    MessageBoxButtons.OKCancel,
-                    MessageBoxIcon.Question);
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
-                if (answer != DialogResult.OK)
+                if (answer != DialogResult.Yes)
                 {
                     ShowFileMessage("Import canceled. Nothing changed.", false);
                     return;
@@ -697,7 +790,17 @@ namespace DecimalTimeCalculator
                 {
                     Directory.CreateDirectory(SessionStore.AutosaveFolder);
                 }
-                System.Diagnostics.Process.Start("explorer.exe", "\"" + SessionStore.AutosaveFolder + "\"");
+                // The Process that Start hands back holds a native handle, and
+                // discarding it left that handle open until the finaliser got
+                // round to it - one per use of this menu item. Start can also
+                // return null when Windows hands the request to an Explorer
+                // window that is already running, so the result is held in a
+                // variable and checked rather than wrapped in a using, which
+                // would be a null dereference on that path.
+                System.Diagnostics.Process started =
+                    System.Diagnostics.Process.Start("explorer.exe",
+                                                     "\"" + SessionStore.AutosaveFolder + "\"");
+                if (started != null) started.Dispose();
             }
             catch (Exception ex)
             {
@@ -825,6 +928,32 @@ namespace DecimalTimeCalculator
         {
             base.OnShown(e);
             if (_cards.Count > 0) _cards[0].FocusExpression();
+        }
+
+        /// <summary>
+        /// Form.Dispose only disposes components in the generated "components"
+        /// container, which this hand-built form does not have, so the autosave
+        /// timer was never disposed. The process ends right after the window
+        /// closes, so nothing was observably wrong - but a Timer holds a native
+        /// timer and owning it means releasing it.
+        ///
+        /// Also drops the static reference the crash handler uses, so a closed
+        /// form is not held alive by it.
+        /// </summary>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (_autosaveTimer != null)
+                {
+                    _autosaveTimer.Stop();
+                    _autosaveTimer.Dispose();
+                }
+
+                if (ReferenceEquals(_live, this)) _live = null;
+            }
+
+            base.Dispose(disposing);
         }
     }
 }

@@ -2,7 +2,7 @@
 
   <!--
     Decimal Time Calculator - C# edition (Windows, WinForms)
-    Version: 1.11
+    Version: 1.12
     File: tests/ParityTests.csproj
 
     A console program, not a test-framework project. The app ships with no
@@ -19,7 +19,10 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <LangVersion>7.3</LangVersion>
+    <!-- C# 5, matching the app project. The fallback build compiles these same
+         test files with the csc.exe inside Windows, which is C# 5, so the
+         compiler here has to refuse anything that one would. -->
+    <LangVersion>5</LangVersion>
     <RootNamespace>DecimalTimeCalculator.Tests</RootNamespace>
     <AssemblyName>ParityTests</AssemblyName>
     <StartupObject>DecimalTimeCalculator.Tests.ParityTests</StartupObject>

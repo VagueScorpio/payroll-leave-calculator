@@ -1,0 +1,830 @@
+// Decimal Time Calculator - C# edition (Windows, WinForms)
+// Version: 1.11
+// File: src/MainForm.cs
+//
+// The window: header, summary bar, the grid of nine cards, the menu bar, and
+// everything to do with saving.
+//
+// The grid copies the CSS rule the reference uses,
+//
+//   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr))
+//
+// which means "fit as many 320-pixel columns as will go, then share the leftover
+// space between them equally". LayoutGrid works that out from the window width
+// on every resize, so the cards reflow the same way the web page does.
+//
+// The summary bar is docked above the scrolling area rather than placed inside
+// it. In the browser it is sticky, so it stays put while the cards scroll, and
+// docking gives that for free.
+
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Windows.Forms;
+
+namespace DecimalTimeCalculator
+{
+    internal sealed class MainForm : Form
+    {
+        // Four cards across, which is what the nine categories are laid out for.
+        // A narrower window still drops to three, two or one, the way the
+        // reference web page reflows; MaxColumns only stops a wide screen from
+        // going to five thin columns instead of four comfortable ones.
+        private const int MaxColumns = 4;
+
+        // The reference caps its content at 1120px because a web page that
+        // wide is hard to read. A four-column grid is not prose, so the cap
+        // here is just wide enough to keep four cards a sensible width.
+        private const int PageMaxWidth = MaxColumns * 380 + (MaxColumns - 1) * 16;
+
+        private const int SidePadding = 16;
+        private const int CardGap = 16;
+        private const int ChipGap = 8;
+        private const int AutosaveMinutes = 2;
+
+        private readonly DateTime _openedAt = DateTime.Now;
+
+        private readonly List<CategoryCard> _cards = new List<CategoryCard>();
+        private readonly Dictionary<string, SummaryChip> _chips =
+            new Dictionary<string, SummaryChip>(StringComparer.Ordinal);
+
+        private readonly Panel _headerPanel;
+        private readonly Label _titleLabel;
+        private readonly Label _versionLabel;
+        private readonly Label _subtitleLabel;
+        private readonly Label _statusLabel;
+        private readonly Label _fileMsgLabel;
+        private readonly CheckBox _autosaveSwitch;
+        private readonly Button _saveNowButton;
+
+        private readonly Panel _summaryPanel;
+        private readonly Panel _gridHost;
+
+        private readonly ToolStripMenuItem _autosaveSessionItem;
+        private readonly ToolStripMenuItem _startupOnItem;
+        private readonly ToolStripMenuItem _startupOffItem;
+
+        private readonly Timer _autosaveTimer;
+
+        // The one time calculator window, or null when it is not open. Not
+        // readonly: it is created on demand and set back to null on close.
+        private TimeCalculatorForm _timeCalculator;
+
+        private bool _dirty;
+        private bool _autosaveOn;
+        private bool _suppressSwitchEvents;
+
+        // Setting ClientSize in the constructor raises OnClientSizeChanged
+        // before the panels below it exist. Layout stays off until the
+        // constructor says it is safe.
+        private bool _built;
+
+        public MainForm()
+        {
+            Text = AppInfo.WindowTitle;
+            BackColor = Categories.Paper;
+            // Every position in this file is a literal pixel taken from the
+            // reference stylesheet, so WinForms must not rescale them itself.
+            AutoScaleMode = AutoScaleMode.None;
+            StartPosition = FormStartPosition.CenterScreen;
+            MinimumSize = new Size(420, 520);
+
+            // Open wide enough for four columns, but never bigger than the
+            // screen it is opening on.
+            Rectangle work = Screen.PrimaryScreen.WorkingArea;
+            ClientSize = new Size(
+                Math.Min(1480, Math.Max(640, work.Width - 60)),
+                Math.Min(900, Math.Max(480, work.Height - 60)));
+            Font = Theme.Sans(12.5);
+
+            _headerPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = 96 };
+            _summaryPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = 70 };
+            _gridHost = new Panel { Dock = DockStyle.Fill, BackColor = Categories.Paper, AutoScroll = true };
+
+            // ---- Header ----
+            _titleLabel = new Label
+            {
+                Text = "Decimal time calculator",
+                Font = Theme.SansBold(15),
+                ForeColor = Categories.Ink,
+                AutoSize = true
+            };
+            _versionLabel = new Label
+            {
+                Text = "v" + AppInfo.AppVersion,
+                Font = Theme.Mono(11.5),
+                ForeColor = Categories.InkSoft,
+                AutoSize = true
+            };
+            _subtitleLabel = new Label
+            {
+                Text = "Enter times in H.T format, where T is a tenth representing a 6-minute block "
+                     + "(.1 = 6–11 min, .2 = 12–17 min, … .9 = 54–59 min). Times under 1 work too: "
+                     + ".9, .4, 0.1. Use + and − with times. Use × (or x) and ÷ (or /) with a plain "
+                     + "number: 4.5 × 2 = 9.0. Maths runs left to right. Press Enter or type = to log "
+                     + "a result to that category's history.",
+                Font = Theme.Sans(12.5),
+                ForeColor = Categories.InkSoft,
+                AutoSize = false
+            };
+
+            _statusLabel = new Label
+            {
+                Text = "No changes yet",
+                Font = Theme.Sans(12.5),
+                ForeColor = Categories.InkSoft,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleRight
+            };
+            _fileMsgLabel = new Label
+            {
+                Text = string.Empty,
+                Font = Theme.Sans(12.5),
+                ForeColor = Categories.InkSoft,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleRight
+            };
+            _autosaveSwitch = new CheckBox
+            {
+                Text = "Autosave",
+                Font = Theme.Sans(12.5),
+                ForeColor = Categories.Ink,
+                AutoSize = true
+            };
+            _autosaveSwitch.CheckedChanged += AutosaveSwitchChanged;
+
+            _saveNowButton = new Button
+            {
+                Text = "Save Now",
+                Font = Theme.Sans(12.5),
+                BackColor = Categories.Accent,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Size = new Size(88, 28)
+            };
+            _saveNowButton.FlatAppearance.BorderColor = Categories.Accent;
+            _saveNowButton.Click += SaveNowClicked;
+
+            _headerPanel.Controls.Add(_titleLabel);
+            _headerPanel.Controls.Add(_versionLabel);
+            _headerPanel.Controls.Add(_subtitleLabel);
+            _headerPanel.Controls.Add(_statusLabel);
+            _headerPanel.Controls.Add(_fileMsgLabel);
+            _headerPanel.Controls.Add(_autosaveSwitch);
+            _headerPanel.Controls.Add(_saveNowButton);
+
+            // ---- Cards and chips ----
+            foreach (string name in Categories.Names)
+            {
+                CategoryCard card = new CategoryCard(name);
+                card.StateChanged += CardStateChanged;
+                card.TotalChanged += CardTotalChanged;
+                _cards.Add(card);
+                _gridHost.Controls.Add(card);
+
+                SummaryChip chip = new SummaryChip(name);
+                chip.Click += ChipClicked;
+                chip.Tag = card;
+                _chips[name] = chip;
+                _summaryPanel.Controls.Add(chip);
+            }
+
+            // ---- Menu ----
+            MenuStrip menu = new MenuStrip { BackColor = Categories.Panel };
+
+            ToolStripMenuItem fileMenu = new ToolStripMenuItem("&File");
+            ToolStripMenuItem saveNowItem = new ToolStripMenuItem("Save &Now", null, SaveNowClicked);
+            saveNowItem.ShortcutKeys = Keys.Control | Keys.S;
+            fileMenu.DropDownItems.Add(saveNowItem);
+            fileMenu.DropDownItems.Add(new ToolStripSeparator());
+            fileMenu.DropDownItems.Add(new ToolStripMenuItem("&Export History…", null, ExportClicked));
+            fileMenu.DropDownItems.Add(new ToolStripMenuItem("&Import History…", null, ImportClicked));
+            fileMenu.DropDownItems.Add(new ToolStripSeparator());
+            fileMenu.DropDownItems.Add(new ToolStripMenuItem("Open &Autosave Folder", null, OpenAutosaveFolderClicked));
+            fileMenu.DropDownItems.Add(new ToolStripSeparator());
+            fileMenu.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, ExitClicked));
+
+            ToolStripMenuItem settingsMenu = new ToolStripMenuItem("&Settings");
+            _autosaveSessionItem = new ToolStripMenuItem("Autosave this &session", null, AutosaveSessionItemClicked);
+            _autosaveSessionItem.CheckOnClick = false;
+            settingsMenu.DropDownItems.Add(_autosaveSessionItem);
+            settingsMenu.DropDownItems.Add(new ToolStripSeparator());
+
+            ToolStripMenuItem startupMenu = new ToolStripMenuItem("Autosave at s&tartup");
+            _startupOnItem = new ToolStripMenuItem("&ON", null, StartupOnClicked);
+            _startupOffItem = new ToolStripMenuItem("O&FF", null, StartupOffClicked);
+            startupMenu.DropDownItems.Add(_startupOnItem);
+            startupMenu.DropDownItems.Add(_startupOffItem);
+            settingsMenu.DropDownItems.Add(startupMenu);
+
+            // Access keys across the whole bar are kept distinct on purpose. An
+            // earlier duplicate in Settings was found by an audit, so T for
+            // Tools was checked against F, S and H before being used.
+            ToolStripMenuItem toolsMenu = new ToolStripMenuItem("&Tools");
+            toolsMenu.DropDownItems.Add(new ToolStripMenuItem("&Time Calculator…", null, TimeCalculatorClicked));
+
+            ToolStripMenuItem helpMenu = new ToolStripMenuItem("&Help");
+            helpMenu.DropDownItems.Add(new ToolStripMenuItem("&Reference table…", null, ReferenceTableClicked));
+            helpMenu.DropDownItems.Add(new ToolStripSeparator());
+            helpMenu.DropDownItems.Add(new ToolStripMenuItem("&About…", null, AboutClicked));
+
+            menu.Items.Add(fileMenu);
+            menu.Items.Add(settingsMenu);
+            menu.Items.Add(toolsMenu);
+            menu.Items.Add(helpMenu);
+
+            MainMenuStrip = menu;
+
+            Controls.Add(_gridHost);
+            Controls.Add(_summaryPanel);
+            Controls.Add(_headerPanel);
+            Controls.Add(menu);
+
+            // ---- Autosave ----
+            _autosaveTimer = new Timer { Interval = AutosaveMinutes * 60 * 1000 };
+            _autosaveTimer.Tick += AutosaveTick;
+
+            bool startupSetting = SessionStore.LoadAutosaveAtStartup();
+            SetAutosave(startupSetting);
+            UpdateStartupMenuChecks(startupSetting);
+
+            FormClosing += MainFormClosing;
+
+            _built = true;
+            LayoutHeader();
+            LayoutSummary();
+            LayoutGrid();
+        }
+
+        // ---- Layout ----
+
+        protected override void OnClientSizeChanged(EventArgs e)
+        {
+            base.OnClientSizeChanged(e);
+            if (!_built) return;
+
+            LayoutHeader();
+            LayoutSummary();
+            LayoutGrid();
+        }
+
+        /// <summary>The content area, capped and centred the way the CSS sheet is.</summary>
+        private Rectangle SheetArea(int hostWidth)
+        {
+            int usable = Math.Max(300, hostWidth - SidePadding * 2);
+            int width = Math.Min(PageMaxWidth, usable);
+            int left = SidePadding + Math.Max(0, (usable - width) / 2);
+            return new Rectangle(left, 0, width, 0);
+        }
+
+        private void LayoutHeader()
+        {
+            Rectangle sheet = SheetArea(_headerPanel.ClientSize.Width);
+            if (sheet.Width <= 0) return;
+
+            _titleLabel.Location = new Point(sheet.Left, 14);
+            _versionLabel.Location = new Point(sheet.Left + _titleLabel.Width + 6, 18);
+
+            // The right-hand controls are placed first, because the subtitle has
+            // to wrap inside whatever width is left over.
+            int rightEdge = sheet.Right;
+            _saveNowButton.Location = new Point(rightEdge - _saveNowButton.Width, 12);
+            _autosaveSwitch.Location = new Point(
+                _saveNowButton.Left - _autosaveSwitch.Width - 12,
+                16);
+
+            // The status line carries a whole file name, so it gets a generous
+            // share. The subtitle then wraps into whatever is left.
+            int statusWidth = Math.Min(460, Math.Max(200, sheet.Width / 2));
+            _statusLabel.SetBounds(rightEdge - statusWidth, 46, statusWidth, 18);
+            _fileMsgLabel.SetBounds(rightEdge - statusWidth, 64, statusWidth, 18);
+
+            // Letting the subtitle run wider puts it on fewer lines, which
+            // makes the header shorter and leaves more of the window for cards.
+            int subtitleWidth = Math.Min(820, Math.Max(200, sheet.Width - statusWidth - 24));
+
+            // The subtitle is five sentences of explanation and its height
+            // depends on how wide the window is, so it is measured rather than
+            // guessed. Guessing is what clipped it mid-sentence before.
+            int subtitleHeight = MeasuredHeight(_subtitleLabel, subtitleWidth);
+            _subtitleLabel.SetBounds(sheet.Left, 40, subtitleWidth, subtitleHeight);
+
+            // The header has to clear whichever column is taller: the subtitle
+            // on the left, or the two status lines on the right.
+            int subtitleBottom = 40 + subtitleHeight;
+            int statusBottom = 64 + 18;
+            _headerPanel.Height = Math.Max(subtitleBottom, statusBottom) + 10;
+        }
+
+        /// <summary>
+        /// How tall a wrapping label needs to be at the given width.
+        /// </summary>
+        private static int MeasuredHeight(Label label, int width)
+        {
+            Size measured = TextRenderer.MeasureText(
+                label.Text,
+                label.Font,
+                new Size(width, int.MaxValue),
+                TextFormatFlags.WordBreak);
+
+            return measured.Height + 4;
+        }
+
+        private void LayoutSummary()
+        {
+            Rectangle sheet = SheetArea(_summaryPanel.ClientSize.Width);
+            if (sheet.Width <= 0) return;
+
+            int x = sheet.Left;
+            int y = 10;
+            int rowHeight = SummaryChip.ChipHeight;
+
+            foreach (string name in Categories.Names)
+            {
+                SummaryChip chip = _chips[name];
+
+                if (x > sheet.Left && x + chip.Width > sheet.Right)
+                {
+                    x = sheet.Left;
+                    y += rowHeight + ChipGap;
+                }
+
+                chip.Location = new Point(x, y);
+                x += chip.Width + ChipGap;
+            }
+
+            _summaryPanel.Height = y + rowHeight + 14;
+        }
+
+        /// <summary>
+        /// Works out how many 320-pixel columns fit, then shares the leftover
+        /// space between them, which is what the CSS auto-fill rule does.
+        /// </summary>
+        private void LayoutGrid()
+        {
+            Rectangle sheet = SheetArea(_gridHost.ClientSize.Width);
+            if (sheet.Width <= 0) return;
+
+            int columns = (sheet.Width + CardGap) / (CategoryCard.MinWidth + CardGap);
+            if (columns < 1) columns = 1;
+            if (columns > MaxColumns) columns = MaxColumns;
+            if (columns > _cards.Count) columns = _cards.Count;
+
+            int cardWidth = (sheet.Width - CardGap * (columns - 1)) / columns;
+
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                int row = i / columns;
+                int column = i % columns;
+
+                int x = sheet.Left + column * (cardWidth + CardGap);
+                int y = row * (CategoryCard.TotalHeight + CardGap);
+
+                _cards[i].SetBounds(x, y, cardWidth, CategoryCard.TotalHeight);
+            }
+        }
+
+        // ---- Card events ----
+
+        private void CardStateChanged(object sender, EventArgs e)
+        {
+            MarkDirty();
+        }
+
+        private void CardTotalChanged(object sender, EventArgs e)
+        {
+            CategoryCard card = (CategoryCard)sender;
+            SummaryChip chip;
+            if (!_chips.TryGetValue(card.CategoryName, out chip)) return;
+
+            int before = chip.Width;
+            chip.SetValue(card.ChipText, card.ChipKind);
+
+            // A wider or narrower chip can push the whole row along.
+            if (chip.Width != before) LayoutSummary();
+        }
+
+        private void ChipClicked(object sender, EventArgs e)
+        {
+            CategoryCard card = ((Control)sender).Tag as CategoryCard;
+            if (card == null) return;
+
+            _gridHost.ScrollControlIntoView(card);
+            card.FocusExpression();
+        }
+
+        // ---- Status line ----
+
+        private void SetStatus(string text, bool isDirty)
+        {
+            _statusLabel.Text = text;
+            _statusLabel.ForeColor = isDirty ? Categories.Warn : Categories.InkSoft;
+        }
+
+        private void ShowFileMessage(string text, bool isError)
+        {
+            _fileMsgLabel.Text = text;
+            _fileMsgLabel.ForeColor = isError ? Categories.Negative : Categories.InkSoft;
+        }
+
+        private void MarkDirty()
+        {
+            _dirty = true;
+            SetStatus("Changes not exported yet", true);
+        }
+
+        private static string ShortTime(DateTime when)
+        {
+            return when.ToString("h:mm tt", CultureInfo.CurrentCulture);
+        }
+
+        // ---- Saving ----
+
+        private Dictionary<string, CategoryState> CollectState()
+        {
+            Dictionary<string, CategoryState> state =
+                new Dictionary<string, CategoryState>(StringComparer.Ordinal);
+
+            foreach (CategoryCard card in _cards)
+            {
+                state[card.CategoryName] = card.State;
+            }
+            return state;
+        }
+
+        /// <summary>
+        /// Writes this session's file in the autosave folder. The same file is
+        /// overwritten every time, so a session leaves one file behind.
+        /// </summary>
+        private bool WriteSessionFile(out string error)
+        {
+            error = null;
+            try
+            {
+                string path = SessionStore.SessionFilePath(_openedAt);
+                SessionStore.WriteFile(path, SessionStore.BuildJson(CollectState()));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        private void SaveNowClicked(object sender, EventArgs e)
+        {
+            string error;
+            if (!WriteSessionFile(out error))
+            {
+                ShowFileMessage("Could not save: " + error, true);
+                return;
+            }
+
+            _dirty = false;
+            SetStatus("Saved at " + ShortTime(DateTime.Now), false);
+            ShowFileMessage("Saved to " + SessionStore.SessionFileName(_openedAt), false);
+
+            // With autosave on, the two-minute clock starts again from here.
+            if (_autosaveOn) RestartAutosaveTimer();
+        }
+
+        private void AutosaveTick(object sender, EventArgs e)
+        {
+            if (!_autosaveOn) return;
+            if (!_dirty) return;   // nothing changed, so nothing is written
+
+            string error;
+            if (!WriteSessionFile(out error))
+            {
+                ShowFileMessage("Autosave could not write the file: " + error, true);
+                return;
+            }
+
+            _dirty = false;
+            SetStatus("Autosaved at " + ShortTime(DateTime.Now), false);
+            ShowFileMessage("Autosaved to " + SessionStore.SessionFileName(_openedAt), false);
+        }
+
+        private void RestartAutosaveTimer()
+        {
+            _autosaveTimer.Stop();
+            _autosaveTimer.Start();
+        }
+
+        private void SetAutosave(bool on)
+        {
+            _autosaveOn = on;
+
+            _suppressSwitchEvents = true;
+            _autosaveSwitch.Checked = on;
+            _autosaveSessionItem.Checked = on;
+            _suppressSwitchEvents = false;
+
+            if (on) RestartAutosaveTimer();
+            else _autosaveTimer.Stop();
+        }
+
+        private void AutosaveSwitchChanged(object sender, EventArgs e)
+        {
+            if (_suppressSwitchEvents) return;
+            SetAutosave(_autosaveSwitch.Checked);
+        }
+
+        private void AutosaveSessionItemClicked(object sender, EventArgs e)
+        {
+            SetAutosave(!_autosaveOn);
+        }
+
+        private void StartupOnClicked(object sender, EventArgs e)
+        {
+            SetStartupSetting(true);
+        }
+
+        private void StartupOffClicked(object sender, EventArgs e)
+        {
+            SetStartupSetting(false);
+        }
+
+        /// <summary>
+        /// The startup setting is written straight away, so it is safe even if
+        /// the program never closes cleanly.
+        /// </summary>
+        private void SetStartupSetting(bool on)
+        {
+            try
+            {
+                SessionStore.SaveAutosaveAtStartup(on);
+                UpdateStartupMenuChecks(on);
+                ShowFileMessage("Autosave at startup is now " + (on ? "ON" : "OFF") + ".", false);
+            }
+            catch (Exception ex)
+            {
+                ShowFileMessage("Could not save the setting: " + ex.Message, true);
+            }
+        }
+
+        private void UpdateStartupMenuChecks(bool on)
+        {
+            _startupOnItem.Checked = on;
+            _startupOffItem.Checked = !on;
+        }
+
+        // ---- Export and import ----
+
+        private void ExportClicked(object sender, EventArgs e)
+        {
+            using (SaveFileDialog dialog = new SaveFileDialog())
+            {
+                dialog.Title = "Export History";
+                dialog.Filter = "Calculator history (*.json)|*.json|All files (*.*)|*.*";
+                dialog.DefaultExt = "json";
+                dialog.AddExtension = true;
+                dialog.FileName = SessionStore.SuggestedExportName();
+                dialog.InitialDirectory = ExistingStartFolder();
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    ShowFileMessage("Export canceled. Nothing was saved.", false);
+                    return;
+                }
+
+                try
+                {
+                    SessionStore.WriteFile(dialog.FileName, SessionStore.BuildJson(CollectState()));
+                }
+                catch (Exception ex)
+                {
+                    ShowFileMessage("Could not write that file: " + ex.Message, true);
+                    return;
+                }
+
+                _dirty = false;
+                SetStatus("Exported at " + ShortTime(DateTime.Now), false);
+                ShowFileMessage("Exported to " + Path.GetFileName(dialog.FileName) + ".", false);
+            }
+        }
+
+        private void ImportClicked(object sender, EventArgs e)
+        {
+            using (OpenFileDialog dialog = new OpenFileDialog())
+            {
+                dialog.Title = "Import History";
+                dialog.Filter = "Calculator history (*.json)|*.json|All files (*.*)|*.*";
+                dialog.InitialDirectory = ExistingStartFolder();
+                dialog.CheckFileExists = true;
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    ShowFileMessage("Import canceled. Nothing changed.", false);
+                    return;
+                }
+
+                string text;
+                try
+                {
+                    text = File.ReadAllText(dialog.FileName, Encoding.UTF8);
+                }
+                catch (Exception ex)
+                {
+                    ShowFileMessage("That file could not be opened: " + ex.Message, true);
+                    return;
+                }
+
+                string fileName = Path.GetFileName(dialog.FileName);
+                ImportResult result = SessionStore.ParseImport(text);
+
+                if (!result.Ok)
+                {
+                    ShowFileMessage(result.Error, true);
+                    return;
+                }
+
+                int count = result.Found.Count;
+                string categoryWord = count == 1 ? " category" : " categories";
+
+                DialogResult answer = MessageBox.Show(
+                    "Import " + fileName + "?\n\n"
+                    + "This replaces the history and notes for " + count + categoryWord
+                    + " in this window. Export first if you want to keep what is here now.",
+                    AppInfo.AppName,
+                    MessageBoxButtons.OKCancel,
+                    MessageBoxIcon.Question);
+
+                if (answer != DialogResult.OK)
+                {
+                    ShowFileMessage("Import canceled. Nothing changed.", false);
+                    return;
+                }
+
+                // Categories missing from the file are left exactly as they are.
+                foreach (CategoryCard card in _cards)
+                {
+                    CategoryState incoming;
+                    if (result.Found.TryGetValue(card.CategoryName, out incoming))
+                    {
+                        card.SetState(incoming);
+                    }
+                }
+
+                // The window now matches the file that was just read.
+                _dirty = false;
+                SetStatus("Imported " + fileName, false);
+                ShowFileMessage("Imported " + count + categoryWord + " from " + fileName + ".", false);
+            }
+        }
+
+        /// <summary>
+        /// The autosave folder when it exists, otherwise the program folder.
+        /// Pointing a dialog at a folder that is not there makes Windows fall
+        /// back to wherever it was last, which is confusing.
+        /// </summary>
+        private static string ExistingStartFolder()
+        {
+            return Directory.Exists(SessionStore.AutosaveFolder)
+                ? SessionStore.AutosaveFolder
+                : SessionStore.ProgramFolder;
+        }
+
+        private void OpenAutosaveFolderClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Directory.Exists(SessionStore.AutosaveFolder))
+                {
+                    Directory.CreateDirectory(SessionStore.AutosaveFolder);
+                }
+                System.Diagnostics.Process.Start("explorer.exe", "\"" + SessionStore.AutosaveFolder + "\"");
+            }
+            catch (Exception ex)
+            {
+                ShowFileMessage("Could not open the folder: " + ex.Message, true);
+            }
+        }
+
+        private void ExitClicked(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        // ---- Tools ----
+
+        /// <summary>
+        /// Opens the time calculator, or brings the open one forward. It is not
+        /// modal, so it can sit beside this window while you work, and only one
+        /// copy is kept: clicking the menu item again focuses the one already
+        /// open rather than stacking up windows with separate histories.
+        /// </summary>
+        private void TimeCalculatorClicked(object sender, EventArgs e)
+        {
+            if (_timeCalculator != null && !_timeCalculator.IsDisposed)
+            {
+                if (_timeCalculator.WindowState == FormWindowState.Minimized)
+                {
+                    _timeCalculator.WindowState = FormWindowState.Normal;
+                }
+                _timeCalculator.BringToFront();
+                _timeCalculator.Activate();
+                return;
+            }
+
+            _timeCalculator = new TimeCalculatorForm();
+            _timeCalculator.Owner = this;
+            _timeCalculator.FormClosed += TimeCalculatorClosed;
+
+            // Placed just inside the top-right of this window, so it does not
+            // land on top of the expression boxes.
+            _timeCalculator.Location = new Point(
+                Bounds.Right - _timeCalculator.Width - 40,
+                Bounds.Top + 70);
+
+            _timeCalculator.Show(this);
+        }
+
+        private void TimeCalculatorClosed(object sender, FormClosedEventArgs e)
+        {
+            _timeCalculator = null;
+        }
+
+        // ---- Help ----
+
+        private void ReferenceTableClicked(object sender, EventArgs e)
+        {
+            using (ReferenceTableForm form = new ReferenceTableForm())
+            {
+                form.ShowDialog(this);
+            }
+        }
+
+        private void AboutClicked(object sender, EventArgs e)
+        {
+            using (AboutForm form = new AboutForm())
+            {
+                form.ShowDialog(this);
+            }
+        }
+
+        // ---- Closing ----
+
+        private void MainFormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!_dirty) return;
+
+            if (_autosaveOn)
+            {
+                // Autosave is on, so the user expects this to be handled
+                // quietly. Quietly means without asking, not without telling:
+                // if the write fails there is nothing else holding the work,
+                // so closing anyway has to be the user's decision.
+                string error;
+                if (!WriteSessionFile(out error))
+                {
+                    DialogResult closeAnyway = MessageBox.Show(
+                        "Autosave could not save your changes:\n\n" + error
+                        + "\n\nClose anyway and lose them?",
+                        AppInfo.AppName,
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning);
+
+                    if (closeAnyway != DialogResult.Yes) e.Cancel = true;
+                }
+                return;
+            }
+
+            DialogResult answer = MessageBox.Show(
+                "Save your changes before closing?",
+                AppInfo.AppName,
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+
+            if (answer == DialogResult.Cancel)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            if (answer == DialogResult.Yes)
+            {
+                string error;
+                if (!WriteSessionFile(out error))
+                {
+                    MessageBox.Show(
+                        "The file could not be saved:\n\n" + error,
+                        AppInfo.AppName,
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    e.Cancel = true;
+                }
+            }
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (_cards.Count > 0) _cards[0].FocusExpression();
+        }
+    }
+}

@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/SessionStore.cs
 //
 // The data behind the nine cards, plus everything that touches the disk:
@@ -10,7 +10,7 @@
 //
 //   {
 //     "app": "Decimal Time Calculator",
-//     "version": "1.11",
+//     "version": "1.12",
 //     "exportedAt": "2026-10-04T12:34:56.789Z",
 //     "data": {
 //       "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text" }
@@ -194,12 +194,28 @@ namespace DecimalTimeCalculator
 
             // No byte order mark, so the other editions read the file cleanly.
             UTF8Encoding utf8NoBom = new UTF8Encoding(false);
-            string temp = path + ".tmp";
 
-            File.WriteAllText(temp, text, utf8NoBom);
+            // The temporary name carries the process id, so two copies of the
+            // program never share one. The session file already had the id in
+            // its own name after the October fix, but the SETTINGS file does
+            // not, so both copies were writing one
+            // "Time Calculator Settings.json.tmp". Two copies toggling the
+            // setting at the same moment could then fail with a sharing
+            // violation, or one copy's half-written temp could be replaced into
+            // place by the other, storing a value neither copy chose.
+            string temp = path + "." + ProcessId.ToString(CultureInfo.InvariantCulture) + ".tmp";
 
             try
             {
+                // Inside the try, not above it. The catch below deletes the
+                // half-finished temp, and with this line outside it that
+                // cleanup covered the move and the replace but not the write
+                // that creates the file. A disk filling up or a removable drive
+                // being pulled mid-write left a partial .tmp in the user's
+                // autosave or export folder - the stale-temp fault the v1.10
+                // changelog already claims to have fixed.
+                File.WriteAllText(temp, text, utf8NoBom);
+
                 if (!File.Exists(path))
                 {
                     File.Move(temp, path);
@@ -325,11 +341,25 @@ namespace DecimalTimeCalculator
         /// </summary>
         public static bool LoadAutosaveAtStartup()
         {
+            return LoadAutosaveAtStartup(SettingsPath);
+        }
+
+        /// <summary>
+        /// The same read, against a given path.
+        ///
+        /// It is split out so the tests can run THIS code rather than a copy of
+        /// it. The settings test used to reimplement this logic against a temp
+        /// file, because the no-argument version can only read the real
+        /// settings file next to the program. The copy and the shipped function
+        /// could have drifted apart without a single test failing.
+        /// </summary>
+        public static bool LoadAutosaveAtStartup(string path)
+        {
             try
             {
-                if (!File.Exists(SettingsPath)) return false;
+                if (!File.Exists(path)) return false;
 
-                string text = File.ReadAllText(SettingsPath, Encoding.UTF8);
+                string text = File.ReadAllText(path, Encoding.UTF8);
                 Dictionary<string, object> root = SimpleJson.AsObject(SimpleJson.Read(text));
                 object value = SimpleJson.Get(root, "autosaveAtStartup");
 
@@ -346,12 +376,21 @@ namespace DecimalTimeCalculator
         /// <summary>Writes the setting straight away, so it survives a crash.</summary>
         public static void SaveAutosaveAtStartup(bool on)
         {
+            SaveAutosaveAtStartup(SettingsPath, on);
+        }
+
+        /// <summary>
+        /// The same write, against a given path, so a test can write and read
+        /// the setting back through the shipped code in a temp folder.
+        /// </summary>
+        public static void SaveAutosaveAtStartup(string path, bool on)
+        {
             Dictionary<string, object> root = new Dictionary<string, object>(StringComparer.Ordinal);
             root["app"] = AppInfo.AppName;
             root["version"] = AppInfo.AppVersion;
             root["autosaveAtStartup"] = on;
 
-            WriteFile(SettingsPath, SimpleJson.Write(root));
+            WriteFile(path, SimpleJson.Write(root));
         }
 
         private static ImportResult Fail(string message)

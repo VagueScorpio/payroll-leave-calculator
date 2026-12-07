@@ -1,0 +1,17 @@
+# Build output - the shipping .exe is attached to GitHub releases instead
+[Bb]in/
+[Oo]bj/
+C-Sharp/build/
+*.pdb
+
+# Release bundle (zip is attached to the GitHub release)
+dist/
+
+# Visual Studio / editor
+.vs/
+*.user
+*.suo
+
+# Windows cruft
+Thumbs.db
+desktop.ini

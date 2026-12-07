@@ -209,7 +209,10 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
 }
 ```
 
-History is newest first. `expr` is stored as typed. Import ignores `version`
+History is newest first. `expr` is stored as typed, except that a trailing `=`
+and any spaces at either end are removed first — the C# edition has always done
+this and every edition must, or the same expression logged in two editions
+produces two different files. Import ignores `version`
 and `exportedAt`. A file written by any edition must import into every other
 edition. This is a hard requirement.
 

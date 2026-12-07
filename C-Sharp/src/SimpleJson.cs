@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/SimpleJson.cs
 //
 // A very small JSON reader and writer.
@@ -21,6 +21,17 @@
 //
 // Anything malformed throws JsonException, which the caller turns into a
 // friendly message.
+//
+// Two choices the JSON specification leaves open, written down here so every
+// edition makes the SAME one. A file has to mean the same thing to all three.
+//
+//  - A REPEATED KEY in one object: the last occurrence wins. So
+//    { "note": "a", "note": "b" } reads as "b". The specification allows any
+//    behaviour here, including refusing the file.
+//  - A \u ESCAPE must be exactly four hexadecimal digits. No whitespace, no
+//    sign, no shorter run. An escape holding a lone half of a character is
+//    accepted on purpose and returned unchanged, which is what lets a note
+//    round trip exactly; see the note on the writer.
 
 using System;
 using System.Collections.Generic;
@@ -273,6 +284,12 @@ namespace DecimalTimeCalculator
                 pos++;
 
                 SkipSpace(s, ref pos);
+
+                // An indexer assignment, so a repeated key takes the LAST
+                // occurrence rather than throwing or keeping the first. That is
+                // a deliberate choice, recorded in the file header, because
+                // every edition has to resolve it the same way for a file to
+                // mean one thing.
                 obj[key] = ReadValue(s, ref pos, depth + 1);
                 SkipSpace(s, ref pos);
 
@@ -336,12 +353,23 @@ namespace DecimalTimeCalculator
                     case 't': sb.Append('\t'); break;
                     case 'u':
                         if (pos + 4 > s.Length) throw new JsonException("A \\u escape was cut short.");
-                        int code;
-                        if (!int.TryParse(s.Substring(pos, 4), NumberStyles.HexNumber,
-                                          CultureInfo.InvariantCulture, out code))
+
+                        // The four digits are checked one at a time rather than
+                        // handed to int.TryParse with NumberStyles.HexNumber.
+                        // That style quietly includes AllowLeadingWhite and
+                        // AllowTrailingWhite, so "\u 041" was accepted as the
+                        // letter A. The file format is a contract shared with
+                        // the other editions, and a reader that takes malformed
+                        // escapes accepts files the stricter editions refuse,
+                        // which is the opposite of what the contract is for.
+                        int code = 0;
+                        for (int k = 0; k < 4; k++)
                         {
-                            throw new JsonException("A \\u escape was not valid.");
+                            int digit = HexDigit(s[pos + k]);
+                            if (digit < 0) throw new JsonException("A \\u escape was not valid.");
+                            code = code * 16 + digit;
                         }
+
                         sb.Append((char)code);
                         pos += 4;
                         break;
@@ -349,6 +377,19 @@ namespace DecimalTimeCalculator
                         throw new JsonException("An unknown backslash escape was found.");
                 }
             }
+        }
+
+        /// <summary>
+        /// The value of one hexadecimal digit, or -1 if the character is not
+        /// one. Spelled out rather than using a parser or char.IsDigit, both of
+        /// which accept more than the four characters a \u escape allows.
+        /// </summary>
+        private static int HexDigit(char c)
+        {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+            return -1;
         }
 
         private static double ReadNumber(string s, ref int pos)

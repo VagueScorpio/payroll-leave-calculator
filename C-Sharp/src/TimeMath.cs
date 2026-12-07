@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.11
+// Version: 1.12
 // File: src/TimeMath.cs
 //
 // The math engine, ported line by line from reference/time_calculator-v1.5.html.
@@ -37,8 +37,19 @@ namespace DecimalTimeCalculator
     internal sealed class Bucket
     {
         public double DecimalValue;
+
+        /// <summary>
+        /// KEPT ON PURPOSE, though nothing in this edition reads it. The
+        /// reference engine's bucket object has the same member, and the Rust
+        /// and Python editions are ports of the same blueprint, so the shape is
+        /// worth holding to even where one edition does not need every field.
+        /// Do not delete it as dead code without deciding that for all three.
+        /// </summary>
         public double Hours;
+
+        /// <summary>Read by the parity tests, which check the bucketing directly.</summary>
         public int Tenth;
+
         public string MinuteRangeLabel;
     }
 
@@ -53,6 +64,14 @@ namespace DecimalTimeCalculator
         public string Error;
         public double TotalMinutes;
         public Bucket Result;
+
+        /// <summary>
+        /// The parsed steps, carried through from ParseResult. Like
+        /// Bucket.Hours, nothing in this edition reads it; it mirrors the
+        /// reference object so all three editions keep one shape. The reference
+        /// page used it to show the working. See the note on Bucket.Hours
+        /// before removing either.
+        /// </summary>
         public List<Step> Steps;
 
         public bool HasError
