@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/AppInfo.cs
 //
 // One place for the version string and the product name. Every other file
@@ -11,7 +11,7 @@ namespace DecimalTimeCalculator
     internal static class AppInfo
     {
         public const string AppName = "Decimal Time Calculator";
-        public const string AppVersion = "1.12";
+        public const string AppVersion = "1.13";
         public const string Edition = "C# (WinForms)";
 
         public static string WindowTitle

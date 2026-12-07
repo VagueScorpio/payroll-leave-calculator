@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/Controls.cs
 //
 // Two small controls the reference gets free from the browser.
@@ -141,6 +141,10 @@ namespace DecimalTimeCalculator
 
     /// <summary>
     /// A label that behaves like the underlined text links in the reference.
+    ///
+    /// It takes focus and sits in the tab order, which a plain Label cannot do.
+    /// A Label is created with ControlStyles.Selectable off, so Focus() fails on
+    /// it and Tab skips it, which left "Clear history" reachable by mouse only.
     /// </summary>
     internal sealed class LinkText : Label
     {
@@ -157,6 +161,45 @@ namespace DecimalTimeCalculator
             AutoSize = true;
             Cursor = Cursors.Hand;
             BackColor = Color.Transparent;
+
+            // Turning Selectable on is what makes the control focusable at all.
+            // TabStop alone does nothing on a control that cannot be selected.
+            SetStyle(ControlStyles.Selectable, true);
+            TabStop = true;
+
+            // It reads as a button to a screen reader, because that is what it
+            // does. The text itself says which one.
+            AccessibleRole = AccessibleRole.PushButton;
+        }
+
+        /// <summary>
+        /// Enter and Space belong to this control once it has focus. Without
+        /// this they are handled as dialog keys and never reach OnKeyDown.
+        /// </summary>
+        protected override bool IsInputKey(Keys keyData)
+        {
+            if (keyData == Keys.Enter || keyData == Keys.Space) return true;
+            return base.IsInputKey(keyData);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
+            {
+                e.Handled = true;
+
+                // The same event the mouse raises, so there is one code path
+                // behind the link however it was activated.
+                OnClick(EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Clicking the link gives it focus, as a button would.</summary>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (CanFocus) Focus();
         }
 
         protected override void OnMouseEnter(EventArgs e)
@@ -168,7 +211,36 @@ namespace DecimalTimeCalculator
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+
+            // Keep the lit colour if the link still holds focus, or moving the
+            // mouse away would hide where the keyboard is.
+            ForeColor = Focused ? _hover : _normal;
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            ForeColor = _hover;
+            Invalidate();
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
             ForeColor = _normal;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+
+            // A focused control has to show it. The colour change alone is too
+            // slight on an already-coloured link.
+            if (Focused && ShowFocusCues)
+            {
+                ControlPaint.DrawFocusRectangle(e.Graphics, ClientRectangle);
+            }
         }
     }
 }

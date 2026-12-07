@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/Categories.cs
 //
 // The nine categories, their colours, and the shade maths.
@@ -13,6 +13,19 @@ using System.Drawing;
 
 namespace DecimalTimeCalculator
 {
+    /// <summary>
+    /// How the total should be coloured. Both a card and a summary chip pick
+    /// their colour from this, so it sits here with Shades rather than inside
+    /// either one of them.
+    /// </summary>
+    internal enum TotalKind
+    {
+        Idle,
+        Value,
+        Negative,
+        Error
+    }
+
     /// <summary>The six shades a card draws itself with.</summary>
     internal sealed class Shades
     {

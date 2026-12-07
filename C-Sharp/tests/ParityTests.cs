@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: tests/ParityTests.cs
 //
 // Checks the C# engine against the values the reference HTML engine produced,
@@ -34,6 +34,7 @@ namespace DecimalTimeCalculator.Tests
             Console.WriteLine();
 
             RunPlaceholderBoxCases();
+            RunKeyboardReachCases();
             RunEngineCases();
             RunRoundingCases();
             RunFileFormatCases();
@@ -137,6 +138,151 @@ namespace DecimalTimeCalculator.Tests
             }
 
             Console.WriteLine("Expression box behaviour: checked");
+        }
+
+        // ---- 0b. The two controls that are reachable without a mouse ----
+
+        /// <summary>
+        /// Raises a key press the way the framework does. OnKeyDown is
+        /// protected, so there is no way in from here but reflection; it is the
+        /// same method a real key press arrives at, so what it proves is real.
+        /// </summary>
+        private static void RaiseKeyDown(System.Windows.Forms.Control c,
+                                         System.Windows.Forms.Keys key)
+        {
+            System.Reflection.MethodInfo method = null;
+            Type t = c.GetType();
+            while (t != null && method == null)
+            {
+                method = t.GetMethod("OnKeyDown",
+                    System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.NonPublic,
+                    null,
+                    new Type[] { typeof(System.Windows.Forms.KeyEventArgs) },
+                    null);
+                t = t.BaseType;
+            }
+            if (method == null) throw new Exception("no OnKeyDown on " + c.GetType().Name);
+            method.Invoke(c, new object[] { new System.Windows.Forms.KeyEventArgs(key) });
+        }
+
+        /// <summary>
+        /// Clear history and the summary chips used to be mouse-only: a plain
+        /// Label cannot take focus at all, and the chips opted out of the tab
+        /// order. Both are now reachable and both activate on Enter and Space.
+        ///
+        /// The host form is SHOWN off-screen, not merely created, for the reason
+        /// spelled out in RunPlaceholderBoxCases: Focus() returns false while any
+        /// parent is invisible, and a check after a focus that never happened
+        /// proves nothing at all.
+        /// </summary>
+        private static void RunKeyboardReachCases()
+        {
+            using (System.Windows.Forms.Form host = new System.Windows.Forms.Form())
+            {
+                host.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+                host.Location = new System.Drawing.Point(-30000, -30000);
+                host.ShowInTaskbar = false;
+                host.Show();
+
+                // ---- Clear history, a LinkText ----
+
+                LinkText link = new LinkText(
+                    "Clear history",
+                    System.Drawing.Color.Black,
+                    System.Drawing.Color.Blue,
+                    host.Font);
+                host.Controls.Add(link);
+                link.CreateControl();
+
+                Check(link.TabStop, "a LinkText should be in the tab order");
+                Check(link.AccessibleRole == System.Windows.Forms.AccessibleRole.PushButton,
+                      "a LinkText should report itself as a button");
+
+                // CanSelect, not CanFocus, is the property Tab goes by, and it
+                // is the one ControlStyles.Selectable governs. CanFocus only
+                // asks whether the control is visible, enabled and has a
+                // handle, so it is TRUE even for a plain Label and proves
+                // nothing here - an earlier version of this test asserted the
+                // opposite and failed, which is how that came to light.
+                Check(link.CanSelect,
+                      "a LinkText should be selectable, which is what Tab needs");
+
+                bool linkFocused = link.Focus() && link.Focused;
+                Check(linkFocused, "a LinkText must take focus");
+
+                // The contrast that proves the line above is about this control
+                // and not about the host: an ordinary Label in the same form is
+                // still not selectable, so Tab still skips it.
+                System.Windows.Forms.Label plain = new System.Windows.Forms.Label
+                {
+                    Text = "not a link"
+                };
+                host.Controls.Add(plain);
+                plain.CreateControl();
+                Check(!plain.CanSelect,
+                      "a plain Label must still not be selectable, or the test proves nothing");
+                Check(!plain.TabStop,
+                      "a plain Label must still be outside the tab order");
+
+                int linkClicks = 0;
+                link.Click += delegate { linkClicks++; };
+
+                link.Focus();
+                RaiseKeyDown(link, System.Windows.Forms.Keys.Enter);
+                Check(linkClicks == 1,
+                      "Enter on a LinkText should activate it once (got " + linkClicks + ")");
+
+                RaiseKeyDown(link, System.Windows.Forms.Keys.Space);
+                Check(linkClicks == 2,
+                      "Space on a LinkText should activate it too (got " + linkClicks + ")");
+
+                // A key it does not own must be left alone.
+                RaiseKeyDown(link, System.Windows.Forms.Keys.A);
+                Check(linkClicks == 2,
+                      "an ordinary letter must not activate a LinkText (got " + linkClicks + ")");
+
+                // ---- A summary chip ----
+
+                SummaryChip chip = new SummaryChip("Vacation");
+                host.Controls.Add(chip);
+                chip.CreateControl();
+
+                Check(chip.TabStop, "a summary chip should be in the tab order");
+                Check(chip.CanSelect, "a summary chip should be selectable");
+                Check(chip.AccessibleRole == System.Windows.Forms.AccessibleRole.PushButton,
+                      "a summary chip should report itself as a button");
+                Check(chip.AccessibleName == "Vacation total 0.0",
+                      "a chip's accessible name should carry its live total (got "
+                      + Show(chip.AccessibleName) + ")");
+
+                // The name has to follow the number, or a screen reader reads a
+                // total that is no longer on screen.
+                chip.SetValue("4.6", TotalKind.Value);
+                Check(chip.AccessibleName == "Vacation total 4.6",
+                      "a chip's accessible name should follow the total (got "
+                      + Show(chip.AccessibleName) + ")");
+
+                bool chipFocused = chip.Focus() && chip.Focused;
+                Check(chipFocused, "a summary chip must take focus");
+
+                int chipClicks = 0;
+                chip.Click += delegate { chipClicks++; };
+
+                RaiseKeyDown(chip, System.Windows.Forms.Keys.Enter);
+                Check(chipClicks == 1,
+                      "Enter on a chip should activate it once (got " + chipClicks + ")");
+
+                RaiseKeyDown(chip, System.Windows.Forms.Keys.Space);
+                Check(chipClicks == 2,
+                      "Space on a chip should activate it too (got " + chipClicks + ")");
+
+                RaiseKeyDown(chip, System.Windows.Forms.Keys.A);
+                Check(chipClicks == 2,
+                      "an ordinary letter must not activate a chip (got " + chipClicks + ")");
+            }
+
+            Console.WriteLine("Keyboard reach of the mouse-only controls: checked");
         }
 
         // ---- 1. Every case the reference engine produced ----

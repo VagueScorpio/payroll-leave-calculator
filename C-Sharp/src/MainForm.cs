@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/MainForm.cs
 //
 // The window: header, summary bar, the grid of nine cards, the menu bar, and
@@ -254,10 +254,23 @@ namespace DecimalTimeCalculator
 
             MainMenuStrip = menu;
 
+            // This order is the DOCKING order, not the tab order. A docked
+            // control later in the collection docks further out, so the menu
+            // has to go in last to sit at the very top. Changing it moves the
+            // whole window about.
             Controls.Add(_gridHost);
             Controls.Add(_summaryPanel);
             Controls.Add(_headerPanel);
             Controls.Add(menu);
+
+            // The tab order is set here instead, because Controls.Add would
+            // otherwise hand out TabIndex in the order above and Tab would run
+            // bottom-upwards: the nine cards first, then the chips, then the
+            // header. Reading order is what a keyboard user expects, so say so
+            // rather than leaving it to the docking order to decide.
+            _headerPanel.TabIndex = 0;      // Autosave switch, then Save Now
+            _summaryPanel.TabIndex = 1;     // the nine chips, in card order
+            _gridHost.TabIndex = 2;         // the cards themselves
 
             // ---- Autosave ----
             _autosaveTimer = new Timer { Interval = AutosaveMinutes * 60 * 1000 };

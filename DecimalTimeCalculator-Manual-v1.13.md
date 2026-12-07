@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.12 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.13 — C# edition for Windows"
 date: "6 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.12, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.13, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -23,7 +23,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.12 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.13 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -108,7 +108,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.12.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.13.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -160,7 +160,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.12` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.13` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -221,7 +221,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.12.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.13.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -391,7 +391,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.12",
+  "version": "1.13",
   "autosaveAtStartup": true
 }
 ```
@@ -591,7 +591,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.12",
+  "version": "1.13",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -626,8 +626,11 @@ The program never deletes its own files. Each run leaves one session file behind
 | **Enter** | An expression box | Logs the current result to that card's history |
 | **=** | An expression box | Same as Enter; the `=` is then removed from the box |
 | **Ctrl+S** | Anywhere | Save Now |
-| **Tab** | Anywhere | Moves to the next box |
-| **Shift+Tab** | Anywhere | Moves to the previous box |
+| **Tab** | Anywhere | Moves to the next control |
+| **Shift+Tab** | Anywhere | Moves to the previous control |
+| **Enter** or **Space** | A summary chip | Jumps to that category's card |
+| **Enter** or **Space** | Clear | Empties that expression box |
+| **Enter** or **Space** | Clear history | Asks before clearing that card's history |
 | **Alt+F** | Main window | Opens the File menu |
 | **Alt+S** | Main window | Opens the Settings menu |
 | **Alt+T** | Main window | Opens the Tools menu |
@@ -640,6 +643,22 @@ The program never deletes its own files. Each run leaves one session file behind
 | **Alt+L** | Time Calculator | Clear history |
 
 With a menu open, pressing the underlined letter chooses that item. For example **Alt+F** then **N** is Save Now; **Alt+F** then **E** is Export History; **Alt+T** then **T** opens the Time Calculator.
+
+## 15.1 The order Tab moves in
+
+From version 1.13 everything in the main window can be reached with Tab. Before that, Clear, Clear history and the nine summary chips were reachable with the mouse only, and Tab visited just the two boxes on each card.
+
+Tab now follows the window from the top down, and wraps round to the beginning when it reaches the end:
+
+1. The **Autosave** switch, then **Save Now**.
+2. The **nine summary chips**, in the order they appear across the bar.
+3. Each **card** in turn, in grid order, and within a card: the expression box, **Clear**, **Clear history**, then the note box.
+
+That is 47 stops in all. **Shift+Tab** walks the same ring backwards.
+
+Whatever holds focus is drawn differently so you can see where you are: a chip and the Clear button take the same shading the mouse gives them when hovering, and Clear history turns darker. All three also draw a dotted outline.
+
+In the Time Calculator, Tab reaches the two time boxes, **Swap**, the two answer boxes, **Copy**, the history box, **Copy history**, **Clear history**, and **Close**. The two answer boxes and the history box cannot be typed into, but focus can rest there so their contents can be selected and copied with **Ctrl+C**. **Copy history** and **Clear history** are switched off while the history is empty, and Tab passes over them until something has been logged.
 
 **Alt+H** does two different things depending on which window is in front: the Help menu in the main window, Copy history in the Time Calculator. The two windows never have focus at the same time, so there is no clash in practice.
 
@@ -972,13 +991,13 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.12 program on 6 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.12`, and the About window in Figure 7 reads `Version 1.12`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.13 program on 6 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.13`, and the About window in Figure 7 reads `Version 1.13`, which is how to confirm a screenshot matches the program you are running.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.12. The second was checked against version 1.11. The third covers what version 1.12 changed.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.13. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed.
 
 **Carried forward from version 1.10:**
 
@@ -1030,6 +1049,17 @@ Version 1.12 is the result of an independent line-by-line audit of the whole pro
 - The automated suite, 1542 checks, passing with no failures
 
 Some of the forty repairs could not be made to fail on this machine and so were confirmed by inspection rather than by running: a disk filling up partway through a save, two copies of the program writing the settings file within milliseconds of each other, a machine whose regional settings have no AM/PM marker, and a display reporting no primary screen. These are listed as such in the audit report rather than claimed as tested.
+
+**Checked against version 1.13:**
+
+Version 1.13 makes everything in both windows reachable with Tab. These were confirmed by running the program and by automated checks, not by reading the code:
+
+- The main window's tab ring, walked end to end: 47 stops, in the order Autosave, Save Now, the nine chips, then each card as expression box, Clear, Clear history, note box. The ring was walked with the same method the Tab key itself uses, so it is the program's own answer and not a second opinion about it.
+- **Enter** and **Space** activating a summary chip, Clear, and Clear history.
+- Clear emptying its box from the keyboard and handing focus back to the box.
+- The focus highlight actually being drawn, confirmed by photographing each of the three controls focused and unfocused and comparing the two pictures pixel by pixel.
+- The Time Calculator's ring growing from 8 stops to 10 once a calculation is logged, as **Copy history** and **Clear history** stop being switched off.
+- The automated suite, now 1560 checks, passing with no failures on both build scripts.
 
 ## 25.4 Partly verified
 

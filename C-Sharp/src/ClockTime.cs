@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/ClockTime.cs
 //
 // Reading and formatting a time of day, for the Tools > Time Calculator window.

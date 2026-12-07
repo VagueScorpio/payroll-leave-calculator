@@ -2,7 +2,7 @@
 
   <!--
     Decimal Time Calculator - C# edition (Windows, WinForms)
-    Version: 1.12
+    Version: 1.13
     File: tests/ParityTests.csproj
 
     A console program, not a test-framework project. The app ships with no
@@ -40,6 +40,8 @@
     <Compile Include="..\src\SessionStore.cs" />
     <Compile Include="..\src\ClockTime.cs" />
     <Compile Include="..\src\Controls.cs" />
+    <Compile Include="..\src\Theme.cs" />
+    <Compile Include="..\src\SummaryChip.cs" />
   </ItemGroup>
 
   <ItemGroup>

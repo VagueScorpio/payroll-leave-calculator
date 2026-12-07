@@ -271,7 +271,17 @@ reference, so it is Stephen's call rather than mine. It would also need the same
 treatment in the Rust and Python editions when they are written, and a line in
 the manual. I have not changed it.
 
-**Status**: DEFERRED - needs Stephen's decision. Changing it alters behaviour inherited from the v1.5 reference and affects the cross-edition contract, so it was not guessed at.
+**Status**: CLOSED, NO CHANGE - 2026-12-06. Stephen's decision: "if anything is
+imported it overwrites anything unsaved". The behaviour stands as written. An
+import is an overwriting action and the confirmation before it already says so,
+so clearing the flag is the intended meaning rather than an oversight.
+
+One consequence is worth recording, because the decision does not remove it:
+import replaces only the categories named in the file, so unsaved work in the
+*other* categories is still live when the flag is cleared, and the window can
+then be closed without the "Save your changes?" prompt. Accepted as the cost of
+treating an import as a clean slate. Revisit only if the prompt is ever missed
+in practice.
 
 ---
 
@@ -697,7 +707,47 @@ tab sequence the manual describes, and nine focusable chips add a row of stops
 before the cards. Worth agreeing the order with Stephen first, and worth a line
 in the manual's chapter 15.
 
-**Status**: DEFERRED - needs Stephen's decision. The fix changes the documented tab order and adds nine chips to it.
+**Status**: FIXED and VERIFIED - 2026-12-06, in v1.13. Stephen's decision: "Tab
+should be able to cycle through everything if needed."
+
+All three recommendations were taken, and the tab order was put in reading order
+while the ring was being changed anyway:
+
+- `_clearButton.TabStop` is now true, and the button takes the hover fill while
+  focused, because a flat button with no border shows almost nothing otherwise.
+- `LinkText` sets `ControlStyles.Selectable`, so it can hold focus at all, and
+  activates on Enter and Space. It draws a focus rectangle and keeps the hover
+  colour while focused.
+- `SummaryChip.TabStop` is now true, with `AccessibleName` carrying the live
+  total ("Vacation total 4.6", updated whenever the number changes),
+  `AccessibleRole.PushButton`, Enter and Space activation, and the hover fill
+  plus a focus rectangle while focused.
+- `MainForm` now sets `TabIndex` on its three panels explicitly. `Controls.Add`
+  was handing them out in DOCKING order, which runs bottom-upwards: the nine
+  cards, then the chips, then the header. The ring now reads header, chips,
+  cards, which is the order of the window on screen.
+
+Verified by running, not by inspection. A probe compiled against the edition's
+own source walked the ring with `SelectNextControl` - the method Tab itself
+runs - and the order came out as 47 stops: Autosave, Save Now, the nine chips in
+card order, then each card as expression box, Clear, Clear history, note box.
+Enter and Space were proven to activate a chip and a link, Clear was proven to
+empty its box and hand focus back, and each control was captured with
+PrintWindow focused and unfocused to prove the focus cue is actually drawn
+(chip 4050 pixels changed, Clear 2240, Clear history 549).
+
+The Time Calculator's own ring was checked at the same time. Its read-only gap,
+decimal and history boxes are now tab stops too, so their contents can be
+selected and copied without a mouse; they stay read-only, so focus cannot alter
+them. Copy history and Clear history are disabled while the history is empty and
+Tab rightly skips them: the ring grows from 8 stops to 10 once something is
+logged, which was measured rather than assumed.
+
+15 checks were added to the parity suite (1545 -> 1560), covering both custom
+controls. To make that possible without linking the whole window into the test
+runner, the `TotalKind` enum moved from `CategoryCard.cs` to `Categories.cs`,
+beside `Shades`; `Theme.cs` and `SummaryChip.cs` joined both build paths' test
+file lists.
 
 ---
 
@@ -1895,7 +1945,7 @@ was committed.
 |---------|-------|----------|
 | Fixed and verified by execution | 24 | F-001, F-003, F-004, F-005, F-006, F-007, F-008, F-009, F-011, F-014, F-015, F-016, F-017, F-019, F-020, F-022, F-026, F-027, F-029, F-036, F-039, F-041, F-042, and the four optimizations as a group |
 | Fixed, verified structurally | 14 | F-010, F-013, F-018, F-021, F-023, F-024, F-025, F-028, F-030, F-031, F-032, F-033, F-034, F-035, F-037, F-038 |
-| Deferred, needs Stephen | 2 | F-002, F-012 |
+| Deferred, then decided by Stephen | 2 | F-012 (fixed in v1.13), F-002 (closed, no change) |
 | No change needed | 1 | F-040 |
 | Reverted | 0 | — |
 | Skipped | 0 | — |
@@ -1969,19 +2019,22 @@ working directory.
   reading them, and both shown to pre-date this work — `audit/backup/` copies
   and `git ls-files --eol` prove the line endings were already LF in the commit.
 
-## 9.5 Two things Stephen has to decide
+## 9.5 Two things Stephen had to decide — both now decided
 
-Neither was guessed at.
+Neither was guessed at. Both were put to him and both were answered on
+2026-12-06; this section records the answers.
 
-1. **F-002 — import clears the unsaved-changes flag.** Importing marks the
-   session clean, so work in the *other* categories can then be closed without
-   the "Save your changes?" prompt. The v1.5 changelog shows this was a
-   deliberate decision that the C# edition inherited, and changing it is a
-   behaviour change affecting the cross-edition contract. The fix is small; the
-   decision is not mine.
-2. **F-012 — keyboard access.** Clear, Clear history and the nine summary chips
-   cannot be reached by Tab. Making them reachable changes the documented tab
-   order and puts nine more stops in it, which is a usability trade-off.
+1. **F-002 — import clears the unsaved-changes flag.** *"Yes, if anything is
+   imported it overwrites anything unsaved."* No change. An import is an
+   overwriting action, and the confirmation before it already says so, so
+   clearing the flag is the intended meaning. The wrinkle noted under F-002
+   stands and is accepted: import replaces only the categories in the file, so
+   unsaved work in the others is still live when the flag is cleared.
+2. **F-012 — keyboard access.** *"Tab should be able to cycle through everything
+   if needed."* Fixed in v1.13. Clear, Clear history and the nine chips are all
+   reachable now, the Time Calculator's read-only boxes with them, and the ring
+   was put into reading order rather than the docking order it had inherited.
+   See F-012 for what was changed and how it was proven.
 
 ## 9.6 Still not verified by running
 

@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/CategoryCard.cs
 //
 // One of the nine cards: expression box, live total, breakdown line, its own
@@ -21,14 +21,10 @@ using System.Windows.Forms;
 
 namespace DecimalTimeCalculator
 {
-    /// <summary>How the total should be coloured.</summary>
-    internal enum TotalKind
-    {
-        Idle,
-        Value,
-        Negative,
-        Error
-    }
+    // TotalKind used to live here. It moved to Categories.cs, which is where the
+    // other colour-choosing types are, so that SummaryChip no longer needs this
+    // whole file compiled beside it. The parity tests can now cover a chip
+    // without linking the entire window into the test runner.
 
     internal sealed class CategoryCard : UserControl
     {
@@ -175,12 +171,21 @@ namespace DecimalTimeCalculator
                 ForeColor = Categories.InkSoft,
                 BackColor = Categories.Panel,
                 FlatStyle = FlatStyle.Flat,
-                TabStop = false,
+
+                // In the tab order, so the box can be emptied without a mouse.
+                // It used to opt out, which left Clear mouse-only.
+                TabStop = true,
                 AccessibleName = "Clear " + name + " expression"
             };
             _clearButton.FlatAppearance.BorderSize = 0;
             _clearButton.FlatAppearance.MouseOverBackColor = _shades.Soft;
             _clearButton.Click += ClearExpressionClicked;
+
+            // A flat button with no border shows very little when it is focused,
+            // so give it the hover fill while it holds focus. Without this,
+            // tabbing onto Clear looks like tabbing onto nothing.
+            _clearButton.GotFocus += ClearButtonFocusChanged;
+            _clearButton.LostFocus += ClearButtonFocusChanged;
 
             _exprPanel.Controls.Add(_exprBox);
             _exprPanel.Controls.Add(_clearButton);
@@ -415,6 +420,18 @@ namespace DecimalTimeCalculator
             // Stops Windows from sounding the default beep for an unhandled key.
             e.Handled = true;
             e.SuppressKeyPress = true;
+        }
+
+        /// <summary>
+        /// Paints the Clear button as hovered while it holds focus. One handler
+        /// serves both GotFocus and LostFocus, because it reads the state
+        /// rather than being told which way it went.
+        /// </summary>
+        private void ClearButtonFocusChanged(object sender, EventArgs e)
+        {
+            _clearButton.BackColor = _clearButton.Focused
+                ? _shades.Soft
+                : Categories.Panel;
         }
 
         private void ClearExpressionClicked(object sender, EventArgs e)

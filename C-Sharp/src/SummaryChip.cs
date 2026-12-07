@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/SummaryChip.cs
 //
 // One chip in the summary bar: the category name over its current total, with a
@@ -41,7 +41,17 @@ namespace DecimalTimeCalculator
             Text = name;
             Height = ChipHeight;
             Cursor = Cursors.Hand;
-            TabStop = false;
+
+            // A chip is the only quick way to jump to a category, so it has to
+            // be reachable without a mouse. Control is selectable already, so
+            // TabStop is all that was missing.
+            TabStop = true;
+
+            // The visible text is two lines, the name over the number, and a
+            // screen reader would otherwise read them with nothing to join
+            // them. The role says the chip does something when activated.
+            NameForAssistiveTech();
+            AccessibleRole = AccessibleRole.PushButton;
 
             SetStyle(ControlStyles.AllPaintingInWmPaint
                      | ControlStyles.UserPaint
@@ -69,8 +79,19 @@ namespace DecimalTimeCalculator
 
             _valueText = text;
             _kind = kind;
+            NameForAssistiveTech();
             Width = MeasureWidth();
             Invalidate();
+        }
+
+        /// <summary>
+        /// The chip's two lines read as one sentence, with the number in it. A
+        /// screen reader announces AccessibleName, so the current total has to
+        /// be part of it or the chip reads as a bare category name.
+        /// </summary>
+        private void NameForAssistiveTech()
+        {
+            AccessibleName = Text + " total " + _valueText;
         }
 
         private int MeasureWidth()
@@ -103,7 +124,11 @@ namespace DecimalTimeCalculator
         {
             Rectangle box = new Rectangle(0, 0, Width - 1, Height - 1);
 
-            using (SolidBrush fill = new SolidBrush(_hovered ? _shades.Mid : _shades.Soft))
+            // Focus lights the chip the same way the mouse does, so a keyboard
+            // user sees the same highlight a mouse user sees.
+            bool lit = _hovered || Focused;
+
+            using (SolidBrush fill = new SolidBrush(lit ? _shades.Mid : _shades.Soft))
             {
                 e.Graphics.FillRectangle(fill, 0, 0, Width, Height);
             }
@@ -132,6 +157,57 @@ namespace DecimalTimeCalculator
                 new Rectangle(textLeft, 24, textWidth, 20),
                 ValueColor(),
                 TextFormatFlags.Left | TextFormatFlags.NoPadding);
+
+            // Inside the border and clear of the coloured edge, so the ring is
+            // readable against the chip's own fill.
+            if (Focused && ShowFocusCues)
+            {
+                ControlPaint.DrawFocusRectangle(
+                    e.Graphics,
+                    new Rectangle(EdgeWidth + 2, 2, Width - EdgeWidth - 5, Height - 5));
+            }
+        }
+
+        /// <summary>
+        /// Enter and Space belong to the chip once it has focus. Without this
+        /// they are handled as dialog keys and never reach OnKeyDown.
+        /// </summary>
+        protected override bool IsInputKey(Keys keyData)
+        {
+            if (keyData == Keys.Enter || keyData == Keys.Space) return true;
+            return base.IsInputKey(keyData);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
+            {
+                e.Handled = true;
+
+                // The same event the mouse raises, so one handler in MainForm
+                // serves both ways of activating a chip.
+                OnClick(EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Clicking a chip gives it focus, as a button would.</summary>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (CanFocus) Focus();
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            Invalidate();
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            Invalidate();
         }
 
         protected override void OnMouseEnter(EventArgs e)

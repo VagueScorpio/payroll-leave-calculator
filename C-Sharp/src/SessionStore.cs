@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/SessionStore.cs
 //
 // The data behind the nine cards, plus everything that touches the disk:
@@ -10,7 +10,7 @@
 //
 //   {
 //     "app": "Decimal Time Calculator",
-//     "version": "1.12",
+//     "version": "1.13",
 //     "exportedAt": "2026-10-04T12:34:56.789Z",
 //     "data": {
 //       "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text" }

@@ -1,5 +1,5 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.12
+// Version: 1.13
 // File: src/TimeCalculatorForm.cs
 //
 // The Tools > Time Calculator window. Two clock times in, the gap between them
@@ -165,7 +165,11 @@ namespace DecimalTimeCalculator
                 BackColor = Categories.HistoryBack,
                 ForeColor = Categories.HistoryText,
                 BorderStyle = BorderStyle.None,
-                TabStop = false,
+
+                // Reachable by Tab even though it is read-only, so the history
+                // can be selected and copied from the keyboard. It is read-only
+                // rather than disabled, so focus cannot change what it holds.
+                TabStop = true,
 
                 // No Bounds here. The box is docked to fill its border panel a
                 // few lines down, which discards whatever bounds it had, and
@@ -317,7 +321,10 @@ namespace DecimalTimeCalculator
                 BorderStyle = BorderStyle.None,
                 BackColor = Categories.Paper,
                 ForeColor = Categories.Ink,
-                TabStop = false
+
+                // As with the history box: read-only, but in the tab order so
+                // the answer can be selected and copied without a mouse.
+                TabStop = true
             };
         }
 

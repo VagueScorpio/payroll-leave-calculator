@@ -7,18 +7,27 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Current app version: v1.12, RELEASED 2026-12-06. Audit repairs only, no new
-  features. Tag `v1.12`, GitHub release with the zip plus the loose .exe,
-  .exe.config and manual .docx.
-- v1.12 came from an independent inspector audit of the whole project: 42
-  faults found, 40 repaired, 2 left for Stephen (open questions 8 and 9), 1
+- Current app version: v1.13, RELEASED 2026-12-06. Keyboard reach only, no
+  other new features. Tag `v1.13`, GitHub release with the zip plus the loose
+  .exe, .exe.config and manual .docx.
+- v1.13 settles the two findings v1.12 deferred (old open questions 8 and 9).
+  Stephen's answers, 2026-12-06: import overwriting unsaved work is intended,
+  so NO change; and "Tab should be able to cycle through everything if
+  needed", so everything is now keyboard-reachable. See the v1.13 changelog
+  entry and audit findings F-002 and F-012, both now closed.
+- v1.12, RELEASED 2026-12-06, came from an independent inspector audit of the
+  whole project: 42 faults found, 40 repaired, 2 left for Stephen, 1
   informational, 0 reverted. The report is `audit/AUDIT_REPORT_v1.0.md`, with
   a Fix Log as its section 9; pre-change copies of all 26 touched files are
   in `audit/backup/`. Both are committed.
-- Test suite is now 1542 checks, 0 failures (was 1494). Both
-  `build_windows.bat` and `build_windows_nosdk.bat` pass, from any working
-  directory. The fallback script could not compile the tests at all before
-  this audit.
+- Test suite is now 1560 checks, 0 failures (1494 before the audit, 1542 at
+  v1.12). Both `build_windows.bat` and `build_windows_nosdk.bat` pass, from
+  any working directory. The fallback script could not compile the tests at
+  all before the audit.
+- The main window's tab ring is 47 stops: Autosave, Save Now, the nine chips,
+  then each card as expression box, Clear, Clear history, note box. It is set
+  by three explicit `TabIndex` lines in MainForm, NOT by `Controls.Add` order.
+  Rust and Python must copy the order, not the mechanism.
 - Previous releases: v1.11 and v1.10, both 2026-12-06. v1.10 was the first
   release made in this repo.
   https://github.com/VagueScorpio/payroll-leave-calculator/releases
@@ -34,7 +43,7 @@ where things stand, what was decided, and what is still open.
   v1.8 -> v1.9 -> v1.10 over 5-6 October as the layout work, the audits and
   their fixes landed. The changelog gap that was holding the release back is
   now closed: one entry covers v1.8-v1.10.
-- Next app version: v1.13.
+- Next app version: v1.14.
 - Release assets: v1.11 settled the open question left by v1.10. The release
   carries BOTH the zip the release skill asks for AND the loose files, so
   someone who wants only the program clicks one .exe and never opens an
@@ -51,7 +60,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | released | 1.12 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | released | 1.13 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -142,15 +151,18 @@ where things stand, what was decided, and what is still open.
 
 ## Open questions (ask Stephen before the work that depends on them)
 
-8. NEW 2026-12-06, from the audit. Import clears the unsaved-changes flag, so
-   after an import the OTHER categories' unsaved work can be closed with no
-   "Save your changes?" prompt. The v1.5 changelog shows this was deliberate
-   then and the C# edition inherited it. Changing it is a behaviour change
-   that affects the cross-edition contract. Audit finding F-002, Deferred.
-9. NEW 2026-12-06, from the audit. Clear, Clear history and the nine summary
-   chips cannot be reached by Tab. Making them reachable changes the tab order
-   the manual documents and adds nine stops to it. Audit finding F-012,
-   Deferred.
+8. CLOSED 2026-12-06: Stephen's words were "Yes, if anything is imported it
+   overwrites anything unsaved." Import keeps clearing the unsaved-changes
+   flag; no code change. An import is an overwriting action and the
+   confirmation before it already says so. The consequence stands and is
+   accepted: import replaces only the categories in the file, so unsaved work
+   in the OTHER categories is still live when the flag clears, and the window
+   can then be closed with no "Save your changes?" prompt. Audit F-002.
+
+9. CLOSED 2026-12-06: Stephen's words were "Tab should be able to cycle
+   through everything if needed." Fixed in v1.13. Audit F-012.
+
+11. CLOSED 2026-12-06: Stephen said release it. v1.13 is tagged and published.
 10. CLOSED 2026-12-06: Stephen said release it. v1.12 is tagged and published.
 
 
@@ -187,6 +199,43 @@ where things stand, what was decided, and what is still open.
 - Nothing at runtime, in any edition.
 
 ## Gotchas and lessons
+
+- WinForms tab order is NOT the order you add controls in, even though it
+  usually looks like it. Controls.Add hands out TabIndex sequentially to any
+  control that has not had one set, so the tab order silently becomes the ADD
+  order - and for a docked layout the add order is the DOCKING order, which
+  runs inside-out. MainForm added the grid first so the menu could dock
+  outermost, and Tab therefore started at the bottom of the window and worked
+  upwards. Found 2026-12-06. Set TabIndex explicitly when the order matters;
+  it does not disturb docking, which goes by the Controls collection.
+
+- A WinForms Label CANNOT take focus, and TabStop does nothing about it. A
+  Label is created with ControlStyles.Selectable off, so it is skipped by Tab
+  and its Click only ever arrives from the mouse. That is why "Clear history",
+  drawn by a Label subclass, was mouse-only for eleven versions. The control
+  now does SetStyle(ControlStyles.Selectable, true), plus Enter/Space handling
+  and a focus rectangle it has to draw itself. Rust and Python: if an edition
+  fakes a text link with a non-focusable widget, it has the same hole.
+
+- CanFocus and CanSelect are different questions and only one of them is about
+  Tab. CanFocus asks whether the control is visible, enabled and has a handle,
+  so it is TRUE for a plain Label; CanSelect is the one ControlStyles.Selectable
+  governs and the one Tab goes by. A test asserting that a Label refuses
+  Focus() will FAIL - Focus() succeeds and moves the Win32 focus. Assert
+  CanSelect. Found 2026-12-06 by writing the wrong test first.
+
+- Walking a tab order in a probe: use SelectNextControl, the method Tab itself
+  runs, and follow ActiveControl down the chain to find what REALLY has focus.
+  A flat GetNextControl loop reports each UserControl as a single stop, because
+  a UserControl manages focus for its own children - so every CategoryCard
+  looked like one stop and nearly got reported as a bug. Also remember the
+  order is a RING: where a walk starts depends only on what held focus first,
+  so rotate the result to a known control before judging it.
+
+- A disabled control is correctly skipped by Tab, so "missing from the tab
+  order" is not automatically a fault. The Time Calculator's Copy history and
+  Clear history are disabled until something is logged; the honest check is
+  that the ring grows from 8 stops to 10 once it is, which was measured.
 
 - A .bat file MUST have CRLF line endings. cmd.exe reads a batch file by byte
   offset as it runs, so with LF endings `goto` is unreliable - it failed once
@@ -390,183 +439,104 @@ where things stand, what was decided, and what is still open.
 
 ## Session log (newest first)
 
-- 2026-12-06 (v1.12 released): Released the audit repairs as v1.12. Version
-  bumped across 20 code, project and build files plus both READMEs and the
-  manual, longest patterns first. The manual was renamed to
-  DecimalTimeCalculator-Manual-v1.12.md (git mv), rebuilt as .docx with the
-  table of contents refreshed through Word COM, and all nine figures retaken
-  from the v1.12 build with FigureProbe. Changelog entry 1 retitled to v1.12
-  with the "NOT RELEASED" caveats removed. Both build scripts pass, 1542
-  checks, 0 failures; the .exe reports FileVersion 1.12.0.0 and the shipped
-  copy smoke-ran with the title "Decimal Time Calculator v1.12" leaving no
-  stray files. dist\DecimalTimeCalculator-v1.12.zip holds 7 entries and the
-  v1.11 zip was deleted. Tagged v1.12 and published the GitHub release with
-  the zip plus the loose .exe, .exe.config and manual .docx.
+- 2026-12-06 (v1.13: everything reachable with Tab): Settled the two findings
+  v1.12 deferred. Stephen answered both. Import: "if anything is imported it
+  overwrites anything unsaved" - so NO code change, the behaviour is intended,
+  and F-002 is closed with the consequence written down rather than fixed.
+  Keyboard: "Tab should be able to cycle through everything if needed" - so
+  F-012 is fixed.
 
-  Still not verified by running: the two-minute autosave timer firing on its
-  own. Still absent: the Rust and Python editions, so the bundle again carries
-  EDITIONS-NOT-BUILT.txt. Open questions 8 and 9 are the two audit findings
-  held back for Stephen.
+  Clear, Clear history and the nine summary chips are now tab stops, activate
+  on Enter and Space, and show a focus highlight. LinkText needed
+  ControlStyles.Selectable switched on, because a Label is created without it
+  and therefore cannot hold focus at all - that is WHY Clear history was
+  mouse-only, and Rust and Python will hit the same thing if they fake a link
+  with a label. The Time Calculator's read-only gap, decimal and history boxes
+  are tab stops too, so their contents can be selected and copied.
 
-- 2026-12-06 (independent inspector audit, and its repairs): Audited the whole
-  project as a hostile stranger, line by line, then auto-fixed everything
-  Stephen's answer allowed. 42 findings, 2 of them High. Report in
-  `audit/AUDIT_REPORT_v1.0.md`; backups of every touched file in
-  `audit/backup/`. 40 fixed, 2 Deferred to Stephen (open questions 8 and 9),
-  1 informational, 0 reverted, 0 skipped. Suite 1494 -> 1542, 0 failures.
+  The tab ORDER was reworked at the same time, because it had never been
+  chosen: Controls.Add hands out TabIndex in the order controls are added, and
+  that order is the DOCKING order, which for this window runs inside-out. Tab
+  started at the bottom of the window and worked up. MainForm now sets
+  TabIndex on its three panels explicitly; the docking order is untouched,
+  since changing it moves the whole window about. The ring is now 47 stops in
+  reading order.
 
-  The two worst, both places where a document was believed and the code was
-  not checked: the fallback build script could NOT compile the parity tests
-  (four missing assembly references plus `src\Controls.cs`), while its own
-  README said "this is how the edition was verified"; and importing a file
-  clears the dirty flag, which is the Deferred one.
+  TotalKind moved from CategoryCard.cs to Categories.cs, beside Shades. It was
+  the only thing tying SummaryChip to the whole card file, and moving it let
+  the suite cover a chip without linking the entire window into the test
+  runner. Theme.cs and SummaryChip.cs joined the test file list in BOTH build
+  paths. 15 new checks, so 1560 pass with 0 failures on both scripts, run from
+  another directory.
 
-  The user-visible fix that matters most: the Time Calculator deleted every
-  full stop before parsing, so `10.4` became `104` and then 1:04 am - a
-  confident wrong answer, in a program whose subject is decimal time. A dot is
-  now a separator, so `2.24 pm` still works and `10.4` is refused. Also added
-  `9am`-style whole hours, which were refused before.
+  Verified by running, not by reading: a probe walked the ring with
+  SelectNextControl - the method Tab itself runs - and printed all 47 stops;
+  Enter and Space were fired at a chip and a link and the resulting actions
+  observed; each of the three controls was captured with PrintWindow focused
+  and unfocused and the bitmaps compared pixel by pixel, which is how the
+  focus highlight is known to be drawn and not merely coded. The Time
+  Calculator ring was measured at 8 stops with an empty history and 10 once a
+  calculation is logged, since Copy history and Clear history are disabled
+  until then - Tab is right to skip a disabled button, so that is not a fault.
 
-  Also: both destructive confirmations (clear a card's history, import) now
-  default to No like the newest one already did; the Time Calculator's error
-  messages are no longer drawn in the success green; the status-line clock
-  uses the culture's own short-time pattern, so a 24-hour machine no longer
-  shows 14:30 as "2:30"; the crash handler tells the truth on the path where
-  the process is dying, and tries to save first; Theme caches fonts, so the
-  Help dialogs stop leaking GDI handles.
+  I corrected myself twice. A first flat GetNextControl walk reported each
+  card as ONE stop and I nearly took it as a bug; a CategoryCard is a
+  UserControl, which manages focus for its own children, so the walker was
+  wrong, not the code. And a test asserting that a plain Label refuses
+  Focus() FAILED: Focus() only checks CanFocus, which a Label passes. CanSelect
+  is the property Tab goes by and the one Selectable governs. The test now
+  asserts CanSelect, with the reason written beside it.
 
-  Found only by RUNNING the build scripts, not reading them: both .bat files
-  had LF endings, which makes cmd's `goto` unreliable (one run died on a label
-  that was plainly there), and the fallback only worked from its own folder.
-  Both proven pre-existing via `audit/backup/` and `git ls-files --eol`.
+  Rebuilt at v1.13 across 20 code, project and build files plus both READMEs
+  and the manual, longest patterns first; the historical version list in
+  README.md kept its old numbers and gained 1.13. Manual renamed to
+  DecimalTimeCalculator-Manual-v1.13.md (git mv), given a new section 15.1 on
+  the tab order and a "Checked against version 1.13" block, rebuilt as .docx
+  with the TOC refreshed through Word, and all nine figures retaken from the
+  v1.13 build - the About window shows the version, so stale figures would
+  have been wrong. Changelog entry 1 written, older entries and the TOC
+  renumbered. dist\DecimalTimeCalculator-v1.13.zip built, v1.12 zip deleted.
+  The shipped .exe reports FileVersion 1.13.0.0, runs alone in an empty
+  folder, titles "Decimal Time Calculator v1.13" and leaves nothing behind.
 
-  Verified by execution, not inspection: probes compiled against the edition's
-  own source proved the font cache shares instances across 50 dialogs' worth
-  of calls, that the error message is no longer green after a Copy, and that
-  this machine's window frame is 16x39 - so the hard-coded `+38` in
-  MinimumSize was already a pixel short HERE. File > Open Autosave Folder was
-  actually run for the first time. All three windows captured with
-  PrintWindow and every control measured at starting, minimum and enlarged
-  size; nothing outside the client area, every edge keeping its 14px Pad.
+  Released the same day: tag `v1.13`, GitHub release carrying the zip plus
+  the loose .exe, .exe.config and manual .docx.
 
-  I corrected myself once: I first suspected cmd's no-match wildcard `for`
-  iterates once with the literal pattern, making the "no manual" branch dead.
-  Tested it - it iterates zero times - and dropped the finding.
+  Still not done: the two-minute autosave timer firing on its own is untested
+  by running, and Rust and Python still do not exist. The old session log
+  entries WERE rolled up this session, which brought memory.md from 688 lines
+  to under 600; the session log itself is now about 135 lines.
 
-  NOT done: nothing committed, no tag, no release, version still 1.11. The
-  manual's screenshots were not retaken (two windows grew by 1 and 12 pixels
-  because labels that were pinned to a fixed height now measure themselves);
-  its text was corrected. memory.md is over the ~300-line guideline and the
-  old log entries want rolling up.
-
-- 2026-12-06 (v1.11 released): Released v1.11, tag and all. Work done after
-  the on-screen check and the two layout fixes: amended the v1.11 changelog
-  entry so it records the layout faults and no longer claims the manual is
-  stale or the window unseen; rewrote the manual as
-  DecimalTimeCalculator-Manual-v1.11.md/.docx with a new chapter 12 on the
-  Time Calculator and chapters 12-24 renumbered to 13-25; retook ALL NINE
-  figures from the running v1.11 with PrintWindow (see Gotchas), two of them
-  new; rebuilt; made dist\DecimalTimeCalculator-v1.11.zip; tagged v1.11 and
-  published the GitHub release with the zip plus the loose .exe, .exe.config
-  and manual.
-
-  Verified rather than assumed: the published .exe has the same SHA-256 as
-  the local build, no source file is newer than the .exe, FileVersion reads
-  1.11.0.0, and the rebuilt docx reads back with real page numbers in its
-  table of contents.
-
-  Not done: the Rust and Python editions still do not exist, so the bundle
-  carries an EDITIONS-NOT-BUILT.txt saying so. The two things the manual
-  lists as never tested by running - the two-minute autosave timer firing on
-  its own, and File > Open Autosave Folder - are still untested, and are
-  named in the release notes as such.
-
-- 2026-12-06 (v1.11: card order and the time calculator): Two things Stephen
-  asked for. The card order is now Vacation, HIL, CTO, SLS / Misc, SLF, LWOP,
-  Wellness / Bereavement, which is one array in Categories.cs that both the
-  grid and the summary bar read. The parity test that pinned the old order
-  failed on the change, as it should have; it now pins the whole sequence
-  rather than only the two ends. Then Tools > Time Calculator, a new
-  non-modal resizable window: two clock times in 12- or 24-hour form, the
-  signed gap in hours:minutes, the same gap in decimal through
-  TimeMath.MinutesToDecimalTime, a swap button, copy buttons, and a history
-  with its own copy and clear. Clock parsing went in its own ClockTime.cs
-  with no WinForms in it, so it joined the shared engine file list and the
-  tests could cover it without a window; it was registered in both build
-  paths, the .csproj and the no-SDK script's ENGINE list. 36 new checks, so
-  1494 pass with 0 failures. The .exe reports 1.11.0.0 and starts.
-
-  Checked on screen later the same day. The card order is right in both the
-  grid and the summary chips. Every behaviour of the time calculator works:
-  2:00 pm less 12:00 pm gives 2:00 and 2.0; Swap turns it to -2:00 and -2.0
-  in the negative red; "14:13 am" ignores the stray am as the spec requires;
-  5:13 buckets to 5.2; a bad time shows the hint and blanks both results;
-  Enter logs newest first; Copy puts "-2.0" on the clipboard and Copy history
-  puts both lines on it; Clear history confirms, default No, and clears.
-
-  The check did find a broken layout, now FIXED the same day. One bug caused
-  all of it. The anchored controls captured their offsets against the form's
-  DEFAULT client size (284 x 261, which is what Size 300 x 300 leaves),
-  because TimeCalculatorForm set ClientSize at the END of the constructor,
-  after every control was added. Setting it to 332 x 551 then shifted
-  everything +48 across and +290 down. Measured on the running window before
-  the fix: the Copy button at x 574-638 in a 604-wide client, so cut off, and
-  Copy history / Clear history / Close at y 1030-1056, hundreds of pixels
-  below the bottom edge, unreachable at any window size because the bad gap
-  is exactly what an anchor preserves. Both were reached only by Alt
-  mnemonic.
-
-  The fix holds the controls in a _pending list and parents them with one
-  Controls.AddRange AFTER ClientSize and MinimumSize are set, so every anchor
-  measures the gap the layout intended. TimeCalculatorForm also now sets
-  AutoScaleMode.None, matching MainForm and CategoryCard; that was not the
-  cause, but it was the only form in the edition without it. Measured after:
-  a 14px gap (exactly Pad) on the right and the bottom at the default size,
-  enlarged to 684 x 741, squashed to 984 x 549, and back again. Re-tested by
-  hand with real mouse clicks: Copy, Copy history, Clear history, Close, and
-  reopening from the menu. 1494 checks still pass.
-
-  A second, cosmetic fault was found in the same look and also fixed: every
-  field box showed a few pixels of grey under it. A single-line TextBox sizes
-  itself to its font and will not grow, so docking it into the 26px
-  BorderPanel filled only the top and left the panel's own colour, which is
-  the BORDER colour, showing through. Wrap now gives the panel an inner face
-  in the box's own colour, centres the box in it at its natural height with a
-  5px inset, and focuses the box when the margin is clicked so the inset is
-  not dead ground. The fields now read as proper bordered inputs, matching
-  the main window's cards.
-
-  Still open: the v1.10 manual is now wrong in two ways - its screenshots
-  show the old card order, and it does not mention the new menu. And v1.11 is
-  not released: no tag, no GitHub release.
-
-  One thing in the request contradicted itself and was resolved by following
-  the worked example rather than the prose. The words say "subtract the first
-  box from the second", which is second minus first, but the example gives
-  2:00 pm and 12:00 pm and expects 2:00, which is first minus second. The
-  example won. The result is signed, so the other order reads -2:00 rather
-  than looking identical, and Swap turns it over. Flipping it is a one-line
-  change in TimeCalculatorForm.Recalculate if Stephen wants the prose instead.
-
-- 2026-12-06 (git, GitHub, v1.10 released): Put the project under git for the
-  first time and released v1.10. The repo had never been under version
-  control. Work done: wrote `.gitignore` so build output stays out; corrected
-  the repo root in CLAUDE.md and memory.md, which both still named
-  `C:\Users\swlod\...\Time Calculator` - the wrong user and the wrong folder;
-  wrote the v1.8-v1.10 changelog entry and renumbered the rest; wrote the root
-  README the project never had; created the public repo and pushed; tagged
-  `v1.10` and published the release with the .exe, the .exe.config and the
-  manual attached. Verified rather than assumed: the attached .exe reports
-  FileVersion 1.10.0.0, and no source file is newer than it, so the build
-  matches the committed source. Left alone on purpose: the app itself was not
-  touched, so no version bump. An older duplicate of the whole project was
-  found outside this folder, checked against the working copy - strictly
-  older, no unique files - and deleted at Stephen's instruction, along with
-  every reference to it. This repo root is now the only working folder.
-  Also queued and NOT started: his request to reorder the category heading
-  boxes (Vacation, HIL, CTO, SLS on the first row; Misc, SLF, LWOP on the
-  second; Bereavement last) and to add a Time-Hour-Minute calculator in a
-  resizable child window off the menu bar.
+- 2026-12-06, earlier the same day (rolled-up summary): the project went from
+  no version control to three published releases. The decisions and the
+  hard-won lessons are in the Decisions and Gotchas sections above, which is
+  where to look; this is only the shape of what happened.
+  - git and GitHub: the repo had never been under version control. Wrote
+    .gitignore, corrected the repo root in CLAUDE.md and memory.md (both named
+    the wrong user and folder), wrote the v1.8-v1.10 changelog entry and the
+    root README, created the PUBLIC repo, pushed, and released v1.10. An older
+    duplicate of the whole project was found outside this folder, checked
+    (strictly older, no unique files) and deleted at Stephen's instruction.
+  - v1.11: card order changed to Vacation, HIL, CTO, SLS / Misc, SLF, LWOP,
+    Wellness / Bereavement, driven by one array in Categories.cs. Added
+    Tools > Time Calculator, a non-modal resizable window with clock parsing
+    in its own ClockTime.cs. An on-screen check then found the layout badly
+    broken: TimeCalculatorForm set ClientSize AFTER adding anchored controls,
+    so every anchor had measured its gap against the default 284x261 client.
+    Buttons sat hundreds of pixels below the window, unreachable at any size.
+    Fixed by parenting with one AddRange after ClientSize is final. Released
+    with all nine manual figures retaken.
+  - v1.12: an independent inspector audit read the whole project line by line
+    as a hostile stranger. 42 findings, 40 repaired, 2 deferred to Stephen
+    (now closed, see v1.13), 1 informational, 0 reverted. Suite 1494 -> 1542.
+    The worst were places where a document was believed and the code was not
+    checked: the fallback build script could NOT compile the parity tests,
+    while its README called it "how the edition was verified"; and the Time
+    Calculator deleted every full stop before parsing, so 10.4 became 104 and
+    then 1:04 am - a confident wrong answer in a program about decimal time.
+    Report in audit/AUDIT_REPORT_v1.0.md, backups in audit/backup/.
+  - All three were released with a tag and a GitHub release carrying the zip
+    plus the loose .exe, .exe.config and manual .docx.
 
 - 2026-10-04 to 2026-10-06 (rolled-up summary): the C# edition went from
   nothing to v1.10, documented. The decisions and the hard-won lessons from

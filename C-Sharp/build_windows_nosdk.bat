@@ -1,7 +1,7 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.12
+rem Version: 1.13
 rem File: build_windows_nosdk.bat
 rem
 rem FALLBACK BUILD. Use build_windows.bat instead when the .NET SDK is
@@ -58,11 +58,11 @@ rem
 rem KEEP THIS IN STEP WITH tests\ParityTests.csproj. Every Compile item there
 rem has to appear on the test command line below, or this script fails while
 rem the real build keeps working.
-set "TESTENGINE=%ENGINE% src\Controls.cs"
+set "TESTENGINE=%ENGINE% src\Controls.cs src\Theme.cs src\SummaryChip.cs"
 
 echo [1/4] Building the app...
 "%CSC%" -nologo -target:winexe -optimize+ ^
-  -out:"%OUT%\DecimalTimeCalculator-v1.12.exe" ^
+  -out:"%OUT%\DecimalTimeCalculator-v1.13.exe" ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
   %ENGINE% %UI%
@@ -121,7 +121,7 @@ echo   WARNING: the manual could not be copied into the build folder.
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.12.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.13.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo.

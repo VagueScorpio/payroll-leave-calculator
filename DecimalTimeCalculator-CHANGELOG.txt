@@ -3,48 +3,175 @@
 
 TABLE OF CONTENTS
 -----------------
-1. v1.12 - Independent inspector audit, and its repairs
+1. v1.13 - Everything in both windows reachable with Tab
    1.1 What changed
    1.2 Why
    1.3 How
    1.4 Known limits
-2. v1.11 - Category order changed, and a time calculator window
+2. v1.12 - Independent inspector audit, and its repairs
    2.1 What changed
    2.2 Why
    2.3 How
    2.4 Known limits
-3. v1.10 - Windows desktop edition in C#, audits and hardening
+3. v1.11 - Category order changed, and a time calculator window
    3.1 What changed
    3.2 Why
    3.3 How
    3.4 Known limits
-4. v1.5 - Export History and Import History replace Save
+4. v1.10 - Windows desktop edition in C#, audits and hardening
    4.1 What changed
    4.2 Why
    4.3 How
    4.4 Known limits
-5. v1.4 - Multiply and divide, numbers under 1, export and import
+5. v1.5 - Export History and Import History replace Save
    5.1 What changed
    5.2 Why
    5.3 How
    5.4 Known limits
-6. v1.3 - Version added to the app file
+6. v1.4 - Multiply and divide, numbers under 1, export and import
    6.1 What changed
    6.2 Why
    6.3 How
-7. v1.2 - Color coding
+   6.4 Known limits
+7. v1.3 - Version added to the app file
    7.1 What changed
    7.2 Why
    7.3 How
-8. v1.1 - Multi-category layout
+8. v1.2 - Color coding
    8.1 What changed
    8.2 Why
    8.3 How
-   8.4 Known limits
-9. v1.0 - Baseline (single calculator)
+9. v1.1 - Multi-category layout
+   9.1 What changed
+   9.2 Why
+   9.3 How
+   9.4 Known limits
+10. v1.0 - Baseline (single calculator)
 
 
-1. v1.12 - INDEPENDENT INSPECTOR AUDIT, AND ITS REPAIRS
+1. v1.13 - EVERYTHING IN BOTH WINDOWS REACHABLE WITH TAB
+========================================================
+
+Editions touched: C#. Rust and Python are still not started.
+
+This release settles the two findings version 1.12 left for Stephen to decide.
+One needed a change and got it. The other needed a decision and keeps the
+behaviour it had.
+
+1.1 What changed
+----------------
+
+Everything in the main window can now be reached with the Tab key. Clear,
+Clear history and the nine summary chips were reachable with the mouse only.
+All three now take focus, show that they have it, and act on Enter and Space.
+
+The order Tab moves in now follows the window from the top down:
+
+    the Autosave switch, then Save Now
+    the nine summary chips, in the order they appear
+    each card in turn, and within a card: the expression box, Clear,
+    Clear history, then the note box
+
+That is 47 stops. Shift+Tab walks the same ring backwards. It used to run
+bottom-upwards - the nine cards first, then the chips, then the header - and
+only visited the two boxes on each card.
+
+Whatever holds focus is now drawn differently, so it is possible to see where
+the keyboard is. A chip and the Clear button take the same shading the mouse
+gives them on hover; Clear history turns darker. All three also draw a dotted
+outline.
+
+In the Time Calculator, the two answer boxes and the history box are now tab
+stops as well. They stay read-only, so focus cannot change what they hold, but
+their contents can be selected and copied with Ctrl+C. Copy history and Clear
+history are switched off while the history is empty, and Tab passes over them
+until something has been logged.
+
+A screen reader now hears a summary chip as "Vacation total 4.6" rather than as
+a bare category name, and hears Clear history as a button rather than as a
+piece of text. The announced total follows the number on screen.
+
+Importing a file still clears the unsaved-changes flag. That is unchanged and
+intended; see Known limits.
+
+1.2 Why
+-------
+
+Both items came out of the December 2026 audit, which reported them and left
+them alone because each needed a decision rather than a repair.
+
+On keyboard access, Stephen's answer was that Tab should be able to cycle
+through everything if needed. A keyboard-only user could type expressions and
+notes but could not clear a box, could not clear a history, and could not jump
+to a category. Those are three of the program's functions, unreachable.
+
+The tab order was reworked at the same time because it had never been chosen.
+Controls.Add hands out tab positions in the order controls are added, and the
+order they are added in is the DOCKING order, which for this window runs from
+the inside out. Tab therefore started at the bottom of the window. Adding nine
+chips to a ring that already read backwards would have made it worse, so the
+ring was put in reading order and written down in the code instead of being
+left to a side effect.
+
+On import, Stephen's answer was that if anything is imported it overwrites
+anything unsaved. The behaviour stands. An import is an overwriting action and
+the confirmation before it already says so.
+
+1.3 How
+-------
+
+LinkText, which draws Clear history, is built on a Label, and a Label is
+created with ControlStyles.Selectable switched off: it cannot hold focus at
+all, which is why Tab skipped it and why its Click only ever came from the
+mouse. The control now switches Selectable on, joins the tab order, handles
+Enter and Space, and draws a focus rectangle.
+
+SummaryChip opted out of the tab order explicitly. It no longer does, and it
+gained an accessible name carrying the live total, a button role, Enter and
+Space handling, and the hover fill plus a focus rectangle while focused.
+
+The Clear button also opted out explicitly. It no longer does. A flat button
+with no border shows almost nothing when focused, so it takes the hover fill
+while it holds focus.
+
+MainForm now sets the tab position of its three panels itself, rather than
+accepting what Controls.Add assigned. The docking order is unchanged, because
+changing it would move the whole window about.
+
+TotalKind, the little enum that says how a total should be coloured, moved from
+CategoryCard.cs to Categories.cs, next to Shades. It was the only thing tying a
+summary chip to the whole card file, and moving it let the parity tests cover a
+chip without linking the entire window into the test runner. Theme.cs and
+SummaryChip.cs were added to the test file list in both build scripts.
+
+Fifteen checks were added to the parity suite, which now runs 1560 checks with
+no failures on both build paths.
+
+The tab ring itself was not taken on trust. A probe compiled against the
+edition's own source walked it with SelectNextControl - the method the Tab key
+itself runs - and printed all 47 stops in order. Enter and Space were fired at
+a chip and at a link and the resulting actions observed. Each of the three
+controls was photographed with PrintWindow focused and unfocused and the two
+pictures compared pixel by pixel, which is how the focus highlight is known to
+be drawn rather than merely coded.
+
+1.4 Known limits
+----------------
+
+- Importing a file clears the unsaved-changes flag. Import replaces only the
+  categories named in the file, so unsaved work in the OTHER categories is
+  still live when the flag is cleared, and the window can then be closed
+  without the "Save your changes?" prompt. This is intended, by Stephen's
+  decision, and is recorded here so it is not mistaken for an oversight later.
+- The menu bar is reached with Alt and its underlined letters, as it always
+  was. It is not part of the Tab ring, which is the usual Windows arrangement.
+- The history list on a card scrolls but is not itself a tab stop. Its entries
+  are text, not controls, and there is nothing in one to activate.
+- The two-minute autosave timer firing on its own is still untested by running.
+- Rust and Python still do not exist.
+
+
+2. v1.12 - INDEPENDENT INSPECTOR AUDIT, AND ITS REPAIRS
 =======================================================
 
 Editions touched: C#. Rust and Python are still not started.
@@ -53,7 +180,7 @@ No new features. This release is forty repairs and nothing else, found by an
 audit that read every line of the project as a stranger would. Full detail,
 finding by finding, is in audit/AUDIT_REPORT_v1.0.md.
 
-1.1 What changed
+2.1 What changed
 ----------------
 
 Forty-two faults were found. Forty were repaired. Two were left for Stephen to
@@ -111,7 +238,7 @@ What a developer would notice:
   assertion after it proved nothing.
 - 48 checks were added, taking the suite from 1494 to 1542.
 
-1.2 Why
+2.2 Why
 -------
 
 The audit was run as a stranger would run it: assume nothing works, treat every
@@ -133,7 +260,7 @@ The fallback build is the clearest example of a claim that had never been
 checked. Its own README said "this is how the edition was verified", and it
 could not compile the tests.
 
-1.3 How
+2.3 How
 -------
 
 Every file was copied to audit/backup/ before it was touched. The findings were
@@ -174,7 +301,7 @@ the running program, because two windows changed size: labels that had been
 pinned to a fixed height now measure themselves, which made the Time Calculator
 a pixel taller and the reference table twelve taller.
 
-1.4 Known limits
+2.4 Known limits
 ----------------
 
 - Two findings were deliberately left alone, because the right answer is a
@@ -196,12 +323,12 @@ a pixel taller and the reference table twelve taller.
 - Rust and Python still do not exist.
 
 
-2. v1.11 - CATEGORY ORDER CHANGED, AND A TIME CALCULATOR WINDOW
+3. v1.11 - CATEGORY ORDER CHANGED, AND A TIME CALCULATOR WINDOW
 ===============================================================
 
 Editions touched: C#. Rust and Python are still not started.
 
-2.1 What changed
+3.1 What changed
 ----------------
 - The nine category cards are in a new order, which Stephen set. Read as
   rows of the four-column grid it is:
@@ -227,7 +354,7 @@ Editions touched: C#. Rust and Python are still not started.
   the main window stays usable while it is open, and opening it a second
   time brings the existing one forward rather than starting another.
 
-2.2 Why
+3.2 Why
 -------
 - The card order now matches the order Stephen works through leave types,
   so the common ones are on the first row.
@@ -236,7 +363,7 @@ Editions touched: C#. Rust and Python are still not started.
   made. Doing it in the app means the same rounding rules apply as the
   totals use, rather than a mental approximation.
 
-2.3 How
+3.3 How
 -------
 - The order lives in one array in Categories.cs, which both the grid and
   the summary bar read, so one edit moved both.
@@ -273,7 +400,7 @@ Editions touched: C#. Rust and Python are still not started.
   font and will not grow, so putting it straight into the panel left the
   panel's border colour showing underneath as a grey strip.
 
-2.4 Known limits
+3.4 Known limits
 ----------------
 - The time calculator's history is not saved. It is cleared when the
   window closes, and it is not part of the export or import file.
@@ -285,7 +412,7 @@ Editions touched: C#. Rust and Python are still not started.
   execution.
 
 
-3. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING
+4. v1.10 - WINDOWS DESKTOP EDITION IN C#, AUDITS AND HARDENING
 ==============================================================
 
 This entry covers v1.8, v1.9 and v1.10 together. All three were made on
@@ -293,7 +420,7 @@ This entry covers v1.8, v1.9 and v1.10 together. All three were made on
 its layout reworked, then audited twice, and the version moved up at each
 stage. Editions touched: C# (new). Rust and Python are not started.
 
-3.1 What changed
+4.1 What changed
 ----------------
 - The app is now a Windows desktop program. The C# edition is WinForms on
   .NET Framework 4.8, built as a single .exe. End users install nothing:
@@ -347,7 +474,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Added the v1.10 user manual, 28 pages, with seven screenshots of the
   running program. The build script stages it into the build folder.
 
-3.2 Why
+4.2 Why
 -------
 - The web page needed a browser, and the Windows machines this runs on
   should not need anything installed at all.
@@ -359,7 +486,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   Everything they found was reachable by ordinary typing, not by unusual
   input, so all of it was fixed rather than noted.
 
-3.3 How
+4.3 How
 -------
 - The project is an SDK-style .csproj targeting net48. The dev machine
   needs the .NET SDK; the finished .exe does not. Release builds suppress
@@ -399,7 +526,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The parity values are generated by running the v1.5 engine in a real
   browser and are never written by hand.
 
-3.4 Known limits
+4.4 Known limits
 ----------------
 - Only the C# edition exists. The Rust and Python folders are empty, so
   the cross-edition file checks cannot be run yet.
@@ -413,10 +540,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   properties. Session files are unaffected, as they start with the date.
 
 
-4. v1.5 - EXPORT HISTORY AND IMPORT HISTORY REPLACE SAVE
+5. v1.5 - EXPORT HISTORY AND IMPORT HISTORY REPLACE SAVE
 ========================================================
 
-4.1 What changed
+5.1 What changed
 ----------------
 - Removed the "Save history and notes" button. The page no longer
   saves anything to the browser.
@@ -439,12 +566,12 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Version is now v1.5 in the file name, top comment, meta tag, page
   title, and on-screen label.
 
-4.2 Why
+5.2 Why
 -------
 - A single file you control is easier to keep, move, and back up than
   data held inside one browser.
 
-4.3 How
+5.3 How
 -------
 - Export History uses the browser's Save As window where it exists
   (Chrome and Edge). The file is written to the folder and name you pick.
@@ -457,7 +584,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The leave-page warning text is written by the browser. The page
   cannot change it.
 
-4.4 Known limits
+5.4 Known limits
 ----------------
 - Firefox and Safari cannot show a Save As window from a web page. If
   you want a folder prompt there, turn on the browser setting that asks
@@ -466,10 +593,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   opens. Use Import History to load a file.
 
 
-5. v1.4 - MULTIPLY AND DIVIDE, NUMBERS UNDER 1, EXPORT AND IMPORT
+6. v1.4 - MULTIPLY AND DIVIDE, NUMBERS UNDER 1, EXPORT AND IMPORT
 =================================================================
 
-5.1 What changed
+6.1 What changed
 ----------------
 - Every calculator can now multiply and divide as well as add and
   subtract. Use x, X, or the multiplication sign for multiply, and /
@@ -501,7 +628,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Version is now v1.4 in the file name, top comment, meta tag, page
   title, and on-screen label.
 
-5.2 Why
+6.2 Why
 -------
 - Leave calculations need scaling (for example, a half day, or a
   split across several days), not only adding and subtracting.
@@ -509,7 +636,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Export and import give a copy of the data that does not depend on
   one browser, one computer, or one file name.
 
-5.3 How
+6.3 How
 -------
 - Times are converted to minutes from the typed text, so .9 and 0.9
   give the same 54 minutes without floating point errors.
@@ -525,7 +652,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   marks the page as having unsaved changes so the exit prompt still
   applies. Press Save to keep imported data in the browser.
 
-5.4 Known limits
+6.4 Known limits
 ----------------
 - Dividing or multiplying by a time (for example 4.5 / 1.5 to count
   1.5-hour blocks) is not supported. The number after x or / is
@@ -536,10 +663,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   (the breakdown line shows the exact minutes).
 
 
-6. v1.3 - VERSION ADDED TO THE APP FILE
+7. v1.3 - VERSION ADDED TO THE APP FILE
 =======================================
 
-6.1 What changed
+7.1 What changed
 ----------------
 - The app file is now named with its version: time_calculator-v1.3.html
   (it was time_calculator.html).
@@ -549,12 +676,12 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - The page title and on-screen version label now read v1.3.
 - No calculation, layout, color, or save behavior changed.
 
-6.2 Why
+7.2 Why
 -------
 - The version should be visible in the file itself, not only in the
   zip name, so any copy of the file can be identified on its own.
 
-6.3 How
+7.3 How
 -------
 - The version appears in four places in the HTML: the top comment,
   the meta tag, the page title, and the label next to the heading.
@@ -563,10 +690,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   separate file instead of overwriting the previous one.
 
 
-7. v1.2 - COLOR CODING
+8. v1.2 - COLOR CODING
 ======================
 
-7.1 What changed
+8.1 What changed
 ----------------
 - Each of the nine categories now has its own color, used on the
   card header, the card border, and its chip in the summary bar:
@@ -582,7 +709,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   colored left edge, so they match their cards at a glance.
 - Version label updated to v1.2.
 
-7.2 Why
+8.2 Why
 -------
 - With nine calculators on screen, color makes it faster to find a
   category and to tell the total, history, and notes apart.
@@ -590,7 +717,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   so once learned they work everywhere. The category color is the only
   thing that changes from card to card.
 
-7.3 How
+8.3 How
 -------
 - Added a palette in the script with one base color per category.
   Lighter and darker shades are calculated from that base color and
@@ -601,10 +728,10 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - No calculation, save, or history logic changed.
 
 
-8. v1.1 - MULTI-CATEGORY LAYOUT
+9. v1.1 - MULTI-CATEGORY LAYOUT
 ===============================
 
-8.1 What changed
+9.1 What changed
 ----------------
 - Replaced the single calculator with nine independent calculators:
   Vacation, HIL, SLS, SLF, CTO, LWOP, Wellness, Bereavement, Misc.
@@ -624,14 +751,14 @@ stage. Editions touched: C# (new). Rust and Python are not started.
 - Added a check that rejects more than one digit after the decimal
   point (for example 4.65) instead of silently rounding it.
 
-8.2 Why
+9.2 Why
 -------
 - Each leave type needs its own running total, history, and notes,
   and all of them need to be checked side by side.
 - The keypad was not needed for typed entry, so it was removed.
 - Rounding 4.65 to 4.7 without a warning could produce wrong totals.
 
-8.3 How
+9.3 How
 -------
 - Calculator logic (decimal time to minutes and back, bucket floor)
   is unchanged from v1.0 and is reused by every category.
@@ -643,7 +770,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   you press Save first.
 - Expressions are not saved. Only history and notes are.
 
-8.4 Known limits
+9.4 Known limits
 ----------------
 - The exit prompt uses the browser's own wording. A web page cannot
   change that text or add a "Save" button to it.
@@ -653,7 +780,7 @@ stage. Editions touched: C# (new). Rust and Python are not started.
   different location by some browsers, which would start with no saved data.
 
 
-9. v1.0 - BASELINE (SINGLE CALCULATOR)
+10. v1.0 - BASELINE (SINGLE CALCULATOR)
 ======================================
 - One decimal time calculator with an expression box, keypad,
   result, breakdown, shared history, and a minute-to-decimal
