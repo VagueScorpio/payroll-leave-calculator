@@ -31,6 +31,17 @@
 //    sign, no shorter run. An escape holding a lone half of a character is
 //    accepted on purpose and returned unchanged, which is what lets a note
 //    round trip exactly; see the note on the writer.
+//  - A BYTE ORDER MARK at the start of the file is skipped, which strict JSON
+//    does not allow. Deliberate, and required of every edition: the file is
+//    always written without one, but an editor the user opened it in may have
+//    added one and the file still has to load.
+//
+// Beyond those three the reader is STRICT, and deliberately so. It used to
+// accept "+5", "05", ".5", "5." and raw control characters inside strings,
+// none of which is JSON. A reader that takes more than the specification
+// allows accepts files that the other editions then refuse, which is the exact
+// opposite of what a shared file format is for. The December 2026 audit
+// measured nine such divergences against JSON.parse; they are closed.
 
 using System;
 using System.Collections.Generic;
@@ -234,7 +245,13 @@ namespace DecimalTimeCalculator
             if (text == null) throw new JsonException("There was nothing to read.");
 
             int pos = 0;
-            // A byte order mark at the front of a file is not part of the JSON.
+            // A byte order mark at the front of a file is not part of the JSON,
+            // and strict JSON refuses a file that starts with one. Skipping it
+            // is a DELIBERATE divergence, written into the shared file format:
+            // every edition writes UTF-8 with no mark but must read one if it
+            // finds it anyway, because an editor the user opened the file in may
+            // have put it there. It is the one place this reader is on purpose
+            // more forgiving than the specification.
             if (text.Length > 0 && text[0] == '﻿') pos = 1;
 
             SkipSpace(text, ref pos);
@@ -248,7 +265,13 @@ namespace DecimalTimeCalculator
         private static object ReadValue(string s, ref int pos, int depth)
         {
             if (pos >= s.Length) throw new JsonException("The JSON ended too early.");
-            if (depth > MaxDepth) throw new JsonException("That file is nested too deeply to read.");
+
+            // ">=", not ">". The top-level value arrives at depth 0, so the
+            // old test allowed 201 levels while this file, CLAUDE.md and the
+            // README all say the cap is 200. A file sitting exactly on the
+            // boundary has to be accepted or refused by every edition alike,
+            // and the editions are written from those documents.
+            if (depth >= MaxDepth) throw new JsonException("That file is nested too deeply to read.");
 
             char c = s[pos];
             switch (c)
@@ -334,6 +357,15 @@ namespace DecimalTimeCalculator
 
                 if (c != '\\')
                 {
+                    // A raw control character is not allowed inside a JSON
+                    // string; it has to be escaped. This reader used to take
+                    // them, which made it accept files a standard reader in
+                    // another edition refuses - the same one-way leniency as
+                    // the number grammar. An ESCAPED one is still accepted and
+                    // returned unchanged, which is what keeps a note's exact
+                    // bytes intact.
+                    if (c < ' ') throw new JsonException("A text value held a control character.");
+
                     sb.Append(c);
                     continue;
                 }
@@ -391,28 +423,78 @@ namespace DecimalTimeCalculator
             return -1;
         }
 
+        /// <summary>
+        /// Reads a number, holding to the JSON grammar exactly:
+        ///
+        ///   -? ( 0 | [1-9][0-9]* ) ( "." [0-9]+ )? ( [eE] [+-]? [0-9]+ )?
+        ///
+        /// It used to take any run of digits, dots, signs and e's and hand the
+        /// lot to double.TryParse, which accepted "+5", "05", ".5" and "5." -
+        /// none of them JSON. That leniency is a one-way valve: a file this
+        /// reader accepts is then refused by a standard reader in Rust or
+        /// Python, and the file format is supposed to mean one thing in every
+        /// edition. Being the loose one is not a kindness.
+        ///
+        /// A number too big for a double becomes infinity rather than an error,
+        /// which is what JSON.parse in the reference engine does with 1e999.
+        /// </summary>
         private static double ReadNumber(string s, ref int pos)
         {
             int start = pos;
-            if (pos < s.Length && (s[pos] == '-' || s[pos] == '+')) pos++;
 
-            while (pos < s.Length)
+            if (pos < s.Length && s[pos] == '-') pos++;
+
+            // An integer part is required, and a leading zero may not be
+            // followed by more digits.
+            if (pos >= s.Length || !IsDigit(s[pos])) throw new JsonException("A number could not be read.");
+            if (s[pos] == '0')
             {
-                char c = s[pos];
-                bool partOfNumber = (c >= '0' && c <= '9')
-                                    || c == '.' || c == 'e' || c == 'E'
-                                    || c == '+' || c == '-';
-                if (!partOfNumber) break;
                 pos++;
+                if (pos < s.Length && IsDigit(s[pos])) throw new JsonException("A number could not be read.");
+            }
+            else
+            {
+                while (pos < s.Length && IsDigit(s[pos])) pos++;
+            }
+
+            if (pos < s.Length && s[pos] == '.')
+            {
+                pos++;
+                if (pos >= s.Length || !IsDigit(s[pos])) throw new JsonException("A number could not be read.");
+                while (pos < s.Length && IsDigit(s[pos])) pos++;
+            }
+
+            if (pos < s.Length && (s[pos] == 'e' || s[pos] == 'E'))
+            {
+                pos++;
+                if (pos < s.Length && (s[pos] == '+' || s[pos] == '-')) pos++;
+                if (pos >= s.Length || !IsDigit(s[pos])) throw new JsonException("A number could not be read.");
+                while (pos < s.Length && IsDigit(s[pos])) pos++;
             }
 
             string text = s.Substring(start, pos - start);
             double value;
             if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
             {
-                throw new JsonException("A number could not be read.");
+                // The text is valid JSON and simply will not fit in a double,
+                // so it is out of range rather than malformed. JavaScript gives
+                // Infinity here and the reference engine imports the file, so
+                // this edition must too.
+                return text.Length > 0 && text[0] == '-'
+                    ? double.NegativeInfinity
+                    : double.PositiveInfinity;
             }
             return value;
+        }
+
+        /// <summary>
+        /// Spelled out rather than using char.IsDigit, which in .NET also
+        /// matches digits from other scripts. JSON allows 0-9 and nothing else,
+        /// and the same trap has already bitten the expression validator.
+        /// </summary>
+        private static bool IsDigit(char c)
+        {
+            return c >= '0' && c <= '9';
         }
 
         private static void Expect(string s, ref int pos, string word)

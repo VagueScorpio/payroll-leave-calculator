@@ -136,6 +136,49 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
+        /// True for exactly the characters the reference engine's /\s+/g strips,
+        /// and nothing else.
+        ///
+        /// char.IsWhiteSpace is NOT the same set, and it differs in both
+        /// directions. It is true for U+0085 (next line), which JavaScript's \s
+        /// is not, so "4" U+0085 "6" had its separator removed here and read as
+        /// 46.0 while the reference refused the expression - a silently
+        /// different, wrong answer in the one place this program cannot afford
+        /// one. And it is false for U+FEFF, which JavaScript's \s does match,
+        /// so an expression carrying a stray byte order mark - which almost any
+        /// copy out of a text file does - was refused here and accepted there.
+        ///
+        /// The set below is the ECMAScript definition: WhiteSpace plus
+        /// LineTerminator. Rust's char::is_whitespace and Python's
+        /// str.isspace() both have the U+0085 problem too, so every edition
+        /// needs this list rather than its own language's idea of a space.
+        /// </summary>
+        public static bool IsExpressionSpace(char c)
+        {
+            switch (c)
+            {
+                case '\t':      // U+0009
+                case '\n':      // U+000A
+                case '\v':      // U+000B
+                case '\f':      // U+000C
+                case '\r':      // U+000D
+                case ' ':       // U+0020
+                case (char)0x00a0:  // no-break space
+                case (char)0x1680:  // ogham space mark
+                case (char)0x2028:  // line separator
+                case (char)0x2029:  // paragraph separator
+                case (char)0x202f:  // narrow no-break space
+                case (char)0x205f:  // medium mathematical space
+                case (char)0x3000:  // ideographic space
+                case (char)0xfeff:  // zero width no-break space / byte order mark
+                    return true;
+                default:
+                    // U+2000 to U+200A, the en/em quad family.
+                    return c >= (char)0x2000 && c <= (char)0x200a;
+            }
+        }
+
+        /// <summary>
         /// Strips whitespace, normalises the symbols people actually type, and
         /// drops trailing "=" signs.
         /// </summary>
@@ -146,7 +189,7 @@ namespace DecimalTimeCalculator
             StringBuilder sb = new StringBuilder(expr.Length);
             foreach (char raw in expr)
             {
-                if (char.IsWhiteSpace(raw)) continue;
+                if (IsExpressionSpace(raw)) continue;
 
                 char c = raw;
                 if (c == '−') c = '-';                                  // Unicode minus
@@ -204,6 +247,20 @@ namespace DecimalTimeCalculator
         /// </summary>
         public static Bucket MinutesToDecimalTime(double totalMinutes)
         {
+            // Not-a-number and infinity are refused HERE rather than relied on
+            // being refused by the caller. Evaluate does check IsFinite first,
+            // so nothing in this edition reaches the next line with either -
+            // but the arithmetic below is undefined for them and lies rather
+            // than failing: (int)Math.Min(9, Math.Floor(NaN / 6)) is
+            // int.MinValue, and the label then reported a confident "0–5 min".
+            // This function is also the blueprint the Rust and Python editions
+            // are written from, and in Python the same line raises instead. A
+            // shared engine should not depend on its caller to stay defined.
+            if (double.IsNaN(totalMinutes) || double.IsInfinity(totalMinutes))
+            {
+                totalMinutes = 0;
+            }
+
             int sign = totalMinutes < 0 ? -1 : 1;
 
             double abs = RoundToMicro(Math.Abs(totalMinutes));

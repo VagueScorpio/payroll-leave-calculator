@@ -21,6 +21,15 @@ namespace DecimalTimeCalculator
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            // Said explicitly rather than left at Automatic. On Automatic,
+            // whether ThreadException fires at all is decided by configuration
+            // this program does not own - a jitDebugging setting in a config
+            // file beside it, or a machine-wide one. The handler below is how
+            // the user is told their work is still there and how the dying path
+            // gets its emergency save, so it should not be switchable from
+            // outside.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException, true);
+
             // An unexpected error should say so plainly rather than vanish.
             //
             // The two handlers are NOT the same situation and no longer tell the
@@ -39,6 +48,20 @@ namespace DecimalTimeCalculator
             Application.Run(new MainForm());
         }
 
+        // How many recoverable errors are reported before the program stops
+        // reporting them and offers to close instead.
+        //
+        // A fault that repeats - one in a timer tick, or in a paint handler -
+        // used to produce one modal dialog per occurrence with no limit and no
+        // way out: 31 dialogs in 8 seconds, measured. The message loop carries
+        // on after each one, so the fault fires again, and the user is left
+        // clicking OK at a machine that will not stop asking. The third time is
+        // enough to establish that it is not going to stop on its own.
+        private const int MaxRecoverableReports = 3;
+
+        private static int _recoverableReports;
+        private static bool _stopReporting;
+
         /// <summary>
         /// Shows what went wrong. When <paramref name="recoverable"/> is false
         /// the process is about to end, so this tries to save the work first and
@@ -51,6 +74,16 @@ namespace DecimalTimeCalculator
 
             if (recoverable)
             {
+                if (_stopReporting) return;
+
+                _recoverableReports++;
+                if (_recoverableReports >= MaxRecoverableReports)
+                {
+                    _stopReporting = true;
+                    OfferToClose(message);
+                    return;
+                }
+
                 advice = "Your work is still in the window. Use File then Save Now to keep it.";
             }
             else
@@ -88,6 +121,44 @@ namespace DecimalTimeCalculator
             {
                 // Nothing further can be done or said.
             }
+        }
+
+        /// <summary>
+        /// Said once, when the same kind of error keeps coming back. The user
+        /// is offered a way out instead of another identical dialog, and is
+        /// told plainly that nothing more will be reported if they stay.
+        /// </summary>
+        private static void OfferToClose(string message)
+        {
+            try
+            {
+                DialogResult answer = MessageBox.Show(
+                    "Something keeps going wrong:\n\n" + message + "\n\n"
+                    + "This has happened several times, so it is unlikely to stop on its own. "
+                    + "Close the program?\n\n"
+                    + "Yes closes it, saving your work first if it can. "
+                    + "No keeps the window open so you can use File then Save Now, "
+                    + "but no further errors will be reported.",
+                    AppInfo.AppName,
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Error,
+                    MessageBoxDefaultButton.Button1);
+
+                if (answer != DialogResult.Yes) return;
+            }
+            catch (Exception)
+            {
+                // No dialog was possible. Closing is still the right answer.
+            }
+
+            try
+            {
+                string savedAs;
+                MainForm.TryEmergencySave(out savedAs);
+            }
+            catch (Exception) { }
+
+            Application.Exit();
         }
     }
 }

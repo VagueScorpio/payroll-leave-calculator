@@ -85,10 +85,30 @@ namespace DecimalTimeCalculator
             _suppressEvents = true;
             _showingPlaceholder = false;
             ForeColor = NormalColor;
-            Text = value ?? string.Empty;
+            Text = Storable(value);
             _suppressEvents = false;
 
             ShowPlaceholderIfEmpty();
+        }
+
+        /// <summary>
+        /// The part of a string this box can actually hold.
+        ///
+        /// A TextBox is a native Windows edit control and takes a
+        /// null-terminated string, so a U+0000 anywhere in the text throws away
+        /// everything after it the moment Text is assigned - no exception, no
+        /// warning. Value then reported the short version while whoever handed
+        /// the text in still believed in the whole of it, and for the note box
+        /// the next keystroke wrote that short version back over the user's own
+        /// text. The character is removed here so Value and the caller can
+        /// never drift apart. SessionStore does the same at import, where the
+        /// user can be told; this is the guard for every other way text reaches
+        /// a box.
+        /// </summary>
+        private static string Storable(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            return value.IndexOf('\0') < 0 ? value : value.Replace("\0", string.Empty);
         }
 
         protected override void OnCreateControl()

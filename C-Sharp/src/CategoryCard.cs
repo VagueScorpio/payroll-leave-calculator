@@ -309,6 +309,33 @@ namespace DecimalTimeCalculator
             int inner = Width - 2;          // one pixel of card background each side
             if (inner < 40) return;
 
+            // Suspended on the CARD, not on the form.
+            //
+            // One resize step of the main window cost 83 milliseconds, which is
+            // about twelve frames a second while the window edge is being
+            // dragged. The arithmetic is not the cost: the three layout methods
+            // together measure 1.3ms. The cost is roughly 190 SetBounds calls,
+            // each sending window messages and invalidating a rectangle, and
+            // suspending layout on the form does nothing about them because
+            // every card is a UserControl running its own layout engine. This
+            // is where those calls are made, so this is where they have to be
+            // batched.
+            SuspendLayout();
+            try
+            {
+                LayoutBands(inner);
+            }
+            finally
+            {
+                // false: no second layout pass. Every position below is set
+                // outright, so there is nothing for the layout engine to work
+                // out afterwards.
+                ResumeLayout(false);
+            }
+        }
+
+        private void LayoutBands(int inner)
+        {
             int y = 1;
 
             _headPanel.SetBounds(1, y, inner, HeadHeight);
@@ -719,18 +746,28 @@ namespace DecimalTimeCalculator
                     e.Graphics, valueText, _rowFont, new Size(int.MaxValue, RowHeight),
                     TextFormatFlags.NoPadding);
 
-                int valueWidth = valueSize.Width + 10;
+                // The value takes what it needs, but never more than half the
+                // row. Without the cap a long value left the expression a
+                // NEGATIVE width and the expression was not drawn at all. The
+                // program's own values are four or five characters, so the cap
+                // never bites on them - but a value field comes out of an
+                // imported file, where nothing bounds its length, and one row
+                // of a card is not the place to find that out.
+                int halfRow = Math.Max(1, ClientSize.Width / 2);
+                int valueWidth = Math.Min(valueSize.Width + 10, halfRow);
+                int exprWidth = Math.Max(0, ClientSize.Width - valueWidth);
                 int textTop = top + 3;
                 int textHeight = RowHeight - 5;
 
-                // The expression is clipped with an ellipsis when it is too long.
-                // The browser gives that row its own sideways scrollbar, which
-                // would be fussy to use here and hides the value either way.
+                // Both halves are clipped with an ellipsis when they are too
+                // long. The browser gives that row its own sideways scrollbar,
+                // which would be fussy to use here and hides the value either
+                // way.
                 TextRenderer.DrawText(
                     e.Graphics,
                     exprText,
                     _rowFont,
-                    new Rectangle(0, textTop, ClientSize.Width - valueWidth, textHeight),
+                    new Rectangle(0, textTop, exprWidth, textHeight),
                     Categories.HistoryText,
                     TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
@@ -740,7 +777,7 @@ namespace DecimalTimeCalculator
                     _rowFont,
                     new Rectangle(ClientSize.Width - valueWidth, textTop, valueWidth, textHeight),
                     Categories.Ink,
-                    TextFormatFlags.Right | TextFormatFlags.NoPadding);
+                    TextFormatFlags.Right | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
                 if (i < _items.Count - 1)
                 {

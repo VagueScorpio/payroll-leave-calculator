@@ -9,7 +9,7 @@
 //
 //   {
 //     "app": "Decimal Time Calculator",
-//     "version": "1.14",
+//     "version": "<APP_VERSION>",
 //     "exportedAt": "2026-10-04T12:34:56.789Z",
 //     "data": {
 //       "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text" }
@@ -26,6 +26,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 
 namespace DecimalTimeCalculator
 {
@@ -54,6 +55,14 @@ namespace DecimalTimeCalculator
     {
         public string Error;
         public Dictionary<string, CategoryState> Found;
+
+        /// <summary>
+        /// True when the file held text the note box cannot store and the
+        /// import left some of it out. The user is told, because a save that
+        /// changes what someone typed without saying so is the one thing this
+        /// program must never do.
+        /// </summary>
+        public bool TextWasChanged;
 
         public bool Ok
         {
@@ -214,24 +223,7 @@ namespace DecimalTimeCalculator
                 // changelog already claims to have fixed.
                 File.WriteAllText(temp, text, utf8NoBom);
 
-                if (!File.Exists(path))
-                {
-                    File.Move(temp, path);
-                    return;
-                }
-
-                // Replace swaps the new file in as one operation. Deleting
-                // first and then moving would leave a moment where neither
-                // file is there, and a failure in that moment loses the
-                // previous save as well as the new one. Replace is not
-                // available on every file system, so the old way is kept as a
-                // fallback.
-                try
-                {
-                    File.Replace(temp, path, null);
-                }
-                catch (PlatformNotSupportedException) { DeleteThenMove(temp, path); }
-                catch (IOException) { DeleteThenMove(temp, path); }
+                PutIntoPlace(temp, path);
             }
             catch
             {
@@ -239,22 +231,202 @@ namespace DecimalTimeCalculator
                 // with it. Left behind it clutters the autosave folder and
                 // looks like a save that worked. Deleting it must not mask the
                 // real error, hence the rethrow.
-                try { File.Delete(temp); }
+                //
+                // The one exception: when there is no file at the destination,
+                // this temp holds the ONLY copy of what the user just saved.
+                // Deleting it then destroys the save outright, so it is kept.
+                // A leftover file the user can rename by hand is better than
+                // nothing at all, and the startup sweep clears it once a real
+                // file is back in its place.
+                try
+                {
+                    if (File.Exists(path)) File.Delete(temp);
+                }
                 catch (Exception) { }
                 throw;
             }
         }
 
+        // Two copies of the program writing one path collide for a few
+        // milliseconds at a time: File.Replace fails with a sharing violation
+        // while the other copy has the file open. Measured over 400 racing
+        // writes, 115 failed outright. A few short retries turn nearly all of
+        // those into successes, and neither the old file nor the new one is
+        // ever left half written either way.
+        private const int PlaceAttempts = 4;
+        private const int PlaceRetryMs = 40;
+
         /// <summary>
-        /// The fallback for a file system that has no File.Replace: take the
-        /// old file away, then move the new one into place. Both catch blocks
-        /// above need it, and C# 5 has no multi-type catch to let one block
-        /// serve both.
+        /// Moves the finished temporary file into its real name, retrying a
+        /// few times through the brief collisions two running copies cause.
         /// </summary>
-        private static void DeleteThenMove(string temp, string path)
+        private static void PutIntoPlace(string temp, string path)
         {
-            File.Delete(path);
-            File.Move(temp, path);
+            IOException last = null;
+
+            for (int attempt = 0; attempt < PlaceAttempts; attempt++)
+            {
+                if (attempt > 0) Thread.Sleep(PlaceRetryMs);
+
+                try
+                {
+                    if (!File.Exists(path))
+                    {
+                        File.Move(temp, path);
+                        return;
+                    }
+
+                    // Replace swaps the new file in as one operation. Deleting
+                    // first and then moving would leave a moment where neither
+                    // file is there, and a failure in that moment loses the
+                    // previous save as well as the new one.
+                    File.Replace(temp, path, null);
+                    return;
+                }
+                catch (PlatformNotSupportedException)
+                {
+                    // This file system has no atomic replace at all - a FAT32
+                    // stick, for one - so retrying can never help.
+                    ReplaceByRename(temp, path);
+                    return;
+                }
+                catch (IOException ex)
+                {
+                    // Nearly always the other copy of the program holding the
+                    // file open for a moment. Worth another go.
+                    last = ex;
+                }
+            }
+
+            // Out of retries. The rename fallback is only any use when there
+            // IS an old file to step aside; with nothing at the destination the
+            // first move is all there was to try, and its own error is the one
+            // worth reporting.
+            if (!File.Exists(path)) throw last;
+
+            ReplaceByRename(temp, path);
+        }
+
+        /// <summary>
+        /// The fallback for a file system that has no File.Replace, or for a
+        /// destination that would not let go.
+        ///
+        /// The old file is RENAMED aside, never deleted. Deleting it first and
+        /// then moving - which is what this function used to do - leaves a
+        /// moment with no good file anywhere, and a move that fails in that
+        /// moment destroys the previous save as well as the new one. Worse, the
+        /// caller's cleanup then deleted the replacement too, so both copies
+        /// went. Renaming means the worst case leaves the old file under a .old
+        /// name and the new one under .tmp: ugly, but nothing is lost.
+        /// </summary>
+        private static void ReplaceByRename(string temp, string path)
+        {
+            string aside = path + "." + ProcessId.ToString(CultureInfo.InvariantCulture) + ".old";
+
+            try { File.Delete(aside); }
+            catch (Exception) { }
+
+            File.Move(path, aside);
+
+            try
+            {
+                File.Move(temp, path);
+            }
+            catch
+            {
+                // Put the old file back, so a failure here leaves the user
+                // exactly where they started rather than with nothing.
+                try { File.Move(aside, path); }
+                catch (Exception) { }
+                throw;
+            }
+
+            try { File.Delete(aside); }
+            catch (Exception) { }
+        }
+
+        /// <summary>
+        /// Clears up the leftovers a failed or interrupted write can leave
+        /// beside the program. Called once at startup; every failure is
+        /// ignored, because tidying up must never stop the program opening.
+        ///
+        /// Three kinds of litter, none of which anything else ever removed:
+        /// a .tmp from a write that failed after the temp was created and
+        /// could not then be deleted; a .old from a rename fallback that did
+        /// not finish; and a ~RF......TMP, which is the backup File.Replace
+        /// makes and deletes again - one interrupted by a second copy of the
+        /// program leaves it behind for good.
+        ///
+        /// Only files a day old or more are touched, so nothing another copy
+        /// of the program is using right now is taken away from it.
+        /// </summary>
+        public static void SweepStaleTempFiles()
+        {
+            SweepFolder(ProgramFolder);
+            SweepFolder(AutosaveFolder);
+        }
+
+        private static void SweepFolder(string folder)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
+
+                DateTime cutoff = DateTime.UtcNow.AddDays(-1);
+
+                foreach (string file in Directory.GetFiles(folder, "*.tmp"))
+                {
+                    // A temp whose real file is missing is the only copy of
+                    // that save. WriteFile keeps it on purpose; leave it.
+                    string destination = DestinationOfTemp(file);
+                    if (destination != null && !File.Exists(destination)) continue;
+                    DeleteIfOlderThan(file, cutoff);
+                }
+
+                foreach (string file in Directory.GetFiles(folder, "*.old"))
+                {
+                    DeleteIfOlderThan(file, cutoff);
+                }
+
+                foreach (string file in Directory.GetFiles(folder, "~RF*.TMP"))
+                {
+                    DeleteIfOlderThan(file, cutoff);
+                }
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>
+        /// The real file a temporary name belongs to, for a name this program
+        /// made: "whatever.json.12345.tmp" gives "whatever.json". Null for any
+        /// other .tmp file, which is then left alone - a temp some other
+        /// program put in the folder is none of our business.
+        /// </summary>
+        public static string DestinationOfTemp(string file)
+        {
+            if (file == null) return null;
+            if (!file.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) return null;
+
+            string withoutTmp = file.Substring(0, file.Length - 4);
+            int dot = withoutTmp.LastIndexOf('.');
+            if (dot < 0 || dot + 1 >= withoutTmp.Length) return null;
+
+            for (int i = dot + 1; i < withoutTmp.Length; i++)
+            {
+                if (withoutTmp[i] < '0' || withoutTmp[i] > '9') return null;
+            }
+
+            return withoutTmp.Substring(0, dot);
+        }
+
+        private static void DeleteIfOlderThan(string file, DateTime cutoff)
+        {
+            try
+            {
+                if (File.GetLastWriteTimeUtc(file) > cutoff) return;
+                File.Delete(file);
+            }
+            catch (Exception) { }
         }
 
         // ---- Reading ----
@@ -287,16 +459,44 @@ namespace DecimalTimeCalculator
             Dictionary<string, CategoryState> found =
                 new Dictionary<string, CategoryState>(StringComparer.Ordinal);
 
+            bool textChanged = false;
+
             foreach (string name in Categories.Names)
             {
-                Dictionary<string, object> block = SimpleJson.AsObject(SimpleJson.Get(src, name));
-                if (block == null) continue;
+                object raw = SimpleJson.Get(src, name);
+                if (raw == null) continue;
+
+                Dictionary<string, object> block = SimpleJson.AsObject(raw);
+
+                // An ARRAY counts as a category that is present in the file,
+                // and it clears that category. That looks odd until you run
+                // the reference engine: its filter is
+                // "src[name] && typeof src[name] === 'object'", and in
+                // JavaScript typeof [] IS "object", so an array passes, then
+                // reads an absent history and an absent note. Skipping it here
+                // instead - which is what this code used to do - would make one
+                // file mean two different things in two editions, and the file
+                // format is a contract shared by all of them.
+                //
+                // Everything else that is not an object is skipped, which also
+                // matches: a string, a number or a boolean fails the reference's
+                // typeof test, and null fails its truthiness test.
+                if (block == null && !(raw is List<object>)) continue;
 
                 CategoryState cat = new CategoryState();
-                cat.History = CleanHistory(SimpleJson.Get(block, "history") as List<object>);
 
-                string note = SimpleJson.AsString(SimpleJson.Get(block, "note"));
-                cat.Note = note ?? string.Empty;
+                if (block != null)
+                {
+                    cat.History = CleanHistory(SimpleJson.Get(block, "history") as List<object>);
+                    foreach (HistoryEntry entry in cat.History)
+                    {
+                        entry.Expr = KeepWhatTheBoxCanHold(entry.Expr, ref textChanged);
+                        entry.Value = KeepWhatTheBoxCanHold(entry.Value, ref textChanged);
+                    }
+
+                    string note = SimpleJson.AsString(SimpleJson.Get(block, "note"));
+                    cat.Note = KeepWhatTheBoxCanHold(note ?? string.Empty, ref textChanged);
+                }
 
                 found[name] = cat;
             }
@@ -306,7 +506,33 @@ namespace DecimalTimeCalculator
                 return Fail("No matching categories were found in that file.");
             }
 
-            return new ImportResult { Found = found };
+            return new ImportResult { Found = found, TextWasChanged = textChanged };
+        }
+
+        /// <summary>
+        /// Takes out the one character a note box cannot hold.
+        ///
+        /// A Windows text box is a native control and takes a null-terminated
+        /// string, so assigning text with a U+0000 in it silently throws away
+        /// everything from that character on. The note then showed short while
+        /// the saved state still held the whole thing, and the first keystroke
+        /// in that box wrote the short version back over the user's own text -
+        /// a save that changed what someone typed, which is exactly what the
+        /// escaping of lone surrogates exists to prevent.
+        ///
+        /// The reader accepts \u0000 on purpose and hands it back unchanged, so
+        /// the character does reach this program: Python's json.dumps writes it
+        /// without complaint, and a note pasted from a broken source can carry
+        /// one. It cannot be kept, so it is dropped HERE, once, where the user
+        /// can be told about it, rather than silently later.
+        /// </summary>
+        public static string KeepWhatTheBoxCanHold(string text, ref bool changed)
+        {
+            if (string.IsNullOrEmpty(text)) return text ?? string.Empty;
+            if (text.IndexOf('\0') < 0) return text;
+
+            changed = true;
+            return text.Replace("\0", string.Empty);
         }
 
         /// <summary>

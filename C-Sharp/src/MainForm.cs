@@ -63,6 +63,14 @@ namespace DecimalTimeCalculator
         // same words.
         private const string ImportCanceled = "Import canceled. Nothing changed.";
 
+        /// <summary>
+        /// The largest file Import History will even open. A real one is a few
+        /// kilobytes; this is set thousands of times higher so that nothing a
+        /// user could plausibly have is refused, while a file big enough to run
+        /// the process out of memory is turned away with a sentence instead.
+        /// </summary>
+        private const long MaxImportBytes = 64L * 1024 * 1024;
+
         private readonly DateTime _openedAt = DateTime.Now;
 
         private readonly List<CategoryCard> _cards = new List<CategoryCard>();
@@ -75,6 +83,13 @@ namespace DecimalTimeCalculator
         private readonly Label _subtitleLabel;
         private readonly Label _statusLabel;
         private readonly Label _fileMsgLabel;
+
+        /// <summary>
+        /// Holds the full text of the two header messages, which are too narrow
+        /// to show a long one. The ellipsis says there is more; this is how the
+        /// user reads it.
+        /// </summary>
+        private readonly ToolTip _messageTips;
         private readonly CheckBox _autosaveSwitch;
         private readonly Button _saveNowButton;
 
@@ -159,12 +174,22 @@ namespace DecimalTimeCalculator
                 AutoSize = false
             };
 
+            // AutoEllipsis on both, and a tooltip carrying the whole text.
+            //
+            // These two labels are a fixed width and 18 pixels tall, so a long
+            // message was simply cut off mid-word with nothing to show that
+            // anything was missing. The short messages fit; the ones that get
+            // cut are the SAVE FAILURES, which are the only messages in the
+            // program that tell the user their work was not written. A real one
+            // measured 891 pixels against a 460-pixel label, so it ended inside
+            // the file path and the words "is denied" never appeared.
             _statusLabel = new Label
             {
                 Text = "No changes yet",
                 Font = Theme.Sans(12.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
+                AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleRight
             };
             _fileMsgLabel = new Label
@@ -173,8 +198,14 @@ namespace DecimalTimeCalculator
                 Font = Theme.Sans(12.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
+                AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleRight
             };
+
+            _messageTips = new ToolTip();
+            _messageTips.AutoPopDelay = 30000;
+            _messageTips.InitialDelay = 400;
+            _messageTips.ReshowDelay = 100;
             _autosaveSwitch = new CheckBox
             {
                 Text = "Autosave",
@@ -291,6 +322,14 @@ namespace DecimalTimeCalculator
             bool startupSetting = SessionStore.LoadAutosaveAtStartup();
             SetAutosave(startupSetting);
             UpdateStartupMenuChecks(startupSetting);
+
+            // Clears up temporary files a failed or interrupted save left
+            // behind. Nothing else ever did, so they accumulated beside the
+            // program for the life of the installation. It ignores every
+            // failure and only touches litter a day old, so it can neither stop
+            // the window opening nor take a file away from another copy that is
+            // using it.
+            SessionStore.SweepStaleTempFiles();
 
             FormClosing += MainFormClosing;
 
@@ -471,12 +510,14 @@ namespace DecimalTimeCalculator
         {
             _statusLabel.Text = text;
             _statusLabel.ForeColor = isDirty ? Categories.Warn : Categories.InkSoft;
+            _messageTips.SetToolTip(_statusLabel, text ?? string.Empty);
         }
 
         private void ShowFileMessage(string text, bool isError)
         {
             _fileMsgLabel.Text = text;
             _fileMsgLabel.ForeColor = isError ? Categories.Negative : Categories.InkSoft;
+            _messageTips.SetToolTip(_fileMsgLabel, text ?? string.Empty);
         }
 
         private void MarkDirty()
@@ -592,6 +633,22 @@ namespace DecimalTimeCalculator
             if (!WriteSessionFile(out error))
             {
                 ShowFileMessage("Could not save: " + error, true);
+
+                // Said in a box as well as in the header. The user pressed Save
+                // Now and it did not save; a message in an 18-pixel label they
+                // may not be looking at, with the end of it cut off, is not
+                // telling them. The most common cause is a program folder that
+                // cannot be written to - inside Program Files, or on a
+                // read-only share - and the fix is to move the .exe, which they
+                // can only do if they know.
+                MessageBox.Show(
+                    "Your work could not be saved.\n\n" + error + "\n\n"
+                    + "The program saves next to its own .exe file. If that folder "
+                    + "cannot be written to, move the .exe somewhere it can be - "
+                    + "your Documents folder, for instance - and try again.",
+                    AppInfo.AppName,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
 
@@ -734,10 +791,51 @@ namespace DecimalTimeCalculator
                     return;
                 }
 
+                // Checked before the file is read, not after.
+                //
+                // A session file is a few kilobytes. The reader is fast enough
+                // that a 60 MB file still parses in under half a second, so
+                // this is not about speed - it is that there was no upper bound
+                // at all, and the whole file is read into memory and then into
+                // objects on the UI thread. The cap is set well clear of
+                // anything real so that no file which works today stops
+                // working.
+                try
+                {
+                    long size = new FileInfo(dialog.FileName).Length;
+                    if (size > MaxImportBytes)
+                    {
+                        ShowFileMessage("That file is far too large to be a calculator file ("
+                                        + (size / (1024 * 1024)) + " MB). Nothing was imported.", true);
+                        return;
+                    }
+                }
+                catch (Exception)
+                {
+                    // Cannot measure it; the read below will report the real
+                    // problem in its own words.
+                }
+
                 string text;
                 try
                 {
-                    text = File.ReadAllText(dialog.FileName, Encoding.UTF8);
+                    // A THROWING decoder, not Encoding.UTF8.
+                    //
+                    // Encoding.UTF8 never fails: every byte it cannot make
+                    // sense of becomes U+FFFD, the replacement character. A
+                    // note written in Windows-1252 - which is still what
+                    // Notepad produces on an older default - therefore
+                    // imported as "caf? ? na?ve" and the status line reported
+                    // it as a success. The user's text was changed and nobody
+                    // was told, which is the one thing a file operation here
+                    // must never do. Refusing the file is the honest answer.
+                    text = File.ReadAllText(dialog.FileName, new UTF8Encoding(false, true));
+                }
+                catch (DecoderFallbackException)
+                {
+                    ShowFileMessage("That file is not UTF-8 text, so it cannot be read "
+                                    + "without changing what it says. Nothing was imported.", true);
+                    return;
                 }
                 catch (Exception ex)
                 {
@@ -791,7 +889,18 @@ namespace DecimalTimeCalculator
                 // The window now matches the file that was just read.
                 _dirty = false;
                 SetStatus("Imported " + fileName, false);
-                ShowFileMessage("Imported " + count + categoryWord + " from " + fileName + ".", false);
+
+                string message = "Imported " + count + categoryWord + " from " + fileName + ".";
+                if (result.TextWasChanged)
+                {
+                    // Said out loud on purpose. A character the note box cannot
+                    // hold had to be dropped, and the user is better off
+                    // knowing their file and this window no longer match than
+                    // finding out when the text disappears.
+                    message += " Some text in that file held a character a note box"
+                               + " cannot store, and it was left out.";
+                }
+                ShowFileMessage(message, false);
             }
         }
 
@@ -850,10 +959,9 @@ namespace DecimalTimeCalculator
         {
             if (_timeCalculator != null && !_timeCalculator.IsDisposed)
             {
-                if (_timeCalculator.WindowState == FormWindowState.Minimized)
-                {
-                    _timeCalculator.WindowState = FormWindowState.Normal;
-                }
+                // No un-minimise step here. That window sets MinimizeBox false
+                // and stays off the taskbar, so it cannot be minimised and the
+                // test for it could never be true.
                 _timeCalculator.BringToFront();
                 _timeCalculator.Activate();
                 return;

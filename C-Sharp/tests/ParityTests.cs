@@ -721,8 +721,16 @@ namespace DecimalTimeCalculator.Tests
             CheckImportRefused("JSON nested 5,000 deep must not crash", NestedJson(5000));
             CheckImportRefused("JSON nested 50,000 deep must not crash", NestedJson(50000));
 
-            // A number too large for a double inside a file must not throw.
-            CheckImportRefused("a file holding an enormous number",
+            // A number too large for a double inside a file must not throw, and
+            // must not be refused either.
+            //
+            // This test used to assert that the file was REFUSED, which was
+            // wrong: a 400-digit number is perfectly good JSON that simply will
+            // not fit in a double. JSON.parse gives Infinity and the reference
+            // engine imports the file, so refusing it here meant one file
+            // loaded in the browser and not in this edition. Confirmed against
+            // the reference in a browser, December 2026.
+            CheckImportAccepted("a file holding an enormous number loads, as it does in the reference",
                 "{ \"data\": { \"Misc\": { \"history\": [], \"note\": \"\" } }, \"n\": "
                 + new string('9', 400) + " }");
 
@@ -747,6 +755,15 @@ namespace DecimalTimeCalculator.Tests
             {
                 ImportResult result = SessionStore.ParseImport(json);
                 Check(!result.Ok, description + " (it was accepted instead)");
+            });
+        }
+
+        private static void CheckImportAccepted(string description, string json)
+        {
+            Guard(description, () =>
+            {
+                ImportResult result = SessionStore.ParseImport(json);
+                Check(result.Ok, description + " (it was refused instead)");
             });
         }
 

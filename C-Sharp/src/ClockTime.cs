@@ -16,6 +16,7 @@
 
 using System;
 using System.Globalization;
+using System.Text;
 
 namespace DecimalTimeCalculator
 {
@@ -74,8 +75,20 @@ namespace DecimalTimeCalculator
                 return null;
             }
 
-            string s = text.Trim().ToLowerInvariant();
-            s = s.Replace(" ", string.Empty);
+            string s = text.ToLowerInvariant();
+
+            // Every space goes, not just the ASCII one. Trim() and
+            // Replace(" ") between them left a no-break space in place, so
+            // "2:24" with a U+00A0 before the marker was refused - and U+00A0
+            // is exactly what a time pasted out of a web page or a Word
+            // document carries. One shared definition of a space, the same one
+            // the expression cleaner uses.
+            StringBuilder packed = new StringBuilder(s.Length);
+            foreach (char c in s)
+            {
+                if (!TimeMath.IsExpressionSpace(c)) packed.Append(c);
+            }
+            s = packed.ToString();
 
             if (s.Length == 0)
             {
@@ -83,12 +96,16 @@ namespace DecimalTimeCalculator
                 return null;
             }
 
-            // Pull the am/pm marker off the end, however it is punctuated. Every
-            // spelling of it - "am", "a.m.", "p", "pm." - is a run of the
-            // letters a, p and m with full stops among them, and the numeric
-            // part of a time never contains one of those letters. So walking
-            // back from the end over that character set finds the marker
-            // whatever shape it is in.
+            // Pull the am/pm marker off the end. Only the real spellings count:
+            // "am", "a.m.", "a", "pm", "p.m.", "p", each with an optional
+            // trailing stop.
+            //
+            // This used to walk back over any run of a, p, m and ".", on the
+            // reasoning that the numeric part of a time never holds those
+            // characters. True, but it also accepted "2:24 m", "2:24 mm",
+            // "2:24 amam" and "2:24 ....", and "2:24 m" was then read as AM -
+            // a guess the program has no basis for making. An unrecognised
+            // ending is now a format error, which is what it is.
             int end = s.Length;
             while (end > 0)
             {
@@ -100,11 +117,9 @@ namespace DecimalTimeCalculator
             string marker = s.Substring(end);
             s = s.Substring(0, end);
 
-            bool sawAm = marker.IndexOf('a') >= 0;
-            bool sawPm = marker.IndexOf('p') >= 0;
-
-            // "2:24 ampm" is not a time.
-            if (sawAm && sawPm)
+            bool sawAm;
+            bool sawPm;
+            if (!ReadMarker(marker, out sawAm, out sawPm))
             {
                 error = ErrShape;
                 return null;
@@ -236,6 +251,44 @@ namespace DecimalTimeCalculator
         {
             if (first == null || second == null) return 0;
             return first.MinutesSinceMidnight - second.MinutesSinceMidnight;
+        }
+
+        /// <summary>
+        /// Reads the am/pm marker that was taken off the end of a time.
+        ///
+        /// Returns false for anything that is not one of the real spellings,
+        /// which is what stops "2:24 m" and "2:24 ...." being accepted and
+        /// then guessed at. An empty marker is fine: a bare "14:30" needs
+        /// none, and the caller decides what to do about a bare "9".
+        /// </summary>
+        private static bool ReadMarker(string marker, out bool sawAm, out bool sawPm)
+        {
+            sawAm = false;
+            sawPm = false;
+
+            if (marker.Length == 0) return true;
+
+            // A trailing stop is allowed on any of them: "pm." and "p.m." are
+            // both things people write.
+            string core = marker.EndsWith(".", StringComparison.Ordinal)
+                ? marker.Substring(0, marker.Length - 1)
+                : marker;
+
+            switch (core)
+            {
+                case "a":
+                case "am":
+                case "a.m":
+                    sawAm = true;
+                    return true;
+                case "p":
+                case "pm":
+                case "p.m":
+                    sawPm = true;
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         /// <summary>Formats a signed minute count as H:MM, or -H:MM.</summary>

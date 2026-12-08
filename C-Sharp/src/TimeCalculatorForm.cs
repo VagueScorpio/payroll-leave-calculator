@@ -422,7 +422,14 @@ namespace DecimalTimeCalculator
             // The same bucketing every total in the main window uses, so a
             // 6-minute block is floored and a small negative shows as 0.0.
             Bucket bucket = TimeMath.MinutesToDecimalTime(gapMinutes);
-            _decimalBox.Text = bucket.DecimalValue.ToString("0.0", CultureInfo.InvariantCulture);
+            // Through TimeMath, not its own ToString. The negative-zero rule -
+            // "a total of -3 minutes shows 0.0, never -0.0" - belongs in one
+            // place, and formatting the number here meant the rule lived in two
+            // with only one of them covered by the engine's tests. On .NET
+            // Framework the two agree today; on .NET Core 3.0 and later
+            // (-0.0).ToString("0.0") gives "-0.0" and they stop agreeing, so
+            // this was a defect waiting for a future retarget.
+            _decimalBox.Text = TimeMath.FormatDecimal(bucket.DecimalValue);
             _decimalBox.ForeColor = gapMinutes < 0 ? Categories.Negative : Categories.Ink;
             _gapBox.ForeColor = gapMinutes < 0 ? Categories.Negative : Categories.Ink;
 
