@@ -1,7 +1,7 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.14
+rem Version: 1.15
 rem File: build_windows.bat
 rem
 rem Builds the Windows .exe and runs the parity tests.
@@ -57,7 +57,7 @@ if errorlevel 1 goto failed
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.14.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.15.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo   It creates "Time Calculator Autosaves" and

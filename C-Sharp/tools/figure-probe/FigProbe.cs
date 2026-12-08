@@ -67,6 +67,23 @@ namespace DecimalTimeCalculator.FigProbe
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
 
+        // Stops the text caret blinking into a figure.
+        //
+        // The caret is a 1px black bar in whichever text box has focus, and
+        // it blinks, so whether it lands in a capture is a coin toss. That
+        // makes the pixel-by-pixel comparison between releases - which is the
+        // whole reason this tool exists - report a difference that is not a
+        // difference. It cost a real investigation at v1.15: fig-card.png and
+        // fig-negative-and-error.png each came back 19 pixels different from
+        // v1.14 on a release that had not touched the card, and all 19 were
+        // one column of the caret at x=13.
+        //
+        // HideCaret is per-window and only works from the thread that owns
+        // it, which this is. It has to be called after the window is shown,
+        // because showing it creates the caret.
+        [DllImport("user32.dll")]
+        private static extern bool HideCaret(IntPtr hwnd);
+
         // PW_RENDERFULLCONTENT. Without it a window that paints through a
         // compositor comes back blank.
         private const uint RenderFullContent = 2;
@@ -326,6 +343,8 @@ namespace DecimalTimeCalculator.FigProbe
 
         private static Bitmap Capture(Form f)
         {
+            HideAnyCaret(f);
+
             RECT r;
             GetWindowRect(f.Handle, out r);
             Bitmap bmp = new Bitmap(r.Right - r.Left, r.Bottom - r.Top,
@@ -337,6 +356,29 @@ namespace DecimalTimeCalculator.FigProbe
                 finally { g.ReleaseHdc(hdc); }
             }
             return bmp;
+        }
+
+        /// <summary>
+        /// Hides the caret in whatever control currently has focus, so it
+        /// cannot blink into the figure. See the HideCaret declaration above
+        /// for why this matters more than it sounds like it should.
+        /// </summary>
+        private static void HideAnyCaret(Form f)
+        {
+            Control active = f.ActiveControl;
+
+            // A UserControl manages focus for its own children, so the form's
+            // ActiveControl may be a container rather than the text box that
+            // actually holds the caret. Follow it down.
+            while (active is IContainerControl)
+            {
+                Control inner = ((IContainerControl)active).ActiveControl;
+                if (inner == null || inner == active) break;
+                active = inner;
+            }
+
+            if (active != null && active.IsHandleCreated) HideCaret(active.Handle);
+            HideCaret(f.Handle);
         }
 
         private static bool RowIsBlack(Bitmap b, int y)

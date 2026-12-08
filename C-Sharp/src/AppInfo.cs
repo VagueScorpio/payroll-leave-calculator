@@ -10,7 +10,7 @@ namespace DecimalTimeCalculator
     internal static class AppInfo
     {
         public const string AppName = "Decimal Time Calculator";
-        public const string AppVersion = "1.14";
+        public const string AppVersion = "1.15";
         public const string Edition = "C# (WinForms)";
 
         public static string WindowTitle

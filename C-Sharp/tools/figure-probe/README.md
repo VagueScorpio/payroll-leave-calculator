@@ -53,6 +53,18 @@ by 59 pixels out of 154,980 — the `3` of `v1.13` becoming a `4`. That is
 stronger evidence than the test suite, which checks behaviour rather than
 pixels.
 
+The comparison is only worth that much if the capture is repeatable, so it
+is: run it twice without changing anything and all nine images come back
+byte-for-byte identical. Verified at v1.15.
+
+That was not true at first. The text caret — the 1px blinking bar in
+whichever box has focus — landed in some captures and not others, so
+`fig-card.png` and `fig-negative-and-error.png` came back 19 pixels
+different on a release that had not touched the card, and the 19 pixels were
+one column of the caret. `Capture` now calls `HideCaret` on the focused
+control first. If a future figure ever differs by a single narrow column of
+dark pixels inside a text box, that is what it is.
+
 ## Two things not to change
 
 **Do not build this with the .NET SDK.** `csc.exe` writes no application

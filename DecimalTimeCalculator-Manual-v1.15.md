@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.14 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.15 — C# edition for Windows"
 date: "6 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.14, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.15, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -23,7 +23,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.14 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.15 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -108,7 +108,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.14.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.15.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -160,7 +160,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.14` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.15` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -221,7 +221,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.14.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.15.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -391,7 +391,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.14",
+  "version": "1.15",
   "autosaveAtStartup": true
 }
 ```
@@ -450,7 +450,11 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 | `That file is not a calculator file. Choose a file made by Export History or Save Now.` | Readable, but without the structure the program expects |
 | `No matching categories were found in that file.` | Right form, but none of the nine category names |
 | `That file could not be opened:` | Windows refused to open it; the reason follows |
+| `That file is not UTF-8 text, so it cannot be read without changing what it says. Nothing was imported.` | The file is not in the text encoding this program writes. Reading it anyway would alter the words in it, so it is refused instead |
+| `That file is far too large to be a calculator file` | Over 64 MB. The size is given, and the file is not read |
 | `Import canceled. Nothing changed.` | You answered **No**, or cancelled the file dialog. Nothing was altered. |
+
+Two of those were added in version 1.15 and both exist to stop the program changing your words without telling you. A file carrying a character that a note box cannot store is also refused rather than loaded, and if anything else has to be left out, the message line says so: `Some text in that file held a character a note box cannot store, and it was left out.`
 
 **Common mistakes.** Expecting import to add to what is on screen — it replaces. Importing over unsaved work — export first.
 
@@ -468,7 +472,7 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 
 Leave is often written on a timesheet as a start and an end time. This window turns a pair of clock times into the gap between them, and then into decimal time, using the same rounding the cards use. It saves doing that conversion in your head, which is where mistakes are made.
 
-![**Figure 8.** The Time Calculator. Two clock times at the top, the difference in hours and minutes, the same difference in decimal with its Copy button, and the history below.](manual-figures/fig-time-calculator.png){width=3.2in}
+![**Figure 8.** The Time Calculator. Two clock times at the top, the difference in hours and minutes, the same difference in decimal with its Copy button, and the history below, under the note saying that the log is cleared when the window closes.](manual-figures/fig-time-calculator.png){width=3.2in}
 
 ## 12.1 Opening and closing it
 
@@ -546,6 +550,8 @@ Newest is at the top. The box holds up to 50 lines and scrolls. Logging the same
 
 **Clear history**, or **Alt+L**, empties it. It asks `Clear the time calculator history?` first, and **No** is the default, so pressing Enter by mistake does not lose anything.
 
+**This log is not kept.** Closing the window throws it away without asking, and the window says so under the History heading: `This log is cleared when the window closes.` It is a scratch pad, and it is the only text in the program that behaves this way — the nine cards' histories and notes are saved, autosaved, exported and imported, and closing the main window with unsaved work in it asks first. Use **Copy history** on anything worth keeping.
+
 ## 12.7 Messages in this window
 
 A problem with either box is reported under the Swap button, naming the box it applies to.
@@ -591,7 +597,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.14",
+  "version": "1.15",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -731,6 +737,8 @@ All three of the first confirmations below now answer **No** by default, so pres
 **What to do.** Close the program, copy the executable to a folder you own, and run it from there.
 
 **Avoiding it.** Choose a writable folder when you first place the program.
+
+**You should not reach this point.** From version 1.15 the program tests the folder when it starts, by writing a file to it and deleting it again. If it cannot, it says so at once in a window that names the folder and repeats what Windows said about it, before you have done any work to lose. If you see that message, move the program and start it again; the calculator still works, but nothing can be saved, autosaved or exported.
 
 ## 18.4 The total shows an error while I am still typing
 
@@ -991,15 +999,29 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.14 program on 7 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.14`, and the About window in Figure 7 reads `Version 1.14`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.15 program on 7 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.15`, and the About window in Figure 7 reads `Version 1.15`, which is how to confirm a screenshot matches the program you are running.
 
-Version 1.14 changed no behaviour, so the figures were also used to prove it. Each one was compared with its version 1.13 predecessor pixel by pixel. The summary bar and the single card came out byte for byte identical, the header differed by 59 pixels out of 154,980 — the `3` of `v1.13` becoming a `4` — and in every other figure the differences lie only in the title bar and the version line. Nothing the program draws moved.
+Each figure was compared with its version 1.14 predecessor pixel by pixel, which is how the claim that this release changes almost nothing visible was checked rather than asserted. The result, in full:
+
+| Figure | Difference from version 1.14 |
+|---|---|
+| Summary bar | Byte for byte identical |
+| Reference table | Byte for byte identical |
+| Header | 59 pixels of 154,980 — the `4` of `v1.14` becoming a `5` |
+| About | 71 pixels of 108,852 — the same digit on the version line |
+| Main window | 135 pixels of 1,389,052 — 57 in the title bar digit, 59 in the header digit, 19 in the text caret |
+| Single card | 19 pixels of 100,163 — the text caret only |
+| Negative and error | 19 pixels of 320,568 — the text caret only |
+| Time calculator | Grew from 583 to 603 pixels tall: the new line of text |
+| Time calculator, negative | The same 20 pixels |
+
+Nothing the program draws moved except the two windows that were meant to change. The 19 pixels of "text caret" are the blinking cursor in whichever box has focus, which had landed in the version 1.14 capture and not in this one. It is a column of pixels one wide. The capture tool now hides the caret before it takes a picture, because a difference that appears and disappears on its own is worse than no comparison at all: two runs of the tool now produce nine byte-for-byte identical images.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.14. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.15. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15.
 
 **Carried forward from version 1.10:**
 
@@ -1072,6 +1094,21 @@ Version 1.14 is an internal clean-up. It removes duplicated code, deletes a fold
 - `build_windows_nosdk.bat` finishing with exit code 0. It had been exiting 1 on a `goto` for want of CRLF line endings, after the tests had already passed, so the failure was in the script and never in the program.
 - `build_windows.bat` finishing in seconds when run from a POSIX shell. It had been calling `find` by bare name, which picked up the one inside Git for Windows and walked the whole C: drive; it now calls the one in System32 by full path.
 
+**Checked against version 1.15:**
+
+Version 1.15 acts on an adversarial audit. Most of what it changed is invisible, and the two visible additions are both the program saying something it did not say before.
+
+- The automated suite, now 1,636 checks, passing with no failures on both build scripts, run from a folder that is not the project folder. It was 1,560; the 76 new checks are the window coverage below.
+- **The windows themselves are now tested by the suite.** Just over half the program's source had never been compiled into it, so no window, dialog, timer or closing path had ever been checked by anything but a person clicking. The suite now builds the real main window, both Help windows and the Time Calculator off screen and measures them.
+- **The two-minute autosave timer firing on its own.** Tested at last, by making the timer fire and reading back the file it wrote. Every release up to and including version 1.14 listed this as untested.
+- No control sitting outside its window at four different window widths, and no fixed-height label clipping its own text — the fault that once cut "operator precedence." off the end of the About window.
+- The full 47-stop tab ring, including **Enter** and **Space** on the parts that are not real buttons.
+- Both ways of closing the window, and the emergency save the crash handler performs.
+- **A note holding a character the text box cannot show.** Such a file is now refused on import with a message, rather than being loaded with the note silently shortened. This was the worst finding of the audit: the shortened note was written to disk on the next save, and nothing told you.
+- **A file that is not valid UTF-8** refused on import rather than loaded with the note mangled.
+- **The startup warning.** The program was put in a folder it could not write to, and it said so in a window at startup, naming the folder. Before, nothing was said until a save failed.
+- Every figure in this manual recaptured and compared with its version 1.14 predecessor pixel by pixel, as section 25.2 describes.
+
 ## 25.4 Partly verified
 
 - **The suggested export file name.** The format is set in the program and covered by its automated tests, but the name was not read back out of the Save As window during this documentation pass.
@@ -1079,10 +1116,10 @@ Version 1.14 is an internal clean-up. It removes duplicated code, deletes a fold
 
 ## 25.5 Not verified
 
-- **The two-minute autosave timer actually firing.** Autosave was confirmed through the saving code it shares with Save Now, and through closing behaviour, but no test waited two minutes for a timed save.
 - **Disk-full conditions, and network or removable drives.**
+- **A folder that becomes unwritable while the program is running.** The check happens at startup, and a save that fails later is reported, but the sequence was not staged.
 
-*File → Open Autosave Folder was on this list until version 1.12. It has now been run.*
+*File → Open Autosave Folder was on this list until version 1.12. It has now been run. The two-minute autosave timer firing on its own was on this list from version 1.6 until version 1.15; it is now tested, by making the timer fire and reading back the file it wrote.*
 
 ## 25.6 Known limitations
 
@@ -1092,7 +1129,8 @@ Version 1.14 is an internal clean-up. It removes duplicated code, deletes a fold
 - Multiplying or dividing *by a time* is not supported; the value after those operators is always a plain number
 - The nine categories are fixed and cannot be renamed, reordered by you, or added to
 - No printing, no search, no sorting and no filtering
-- Old session files are never cleaned up by the program
+- Old session files are never cleaned up by the program. Temporary files left behind by an interrupted save are, at startup, once they are a day old
+- Resizing the main window is slow, about 12 frames a second while an edge is dragged. The window ends up correct; the dragging is not smooth
 - A long expression in a history entry is shortened with an ellipsis so the value stays visible
 - The Time Calculator's history is not saved, exported or imported
 - The Time Calculator compares two times within one day, so a shift past midnight reads as a negative
@@ -1106,6 +1144,8 @@ Version 1.14 is an internal clean-up. It removes duplicated code, deletes a fold
 
 ## 25.8 Recommended follow-up
 
-- Run a session with autosave on for longer than two minutes and confirm the timed save and its message.
-- Run **File → Open Autosave Folder** and confirm it opens the right folder.
+- Watch a real session with autosave on for longer than two minutes. The timer is now tested by making it fire, which proves the saving works, but nobody has yet sat in front of the program and watched the message appear by itself.
+- Stage a folder that stops being writable while the program is running.
 - Reissue this manual alongside each release so the version on the title page always matches the program.
+
+*Two items left this list. Running **File → Open Autosave Folder** was done at version 1.12, and the two-minute timer became a tested part of the automated suite at version 1.15.*

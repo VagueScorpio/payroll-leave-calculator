@@ -1,7 +1,7 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.14
+rem Version: 1.15
 rem File: build_windows_nosdk.bat
 rem
 rem FALLBACK BUILD. Use build_windows.bat instead when the .NET SDK is
@@ -99,7 +99,7 @@ if not defined TESTSOURCES goto notestsources
 
 echo [1/4] Building the app...
 "%CSC%" -nologo -target:winexe -optimize+ ^
-  -out:"%OUT%\DecimalTimeCalculator-v1.14.exe" ^
+  -out:"%OUT%\DecimalTimeCalculator-v1.15.exe" ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
   %APPSOURCES%
@@ -129,7 +129,7 @@ if errorlevel 1 goto failed
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.14.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.15.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo.

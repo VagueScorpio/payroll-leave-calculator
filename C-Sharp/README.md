@@ -1,6 +1,6 @@
 # Decimal Time Calculator - C# edition
 
-Version 1.14. Windows. WinForms.
+Version 1.15. Windows. WinForms.
 
 This folder is the C# edition of the Decimal Time Calculator. It is a port of
 `reference/time_calculator-v1.5.html` plus the desktop features added in v1.6
@@ -9,7 +9,7 @@ its own build, its own tests.
 
 ## What end users need
 
-Nothing. One file, `DecimalTimeCalculator-v1.14.exe`. Copy it anywhere and run
+Nothing. One file, `DecimalTimeCalculator-v1.15.exe`. Copy it anywhere and run
 it.
 
 The program targets .NET Framework 4.8, which is already installed on every
@@ -29,7 +29,7 @@ build_windows.bat
 That builds the .exe into `build\` and then runs the parity tests. It stops
 with a clear message if the SDK is missing.
 
-`build\` ends up with two files: `DecimalTimeCalculator-v1.14.exe` and a small
+`build\` ends up with two files: `DecimalTimeCalculator-v1.15.exe` and a small
 `.exe.config`. Only the .exe ships. It was tested on its own in an empty
 folder and runs without the config. Release builds produce no `.pdb`.
 
@@ -160,6 +160,27 @@ that logic living in the test file, so the real functions were never run. And
 `WriteFile` — the temp-file-then-replace writer that every save goes through —
 had no test at all. It now has four, including a locked destination, which must
 leave the previous file intact and no `.tmp` behind.
+
+`tests\WindowTests.cs` covers the windows themselves, which nothing did until
+the December 2026 adversarial audit pointed out that just over half the source
+was not compiled into the suite at all. The form files are compiled in now, and
+these tests build the real main window, both dialogs and the Time Calculator,
+show them off-screen, and check the things this project has broken before: that
+no control sits outside its parent at four different widths, that no
+fixed-height label clips its own text, that the tab ring is the full 47 stops
+and that Enter and Space work on the ones that are not real buttons, that the
+two-minute autosave timer writes a readable file when it fires, that both close
+paths behave, and that the crash handler's last-chance save works.
+
+Driving a control in these tests means assigning `Text`, never `Value`. The
+`Value` setter on `PlaceholderTextBox` is documented to replace the content
+WITHOUT raising `ValueChanged`, so a test that uses it silently bypasses every
+handler it means to exercise. Six of these tests were written that way first
+and failed for exactly that reason.
+
+`reference-cases.tsv` also declares its own case count in a header line, which
+the runner checks. Before that, truncating the fixture to a single line still
+reported PASS.
 
 To rebuild the fixture, follow the parity-test skill.
 
