@@ -281,8 +281,9 @@ the parity ones and the batch ones will.
   at logical size, leaving black slack in the bitmap. And PrintWindow leaves
   anything it did not draw as pure black, so trim black rows and columns from
   the edges afterwards; that also removes the invisible resize border Windows
-  keeps outside a sizable window. The working script lives in a session
-  scratchpad only - rewrite it when needed, it is about 60 lines.
+  keeps outside a sizable window. THE SCRIPT IS NO LONGER THROWAWAY: it is
+  `C-Sharp\tools\figure-probe\`, run with capture_figures.bat. It was lost
+  to a cleared scratchpad twice and rewritten from nothing both times.
 
 - Producing a .docx on this machine: node is not installed, so the docx skill's
   docx-js route fails at the first require. Pandoc (C:/Program Files/Pandoc)

@@ -232,8 +232,10 @@ moving state: a lesson does not stop being true. Nothing was cut.
   differed by 59 pixels of 154,980, the `3` of v1.13 becoming a `4`. In the
   dialogs the differences sit in the title bar and the version line and
   nothing below. For a release that claims to change nothing, that is better
-  proof than the suite alone. Rebuild the probe when it is next needed; it
-  lives only in the session scratchpad.
+  proof than the suite alone. The probe is committed this time, at
+  `C-Sharp\tools\figure-probe\` with its own README; run
+  `capture_figures.bat` after every version bump, then check
+  `git diff --stat manual-figures` to see what actually moved.
 
   Also: changelog entry 1 written and all ten older entries renumbered by an
   awk pass matching on heading text, with no backreferencing (see LESSONS.md
