@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/SummaryChip.cs
 //
 // One chip in the summary bar: the category name over its current total, with a
@@ -174,21 +173,17 @@ namespace DecimalTimeCalculator
         /// </summary>
         protected override bool IsInputKey(Keys keyData)
         {
-            if (keyData == Keys.Enter || keyData == Keys.Space) return true;
+            if (KeyActivation.IsActivationKey(keyData)) return true;
             return base.IsInputKey(keyData);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
-            {
-                e.Handled = true;
 
-                // The same event the mouse raises, so one handler in MainForm
-                // serves both ways of activating a chip.
-                OnClick(EventArgs.Empty);
-            }
+            // The same event the mouse raises, so one handler in MainForm
+            // serves both ways of activating a chip.
+            if (KeyActivation.Activates(e)) OnClick(EventArgs.Empty);
         }
 
         /// <summary>Clicking a chip gives it focus, as a button would.</summary>

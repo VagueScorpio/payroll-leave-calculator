@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/MainForm.cs
 //
 // The window: header, summary bar, the grid of nine cards, the menu bar, and
@@ -50,6 +49,19 @@ namespace DecimalTimeCalculator
         private const int CardGap = 16;
         private const int ChipGap = 8;
         private const int AutosaveMinutes = 2;
+
+        // One filter, used by both the export and the import dialog. It was
+        // typed out in each of them: the two have to offer the same file types
+        // or a file this program wrote cannot be found by the dialog that
+        // reads it back.
+        private const string JsonFilter =
+            "Calculator history (*.json)|*.json|All files (*.*)|*.*";
+
+        // Said twice during an import: once when the file dialog is dismissed,
+        // and once when the confirmation is answered with anything but Yes.
+        // Both mean the same thing to the person reading it, so they say the
+        // same words.
+        private const string ImportCanceled = "Import canceled. Nothing changed.";
 
         private readonly DateTime _openedAt = DateTime.Now;
 
@@ -508,10 +520,6 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
-        /// Writes this session's file in the autosave folder. The same file is
-        /// overwritten every time, so a session leaves one file behind.
-        /// </summary>
-        /// <summary>
         /// The open window, for the crash handler's last-chance save. Set once
         /// the constructor has finished, so a crash DURING construction finds
         /// nothing here - which is correct, because there is nothing built to
@@ -558,6 +566,10 @@ namespace DecimalTimeCalculator
             }
         }
 
+        /// <summary>
+        /// Writes this session's file in the autosave folder. The same file is
+        /// overwritten every time, so a session leaves one file behind.
+        /// </summary>
         private bool WriteSessionFile(out string error)
         {
             error = null;
@@ -679,7 +691,7 @@ namespace DecimalTimeCalculator
             using (SaveFileDialog dialog = new SaveFileDialog())
             {
                 dialog.Title = "Export History";
-                dialog.Filter = "Calculator history (*.json)|*.json|All files (*.*)|*.*";
+                dialog.Filter = JsonFilter;
                 dialog.DefaultExt = "json";
                 dialog.AddExtension = true;
                 dialog.FileName = SessionStore.SuggestedExportName();
@@ -712,13 +724,13 @@ namespace DecimalTimeCalculator
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
                 dialog.Title = "Import History";
-                dialog.Filter = "Calculator history (*.json)|*.json|All files (*.*)|*.*";
+                dialog.Filter = JsonFilter;
                 dialog.InitialDirectory = ExistingStartFolder();
                 dialog.CheckFileExists = true;
 
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                 {
-                    ShowFileMessage("Import canceled. Nothing changed.", false);
+                    ShowFileMessage(ImportCanceled, false);
                     return;
                 }
 
@@ -762,7 +774,7 @@ namespace DecimalTimeCalculator
 
                 if (answer != DialogResult.Yes)
                 {
-                    ShowFileMessage("Import canceled. Nothing changed.", false);
+                    ShowFileMessage(ImportCanceled, false);
                     return;
                 }
 
@@ -867,20 +879,23 @@ namespace DecimalTimeCalculator
 
         // ---- Help ----
 
+        /// <summary>Shows a dialog owned by this window, and disposes it.</summary>
+        private void ShowModal(Form dialog)
+        {
+            using (dialog)
+            {
+                dialog.ShowDialog(this);
+            }
+        }
+
         private void ReferenceTableClicked(object sender, EventArgs e)
         {
-            using (ReferenceTableForm form = new ReferenceTableForm())
-            {
-                form.ShowDialog(this);
-            }
+            ShowModal(new ReferenceTableForm());
         }
 
         private void AboutClicked(object sender, EventArgs e)
         {
-            using (AboutForm form = new AboutForm())
-            {
-                form.ShowDialog(this);
-            }
+            ShowModal(new AboutForm());
         }
 
         // ---- Closing ----

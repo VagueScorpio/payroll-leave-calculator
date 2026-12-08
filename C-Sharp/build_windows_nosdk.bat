@@ -1,7 +1,7 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.13
+rem Version: 1.14
 rem File: build_windows_nosdk.bat
 rem
 rem FALLBACK BUILD. Use build_windows.bat instead when the .NET SDK is
@@ -50,19 +50,43 @@ cd /d "%HERE%"
 set "ENGINE=src\AppInfo.cs src\TimeMath.cs src\Categories.cs src\SimpleJson.cs src\SessionStore.cs src\ClockTime.cs"
 set "UI=src\Theme.cs src\Controls.cs src\CategoryCard.cs src\SummaryChip.cs src\MainForm.cs src\Dialogs.cs src\Program.cs src\TimeCalculatorForm.cs"
 
-rem The tests need src\Controls.cs on top of ENGINE, because the expression-box
-rem test creates a real PlaceholderTextBox, and that needs WinForms referenced
-rem as well. Controls.cs is listed here rather than in ENGINE so the app build
-rem above does not receive the same source file twice.
+rem The source files the tests compile are READ OUT of tests\ParityTests.csproj
+rem rather than listed again here. They were listed in both places, with a
+rem comment asking whoever changed one to remember the other, and nothing
+rem checked that anyone had: the December 2026 audit found this script could
+rem not compile the tests at all because the two lists had drifted. Now there
+rem is one list, in the project file, and this reads it.
 rem
-rem KEEP THIS IN STEP WITH tests\ParityTests.csproj. Every Compile item there
-rem has to appear on the test command line below, or this script fails while
-rem the real build keeps working.
-set "TESTENGINE=%ENGINE% src\Controls.cs src\Theme.cs src\SummaryChip.cs"
+rem Every <Compile Include="..."> there names a path relative to the tests
+rem folder. One starting with "..\" loses it and so becomes relative to this
+rem folder; anything else gets "tests\" in front.
+rem
+rem Three details of the line below are each the result of something that did
+rem not work, so leave them be:
+rem   - findstr.exe is called by its full path, for the same reason find.exe is
+rem     in build_windows.bat: a bare name goes through PATH.
+rem   - the file is piped in with "type" instead of being named as findstr's
+rem     argument, because a command inside for /f that STARTS with a quoted
+rem     path is mangled by the cmd /c that runs it. The path is relative, and
+rem     so unquoted, because quoting inside for /f does not survive either -
+rem     an absolute path through "Claude Code Projects" produced nothing at
+rem     all. The cd /d above is what makes a relative path work here.
+rem   - the search string leaves off the opening angle bracket. Inside for /f
+rem     a "<" is read as input redirection even within quotes, and escaping it
+rem     as "^<" puts the caret into the search string, so nothing matches.
+rem     The subroutine ignores anything that is not a .cs file, so the looser
+rem     search string costs nothing.
+rem   - ">" is in the delimiter set as well as "=", which drops the " />" that
+rem     ends each line. Left in, it reached "call" as a redirection and the
+rem     subroutine was never run at all - silently, since the error went to
+rem     the redirect.
+set "TESTSOURCES="
+for /f "tokens=2 delims==>" %%s in ('type tests\ParityTests.csproj ^| "%SystemRoot%\System32\findstr.exe" /i /c:"Compile Include="') do call :addtestsource %%s
+if not defined TESTSOURCES goto notestsources
 
 echo [1/4] Building the app...
 "%CSC%" -nologo -target:winexe -optimize+ ^
-  -out:"%OUT%\DecimalTimeCalculator-v1.13.exe" ^
+  -out:"%OUT%\DecimalTimeCalculator-v1.14.exe" ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
   %ENGINE% %UI%
@@ -74,7 +98,7 @@ echo [2/4] Building and running the parity tests...
   -main:DecimalTimeCalculator.Tests.ParityTests ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
-  tests\ParityTests.cs %TESTENGINE%
+  %TESTSOURCES%
 if errorlevel 1 goto failed
 
 copy /y "%HERE%tests\reference-cases.tsv" "%TESTOUT%\reference-cases.tsv" >nul
@@ -83,50 +107,32 @@ if errorlevel 1 goto testsfailed
 
 echo.
 echo [3/4] Staging the user manual...
-rem Kept in step with build_windows.bat. See the note there for why the build
-rem stages the manual rather than leaving it to be copied in by hand.
-set "MANUAL="
-set "MANUALCOUNT=0"
-for %%f in ("%HERE%..\DecimalTimeCalculator-Manual-*.docx") do (
-  set /a MANUALCOUNT+=1
-  set "MANUAL=%%f"
-)
-if not defined MANUAL goto nomanual
-if %MANUALCOUNT% GTR 1 goto toomanymanuals
-copy /y "%MANUAL%" "%OUT%\" >nul
-if errorlevel 1 goto manualfailed
-for %%f in ("%MANUAL%") do echo   staged %%~nxf
-goto manualdone
-
-:nomanual
-echo   WARNING: no DecimalTimeCalculator-Manual-*.docx found at the repo root.
-echo   The build output has no manual in it.
-goto manualdone
-
-:toomanymanuals
-echo.
-echo ERROR: %MANUALCOUNT% manuals were found at the repo root:
-for %%f in ("%HERE%..\DecimalTimeCalculator-Manual-*.docx") do echo     %%~nxf
-echo.
-echo Only one manual is kept there. Delete the older one and run this again.
-echo.
-endlocal
-exit /b 1
-
-:manualfailed
-echo   WARNING: the manual could not be copied into the build folder.
-
-:manualdone
+rem Both build scripts stage the manual the same way, so it is done in one
+rem file instead of being copied into each. stage_manual.bat says why the
+rem build stages it at all, and why it stops when it finds two.
+call "%HERE%stage_manual.bat" "%OUT%"
+if errorlevel 1 goto failed
 
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.13.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.14.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo.
 endlocal
 exit /b 0
+
+rem Turns one <Compile Include="path"> value into a source file name this
+rem script can hand to csc.exe, and appends it to TESTSOURCES. Anything that
+rem is not a .cs file is dropped, which is what keeps the search string above
+rem from having to be exact.
+:addtestsource
+set "P=%~1"
+if /i not "%P:~-3%"==".cs" goto :eof
+if "%P:~0,3%"=="..\" (set "P=%P:..\=%") else (set "P=tests\%P%")
+set "TESTSOURCES=%TESTSOURCES% %P%"
+goto :eof
 
 :nocsc
 echo ERROR: csc.exe was not found at
@@ -134,6 +140,18 @@ echo   "%CSC%"
 echo.
 echo That compiler ships with Windows, so this is unexpected. Install the
 echo .NET SDK and use build_windows.bat instead.
+echo.
+endlocal
+exit /b 1
+
+:notestsources
+echo.
+echo ERROR: no ^<Compile Include^> items were read from
+echo   "%HERE%tests\ParityTests.csproj"
+echo.
+echo This script compiles the test program from that list, so it cannot
+echo continue. Check that the project file is still there and still lists its
+echo source files one per line.
 echo.
 endlocal
 exit /b 1

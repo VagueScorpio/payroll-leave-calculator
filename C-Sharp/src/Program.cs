@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/Program.cs
 //
 // The starting point. Turns on visual styles, then opens the window.

@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.11 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.14 — C# edition for Windows"
 date: "6 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.11, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.14, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -23,7 +23,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.11 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.14 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -108,7 +108,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.11.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.14.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -160,7 +160,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.11` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.14` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -221,7 +221,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.11.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.14.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -391,7 +391,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.11",
+  "version": "1.14",
   "autosaveAtStartup": true
 }
 ```
@@ -450,7 +450,7 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 | `That file is not a calculator file. Choose a file made by Export History or Save Now.` | Readable, but without the structure the program expects |
 | `No matching categories were found in that file.` | Right form, but none of the nine category names |
 | `That file could not be opened:` | Windows refused to open it; the reason follows |
-| `Import canceled. Nothing changed.` | You cancelled, at either window. Nothing was altered. |
+| `Import canceled. Nothing changed.` | You answered **No**, or cancelled the file dialog. Nothing was altered. |
 
 **Common mistakes.** Expecting import to add to what is on screen — it replaces. Importing over unsaved work — export first.
 
@@ -493,8 +493,14 @@ Type a clock time into **First time** and another into **Second time**. The wind
 | `1413` | 14:13 |
 | `12:00 am` | midnight |
 | `12:00 pm` | noon |
+| `9am` | 9:00 in the morning |
+| `2pm` | 14:00 |
 
-Spaces and full stops are ignored, so `2.24 pm`, `2:24pm` and `2:24 p` all work.
+Spaces are ignored and a full stop works in place of the colon, so `2.24 pm`, `2:24pm` and `2:24 p` all work.
+
+**A whole hour** can be written the short way — `9am`, `2 pm`, `11 p.m.` — as long as you put `am` or `pm` on it. That marker is what makes it unambiguous. A bare `9` with nothing after it is **not** accepted, because nothing in it says morning or evening and the window will not guess.
+
+> **A full stop is a separator, not a decimal point.** `10.4` is **not** accepted, and this is deliberate. It looks like decimal time — four tenths of an hour — but in this window a full stop stands in for the colon, which would make it `10:4`, and minutes have to be two digits. Rather than guess, the window refuses it and says so. Write `10:24` for twenty-four minutes past ten. Up to version 1.11 it silently read `10.4` as `104`, and then as 1:04 in the morning.
 
 > **The am/pm rule.** A time already in 24-hour form ignores any `am` or `pm` written after it. `14:13 am` is 14:13, not an error. Only an hour of 1 to 12 can be changed by a suffix, because only those are ambiguous. An hour with no suffix is read exactly as written, so `2:24` is twenty-four minutes past two in the morning.
 
@@ -546,12 +552,15 @@ A problem with either box is reported under the Swap button, naming the box it a
 
 | Message | What it means |
 |---------|---------------|
-| `First time: Enter a time.` | The other box has a time in it but this one is empty |
 | `First time: Use a time like 10:47 am, 2:24 pm, or 14:13.` | The text is not a clock time at all |
 | `First time: The hour must be 0 to 23.` | The hour part is out of range |
 | `First time: The minutes must be 00 to 59.` | The minute part is out of range |
 
-The same four appear as `Second time: …` for the lower box. While both boxes are still empty the window says nothing. When a time is not readable, both answer boxes go blank rather than showing a stale figure.
+The same three appear as `Second time: …` for the lower box.
+
+An **empty** box is never reported as a problem. Filling in one box and not yet the other is how everybody starts, not a mistake, so the window simply stays quiet and leaves both answer boxes blank. Earlier printings of this manual listed a fourth message, `First time: Enter a time.`, for that situation; the window has never shown it.
+
+When a time is not readable, both answer boxes go blank rather than showing a stale figure.
 
 ## 12.8 What this window does not do
 
@@ -582,7 +591,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.11",
+  "version": "1.14",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -593,7 +602,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 }
 ```
 
-History is listed newest first. The expression is stored exactly as you typed it. When importing, the version and time stamp are ignored, which is why files from older versions still load.
+History is listed newest first. The expression is stored as you typed it, apart from a trailing `=` and any spaces at the very start or end, which are removed. When importing, the version and time stamp are ignored, which is why files from older versions still load.
 
 ## 13.4 Housekeeping
 
@@ -617,8 +626,11 @@ The program never deletes its own files. Each run leaves one session file behind
 | **Enter** | An expression box | Logs the current result to that card's history |
 | **=** | An expression box | Same as Enter; the `=` is then removed from the box |
 | **Ctrl+S** | Anywhere | Save Now |
-| **Tab** | Anywhere | Moves to the next box |
-| **Shift+Tab** | Anywhere | Moves to the previous box |
+| **Tab** | Anywhere | Moves to the next control |
+| **Shift+Tab** | Anywhere | Moves to the previous control |
+| **Enter** or **Space** | A summary chip | Jumps to that category's card |
+| **Enter** or **Space** | Clear | Empties that expression box |
+| **Enter** or **Space** | Clear history | Asks before clearing that card's history |
 | **Alt+F** | Main window | Opens the File menu |
 | **Alt+S** | Main window | Opens the Settings menu |
 | **Alt+T** | Main window | Opens the Tools menu |
@@ -631,6 +643,22 @@ The program never deletes its own files. Each run leaves one session file behind
 | **Alt+L** | Time Calculator | Clear history |
 
 With a menu open, pressing the underlined letter chooses that item. For example **Alt+F** then **N** is Save Now; **Alt+F** then **E** is Export History; **Alt+T** then **T** opens the Time Calculator.
+
+## 15.1 The order Tab moves in
+
+From version 1.13 everything in the main window can be reached with Tab. Before that, Clear, Clear history and the nine summary chips were reachable with the mouse only, and Tab visited just the two boxes on each card.
+
+Tab now follows the window from the top down, and wraps round to the beginning when it reaches the end:
+
+1. The **Autosave** switch, then **Save Now**.
+2. The **nine summary chips**, in the order they appear across the bar.
+3. Each **card** in turn, in grid order, and within a card: the expression box, **Clear**, **Clear history**, then the note box.
+
+That is 47 stops in all. **Shift+Tab** walks the same ring backwards.
+
+Whatever holds focus is drawn differently so you can see where you are: a chip and the Clear button take the same shading the mouse gives them when hovering, and Clear history turns darker. All three also draw a dotted outline.
+
+In the Time Calculator, Tab reaches the two time boxes, **Swap**, the two answer boxes, **Copy**, the history box, **Copy history**, **Clear history**, and **Close**. The two answer boxes and the history box cannot be typed into, but focus can rest there so their contents can be selected and copied with **Ctrl+C**. **Copy history** and **Clear history** are switched off while the history is empty, and Tab passes over them until something has been logged.
 
 **Alt+H** does two different things depending on which window is in front: the Help menu in the main window, Copy history in the Time Calculator. The two windows never have focus at the same time, so there is no clash in practice.
 
@@ -649,17 +677,21 @@ With a menu open, pressing the underlined letter chooses that item. For example 
 | `Exported at h:mm` | Export History wrote your chosen file |
 | `Imported <file name>` | That file was read into the window |
 
+The time of day in those three is written the way **your** Windows settings write it: `2:30 PM` on a machine set to a 12-hour clock, `14:30` on one set to 24-hour. Everything else in the program, every calculation and every saved file, ignores your regional settings on purpose, so a machine that writes numbers with a comma still reads `4.6` as four hours and six tenths. The clock in the status line is the one deliberate exception, because that is the one place where what you expect is your own format.
+
 ## 16.2 The message line
 
 The line under the status shows the outcome of the last file action — which file was written, how many categories were imported, or why something failed. Failure messages appear in red and include the reason reported by Windows.
 
 ## 16.3 Boxes that ask a question
 
+All three of the first confirmations below now answer **No** by default, so pressing Enter out of habit never destroys anything. Two of them used to answer **OK** by default; that was corrected in the December 2026 audit, because the import — the most destructive thing the program does — is reached straight out of a file dialog that you dismiss with Enter.
+
 | When | Question | Your choices |
 |------|----------|--------------|
-| Clearing a card's history | `Clear the <category> history?` | **OK** empties it, **Cancel** leaves it |
+| Clearing a card's history | `Clear the <category> history?` | **Yes** empties it, **No** leaves it. **No** is the default. |
 | Clearing the Time Calculator history | `Clear the time calculator history?` | **Yes** empties it, **No** leaves it. **No** is the default. |
-| Importing a file | `Import <file>? This replaces the history and notes for <n> categories in this window.` | **OK** imports, **Cancel** stops |
+| Importing a file | `Import <file>? This replaces the history and notes for <n> categories in this window.` | **Yes** imports, **No** stops. **No** is the default. |
 | Closing with unsaved work, autosave off | `Save your changes before closing?` | **Yes** saves and closes, **No** closes without saving, **Cancel** stays open |
 | Closing with autosave on and the save failing | `Autosave could not save your changes: … Close anyway and lose them?` | **Yes** closes and loses them, **No** stays open |
 
@@ -898,7 +930,7 @@ No. Export the file and print it from another program if you need paper.
 | Calculate | Type into any card's expression box |
 | Log a result | **Enter**, or type `=` |
 | Clear the box | **Clear** button on the card |
-| Empty a history | **Clear history** link, then OK |
+| Empty a history | **Clear history** link, then **Yes** |
 | Save | **Ctrl+S**, or the **Save Now** button |
 | Keep a copy elsewhere | **File → Export History** |
 | Get work back | **File → Import History** |
@@ -959,13 +991,15 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.11 program on 6 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.11`, and the About window in Figure 7 reads `Version 1.11`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.14 program on 7 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.14`, and the About window in Figure 7 reads `Version 1.14`, which is how to confirm a screenshot matches the program you are running.
+
+Version 1.14 changed no behaviour, so the figures were also used to prove it. Each one was compared with its version 1.13 predecessor pixel by pixel. The summary bar and the single card came out byte for byte identical, the header differed by 59 pixels out of 154,980 — the `3` of `v1.13` becoming a `4` — and in every other figure the differences lie only in the title bar and the version line. Nothing the program draws moved.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.11. The second list was checked against version 1.11 itself.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.14. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all.
 
 **Carried forward from version 1.10:**
 
@@ -978,7 +1012,7 @@ The first list was checked against version 1.10 and the code behind it is unchan
 - Autosave on and off, and the difference it makes when closing
 - Autosave at startup ON and OFF, and the settings file written each time
 - Export through the Save As window, and the exported file read back
-- Import including the confirmation, the Cancel path, the OK path, untouched categories left alone, and an older version 1.5 style file
+- Import including the confirmation, the No path, the Yes path, untouched categories left alone, and an older version 1.5 style file
 - All four question boxes, including the autosave-failure prompt, produced by locking the file
 - Two copies running at once keeping separate session files
 - Both Help windows, read and closed
@@ -999,7 +1033,44 @@ The first list was checked against version 1.10 and the code behind it is unchan
 - **Clear history**, its confirmation, and **No** being the default
 - **Close**, and reopening from the menu
 - Every control staying inside the window at its starting size, enlarged, and made wide and short
-- The automated suite, 1494 checks, passing with no failures
+
+**Checked against version 1.12:**
+
+Version 1.12 is the result of an independent line-by-line audit of the whole program. Forty-two faults were found and forty repaired. These are the repairs confirmed by running something, rather than by reading the code:
+
+- `10.4` in the Time Calculator being **refused** with a message, where it used to be read silently as 1:04 in the morning
+- `2.24 pm` still read as 14:24, so the full stop still works as a separator
+- `9am`, `2 pm`, `11 p.m.` and `12am` accepted, and a bare `9` still refused
+- `2:00 pm` less `12:00 pm` still giving `2:00` and `2.0`, and `5:13 pm` still bucketing to `5.2`
+- An error message in the Time Calculator appearing in the warn colour after a **Copy**, where it used to stay green
+- **File → Open Autosave Folder** actually run for the first time: the folder was created, File Explorer opened, and no error was reported
+- Every control in the Time Calculator, the reference table and About measured at the starting size, at the minimum size and enlarged, with nothing outside the window and every edge keeping its intended margin
+- The window refusing to be dragged below its minimum size, with that minimum now computed from the real window frame rather than a guess
+- The Help windows no longer creating new fonts each time they open
+- Both build scripts building the program, building the tests and running them from any folder
+- The automated suite, 1542 checks, passing with no failures
+
+Some of the forty repairs could not be made to fail on this machine and so were confirmed by inspection rather than by running: a disk filling up partway through a save, two copies of the program writing the settings file within milliseconds of each other, a machine whose regional settings have no AM/PM marker, and a display reporting no primary screen. These are listed as such in the audit report rather than claimed as tested.
+
+**Checked against version 1.13:**
+
+Version 1.13 makes everything in both windows reachable with Tab. These were confirmed by running the program and by automated checks, not by reading the code:
+
+- The main window's tab ring, walked end to end: 47 stops, in the order Autosave, Save Now, the nine chips, then each card as expression box, Clear, Clear history, note box. The ring was walked with the same method the Tab key itself uses, so it is the program's own answer and not a second opinion about it.
+- **Enter** and **Space** activating a summary chip, Clear, and Clear history.
+- Clear emptying its box from the keyboard and handing focus back to the box.
+- The focus highlight actually being drawn, confirmed by photographing each of the three controls focused and unfocused and comparing the two pictures pixel by pixel.
+- The Time Calculator's ring growing from 8 stops to 10 once a calculation is logged, as **Copy history** and **Clear history** stop being switched off.
+- The automated suite, now 1560 checks, passing with no failures on both build scripts.
+
+**Checked against version 1.14:**
+
+Version 1.14 is an internal clean-up. It removes duplicated code, deletes a folder of backup copies that version control already held, and repairs two build scripts that failed outside a plain Command Prompt. No feature, message, file or window changed. That claim was checked rather than asserted:
+
+- The automated suite, 1560 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
+- Every figure in this manual recaptured from the version 1.14 program and compared with its version 1.13 predecessor pixel by pixel, as section 25.2 describes.
+- `build_windows_nosdk.bat` finishing with exit code 0. It had been exiting 1 on a `goto` for want of CRLF line endings, after the tests had already passed, so the failure was in the script and never in the program.
+- `build_windows.bat` finishing in seconds when run from a POSIX shell. It had been calling `find` by bare name, which picked up the one inside Git for Windows and walked the whole C: drive; it now calls the one in System32 by full path.
 
 ## 25.4 Partly verified
 
@@ -1009,8 +1080,9 @@ The first list was checked against version 1.10 and the code behind it is unchan
 ## 25.5 Not verified
 
 - **The two-minute autosave timer actually firing.** Autosave was confirmed through the saving code it shares with Save Now, and through closing behaviour, but no test waited two minutes for a timed save.
-- **File → Open Autosave Folder.** The command exists and is wired to open the folder in File Explorer, but it was not run during this documentation pass.
 - **Disk-full conditions, and network or removable drives.**
+
+*File → Open Autosave Folder was on this list until version 1.12. It has now been run.*
 
 ## 25.6 Known limitations
 

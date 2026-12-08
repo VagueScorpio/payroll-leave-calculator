@@ -2,7 +2,7 @@
 
   <!--
     Decimal Time Calculator - C# edition (Windows, WinForms)
-    Version: 1.13
+    Version: 1.14
     File: DecimalTimeCalculator.csproj
 
     Targets .NET Framework 4.8, which is already on every Windows 10 and 11
@@ -28,7 +28,7 @@
     -->
     <LangVersion>5</LangVersion>
     <RootNamespace>DecimalTimeCalculator</RootNamespace>
-    <AssemblyName>DecimalTimeCalculator-v1.13</AssemblyName>
+    <AssemblyName>DecimalTimeCalculator-v1.14</AssemblyName>
     <Platforms>AnyCPU</Platforms>
 
     <!-- Compile items are listed by hand below, so the tests folder next to
@@ -43,9 +43,9 @@
     <Product>Decimal Time Calculator</Product>
     <AssemblyTitle>Decimal Time Calculator</AssemblyTitle>
     <Description>Leave-tracking calculator for decimal time. C# edition.</Description>
-    <Version>1.13.0</Version>
-    <AssemblyVersion>1.13.0.0</AssemblyVersion>
-    <FileVersion>1.13.0.0</FileVersion>
+    <Version>1.14.0</Version>
+    <AssemblyVersion>1.14.0.0</AssemblyVersion>
+    <FileVersion>1.14.0.0</FileVersion>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 

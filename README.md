@@ -4,7 +4,7 @@ A leave-tracking calculator for payroll work. It keeps a running total, a
 history and a note for each of nine leave categories, and it does its maths in
 decimal hours rather than hours and minutes.
 
-Current version: **v1.13**. Windows, single `.exe`, nothing to install.
+Current version: **v1.14**. Windows, single `.exe`, nothing to install.
 
 ## Decimal time
 
@@ -73,11 +73,9 @@ That builds the `.exe` into `C-Sharp/build/` and then runs the parity tests,
 which check this edition against the v1.5 reference engine over 469 committed
 cases. It stops with a clear message if the SDK is missing.
 
-`build_windows_nosdk.bat` does the same using the `csc.exe` that ships inside
-Windows itself, so it needs nothing installed at all. That works only because
-the source avoids any syntax newer than C# 5; the day someone adds string
-interpolation or `?.`, it starts failing while `build_windows.bat` keeps
-working.
+`build_windows_nosdk.bat` does the same with the `csc.exe` that ships inside
+Windows itself, for a machine with no SDK at all. See
+[`C-Sharp/README.md`](C-Sharp/README.md) for what that one can and cannot do.
 
 To run the parity tests on their own:
 
@@ -90,9 +88,10 @@ dotnet run --project C-Sharp/tests/ParityTests.csproj -c Release
 ```
 CLAUDE.md                              project rules and the full feature spec
 memory.md                              current state, decisions, open questions
+LESSONS.md                             traps this project has already fallen into
 skills.md                              index of the Claude Code skills
 DecimalTimeCalculator-CHANGELOG.txt    one rolling changelog, newest first
-DecimalTimeCalculator-Manual-v1.13.*   user manual, Word and Markdown
+DecimalTimeCalculator-Manual-v1.14.*   user manual, Word and Markdown
 manual-figures/                        screenshots used by the manual
 reference/                             read-only originals, never edited
 C-Sharp/ Rust/ Python/                 one folder per edition
@@ -109,7 +108,7 @@ desktop app at v1.6, and was rewritten for Windows in C# at v1.7. Versions
 v1.8 to v1.10 were the move into this repo: the C# edition rewritten from the
 v1.5 engine and the spec, reworked for layout, then audited twice and hardened.
 
-The version series runs 1.8, 1.9, 1.10, 1.11, 1.12, 1.13 — a two-digit minor, not 2.0.
+The version series runs 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14 — a two-digit minor, not 2.0.
 Note that File Explorer sorts `v1.10` before `v1.9` as text, so the newest
 build may not be last in a folder listing.
 

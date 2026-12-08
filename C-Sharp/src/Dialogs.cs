@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/Dialogs.cs
 //
 // The two windows under the Help menu: the minute-to-decimal reference table
@@ -147,17 +146,6 @@ namespace DecimalTimeCalculator
 
     internal sealed class AboutForm : Form
     {
-        /// <summary>
-        /// Adds a paragraph at the given position, sized to the height its text
-        /// actually needs at that width, and returns that height so the caller
-        /// can place the next one under it.
-        /// </summary>
-        private static int AddLine(Form host, string text, Font font, Color color,
-                                   int x, int y, int width)
-        {
-            return DialogLayout.AddLine(host, text, font, color, x, y, width);
-        }
-
         public AboutForm()
         {
             Text = "About " + AppInfo.AppName;
@@ -177,24 +165,29 @@ namespace DecimalTimeCalculator
             const int TextWidth = 348;
             int y = Pad;
 
-            y += AddLine(this, AppInfo.AppName, Theme.SansBold(15), Categories.Ink, Pad, y, TextWidth);
+            y += DialogLayout.AddLine(
+                this, AppInfo.AppName,
+                Theme.SansBold(15), Categories.Ink, Pad, y, TextWidth);
             y += 2;
-            y += AddLine(this, "Version " + AppInfo.AppVersion + "  ·  " + AppInfo.Edition,
-                         Theme.Mono(12.5), Categories.InkSoft, Pad, y, TextWidth);
+            y += DialogLayout.AddLine(
+                this, "Version " + AppInfo.AppVersion + "  ·  " + AppInfo.Edition,
+                Theme.Mono(12.5), Categories.InkSoft, Pad, y, TextWidth);
             y += 10;
 
-            y += AddLine(this,
-                         "A leave-tracking calculator for decimal time, where a tenth of an "
-                         + "hour is one 6-minute block. Times are added and subtracted with "
-                         + "+ and −. A plain number after × or ÷ multiplies or divides. The "
-                         + "maths runs left to right, with no operator precedence.",
-                         Theme.Sans(12.5), Categories.Ink, Pad, y, TextWidth);
+            y += DialogLayout.AddLine(
+                this,
+                "A leave-tracking calculator for decimal time, where a tenth of an "
+                + "hour is one 6-minute block. Times are added and subtracted with "
+                + "+ and −. A plain number after × or ÷ multiplies or divides. The "
+                + "maths runs left to right, with no operator precedence.",
+                Theme.Sans(12.5), Categories.Ink, Pad, y, TextWidth);
             y += 10;
 
-            y += AddLine(this,
-                         "Files are saved next to the program, in the folder\n"
-                         + "Time Calculator Autosaves.",
-                         Theme.Sans(12.5), Categories.InkSoft, Pad, y, TextWidth);
+            y += DialogLayout.AddLine(
+                this,
+                "Files are saved next to the program, in the folder\n"
+                + "Time Calculator Autosaves.",
+                Theme.Sans(12.5), Categories.InkSoft, Pad, y, TextWidth);
             y += 14;
 
             Button close = new Button

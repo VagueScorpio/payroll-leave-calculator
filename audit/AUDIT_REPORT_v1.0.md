@@ -1673,7 +1673,7 @@ is not reliable without carriage returns.
 every label was plainly present in the file.
 
 **Evidence, including that this is not my doing.** `od -c` showed LF only. The
-copies taken into `audit/backup/` *before* any edit have the same endings, and
+copies taken *before* any edit have the same endings, and
 `git ls-files --eol` reports `i/lf w/lf` for both files, so they were committed
 that way. My first hypothesis — that LF breaks `goto` outright — was **wrong**:
 `build_windows.bat` ran to exit 0 with identical endings. The failure is
@@ -1939,6 +1939,15 @@ the full test suite re-run after every code change.
 Every file was copied to `audit/backup/` before its first modification. Nothing
 was committed.
 
+> **Where those copies are now.** `audit/backup/` was removed on 2026-12-07.
+> All 26 files in it were byte-for-byte identical to what git already holds at
+> commit `6a092bd`, the commit this audit started from, so the folder was a
+> second copy of something version control exists to keep. To read any file as
+> it stood before this audit, run `git show 6a092bd:<path>` — for example
+> `git show 6a092bd:C-Sharp/src/MainForm.cs`. Every claim in this report that
+> rests on those copies was checked against that commit before they were
+> deleted.
+
 ## 9.1 Outcome
 
 | Outcome | Count | Findings |
@@ -2016,7 +2025,7 @@ working directory.
   line stayed empty. The manual listed this as one of two commands never
   executed; it can now list one.
 - **F-041 and F-042.** Both found by running the build scripts rather than
-  reading them, and both shown to pre-date this work — `audit/backup/` copies
+  reading them, and both shown to pre-date this work — the pre-change copies
   and `git ls-files --eol` prove the line endings were already LF in the commit.
 
 ## 9.5 Two things Stephen had to decide — both now decided

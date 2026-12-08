@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/Categories.cs
 //
 // The nine categories, their colours, and the shade maths.
@@ -8,8 +7,8 @@
 // is no CSS here, so Shades does the same blending in code and hands the form a
 // small bag of ready-made Colors. The percentages match the reference exactly.
 
-using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace DecimalTimeCalculator
 {
@@ -39,39 +38,55 @@ namespace DecimalTimeCalculator
 
     internal static class Categories
     {
-        /// <summary>
-        /// Order matters. It is the order the cards and chips appear in.
-        ///
-        /// Set by Stephen on 2026-12-06, and read as rows of the four-column
-        /// grid: Vacation, HIL, CTO, SLS across the top, then Misc, SLF, LWOP
-        /// with Wellness filling the second row, and Bereavement last. The
-        /// grid reflows to 3, 2 or 1 column on a narrower window, so the rows
-        /// only line up this way at the full four columns.
-        /// </summary>
-        public static readonly string[] Names =
+        /// <summary>One category: its name and the colour its card is drawn in.</summary>
+        private struct Category
         {
-            "Vacation", "HIL", "CTO", "SLS",
-            "Misc", "SLF", "LWOP", "Wellness",
-            "Bereavement"
+            public readonly string Name;
+            public readonly Color Color;
+
+            public Category(string name, int rgb)
+            {
+                Name = name;
+                Color = FromHex(rgb);
+            }
+        }
+
+        /// <summary>
+        /// The nine categories, in the order the cards and chips appear in.
+        ///
+        /// Order matters. It was set by Stephen on 2026-12-06, and reads as
+        /// rows of the four-column grid: Vacation, HIL, CTO, SLS across the
+        /// top, then Misc, SLF, LWOP with Wellness filling the second row, and
+        /// Bereavement last. The grid reflows to 3, 2 or 1 column on a
+        /// narrower window, so the rows only line up this way at the full four
+        /// columns.
+        ///
+        /// Name and colour used to be kept apart, in an ordered array and an
+        /// unordered dictionary, and the dictionary's rows ran in a different
+        /// order from the array's - which reads as though the display order
+        /// were something else. One list now, in the order that counts, so a
+        /// category cannot be in one place and not the other.
+        ///
+        /// Every colour is dark enough for white header text. Red is
+        /// deliberately absent: red means a negative total.
+        /// </summary>
+        private static readonly Category[] All =
+        {
+            new Category("Vacation",    0x2b6cb0),  // blue
+            new Category("HIL",         0x6b46c1),  // purple
+            new Category("CTO",         0x2f6b4f),  // forest green
+            new Category("SLS",         0xb4501b),  // orange
+            new Category("Misc",        0x5f7a14),  // olive
+            new Category("SLF",         0xb02e75),  // magenta
+            new Category("LWOP",        0x4a5568),  // slate
+            new Category("Wellness",    0x0b7a7c),  // teal
+            new Category("Bereavement", 0x7b5a3c)   // brown
         };
 
-        public const int MaxHistory = 10;
+        /// <summary>The nine names, in that same order.</summary>
+        public static readonly string[] Names = All.Select(c => c.Name).ToArray();
 
-        // One colour per category. All are dark enough for white header text.
-        // Red is deliberately absent: red means a negative total.
-        private static readonly Dictionary<string, Color> Palette =
-            new Dictionary<string, Color>
-            {
-                { "Vacation",    FromHex(0x2b6cb0) },  // blue
-                { "HIL",         FromHex(0x6b46c1) },  // purple
-                { "SLS",         FromHex(0xb4501b) },  // orange
-                { "SLF",         FromHex(0xb02e75) },  // magenta
-                { "CTO",         FromHex(0x2f6b4f) },  // forest green
-                { "LWOP",        FromHex(0x4a5568) },  // slate
-                { "Wellness",    FromHex(0x0b7a7c) },  // teal
-                { "Bereavement", FromHex(0x7b5a3c) },  // brown
-                { "Misc",        FromHex(0x5f7a14) }   // olive
-            };
+        public const int MaxHistory = 10;
 
         // ---- Base palette, shared by every card (the :root block in the CSS) ----
 
@@ -101,8 +116,14 @@ namespace DecimalTimeCalculator
 
         public static Color ColorFor(string name)
         {
-            Color c;
-            return Palette.TryGetValue(name, out c) ? c : Accent;
+            for (int i = 0; i < All.Length; i++)
+            {
+                if (All[i].Name == name) return All[i].Color;
+            }
+
+            // A name this edition does not know is not an error - an imported
+            // file can carry one - so the accent colour stands in for it.
+            return Accent;
         }
 
         /// <summary>Builds the six shades for one category.</summary>
@@ -123,8 +144,11 @@ namespace DecimalTimeCalculator
         /// <summary>
         /// Moves a colour toward a target value (0 for black, 255 for white) by
         /// an amount from 0 to 1. Same rounding as the reference blend().
+        ///
+        /// Private: ShadesFor is the only caller, and the six shades it builds
+        /// are the only blends the program is meant to draw with.
         /// </summary>
-        public static Color Blend(Color color, int target, double amount)
+        private static Color Blend(Color color, int target, double amount)
         {
             return Color.FromArgb(
                 Channel(color.R, target, amount),

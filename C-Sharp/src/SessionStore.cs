@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/SessionStore.cs
 //
 // The data behind the nine cards, plus everything that touches the disk:
@@ -10,7 +9,7 @@
 //
 //   {
 //     "app": "Decimal Time Calculator",
-//     "version": "1.13",
+//     "version": "1.14",
 //     "exportedAt": "2026-10-04T12:34:56.789Z",
 //     "data": {
 //       "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text" }
@@ -83,11 +82,6 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
-        /// One autosave file per session. The name is stamped when the app opens
-        /// and the same file is overwritten for the rest of the session, so a
-        /// day of work leaves one file per run rather than hundreds.
-        /// </summary>
-        /// <summary>
         /// The id of this running copy of the program. Read once: every call to
         /// Process.GetCurrentProcess allocates an object that needs disposing,
         /// and the answer cannot change while we are running.
@@ -105,6 +99,10 @@ namespace DecimalTimeCalculator
         /// <summary>
         /// The session file name, including the process id of the copy that
         /// owns it.
+        ///
+        /// One file per session: the name is stamped when the app opens and the
+        /// same file is overwritten for the rest of the session, so a day of
+        /// work leaves one file per run rather than hundreds.
         ///
         /// The id is there because the timestamp alone is only accurate to the
         /// second. Two copies of the program opened within the same second
@@ -232,16 +230,8 @@ namespace DecimalTimeCalculator
                 {
                     File.Replace(temp, path, null);
                 }
-                catch (PlatformNotSupportedException)
-                {
-                    File.Delete(path);
-                    File.Move(temp, path);
-                }
-                catch (IOException)
-                {
-                    File.Delete(path);
-                    File.Move(temp, path);
-                }
+                catch (PlatformNotSupportedException) { DeleteThenMove(temp, path); }
+                catch (IOException) { DeleteThenMove(temp, path); }
             }
             catch
             {
@@ -253,6 +243,18 @@ namespace DecimalTimeCalculator
                 catch (Exception) { }
                 throw;
             }
+        }
+
+        /// <summary>
+        /// The fallback for a file system that has no File.Replace: take the
+        /// old file away, then move the new one into place. Both catch blocks
+        /// above need it, and C# 5 has no multi-type catch to let one block
+        /// serve both.
+        /// </summary>
+        private static void DeleteThenMove(string temp, string path)
+        {
+            File.Delete(path);
+            File.Move(temp, path);
         }
 
         // ---- Reading ----
@@ -291,7 +293,7 @@ namespace DecimalTimeCalculator
                 if (block == null) continue;
 
                 CategoryState cat = new CategoryState();
-                cat.History = CleanHistory(SimpleJson.AsArray(SimpleJson.Get(block, "history")));
+                cat.History = CleanHistory(SimpleJson.Get(block, "history") as List<object>);
 
                 string note = SimpleJson.AsString(SimpleJson.Get(block, "note"));
                 cat.Note = note ?? string.Empty;

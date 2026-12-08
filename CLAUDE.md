@@ -3,6 +3,7 @@
 Setup doc version: v1.2
 
 @memory.md
+@LESSONS.md
 
 ## What this project is
 
@@ -55,6 +56,7 @@ commands and build scripts.
 Payroll-Leave-Calculator\  repo root
   CLAUDE.md               this file
   memory.md               project state, decisions, open questions, session log
+  LESSONS.md              traps this project has already fallen into
   skills.md               human-readable index of the skills below
   .claude/skills/         Claude Code skills (port-feature, parity-test,
                           release, new-language)
@@ -286,3 +288,9 @@ Notes:
 Update memory.md: current state, decisions made, open questions, and a short
 session log entry. Keep it under about 300 lines; roll old log entries into a
 dated summary.
+
+A lesson learned the hard way goes in `LESSONS.md`, not memory.md. memory.md
+is the moving state and has a size limit; a trap this project has fallen into
+is permanent reference and does not expire. The lessons lived in memory.md
+until 2026-12-07, by which point they were most of the file and it was nearly
+twice its own limit.

@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/TimeMath.cs
 //
 // The math engine, ported line by line from reference/time_calculator-v1.5.html.

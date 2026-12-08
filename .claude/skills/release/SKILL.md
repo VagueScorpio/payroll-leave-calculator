@@ -16,7 +16,8 @@ description: Ship a new version of the Decimal Time Calculator. Bumps the shared
    the historical mentions of v1.4, v1.5 and v1.7 in comments and test
    fixtures: those refer to real older files, not to this release.
 3. Update every version location in every edition:
-   - top-of-file comment (Version and File lines)
+   - NOT the source files' top-of-file comments: they carry no Version line.
+     `AppInfo.AppVersion` is the only version literal in the C# sources.
    - `APP_VERSION` constant (this is the one that was missed in v1.5)
    - window title and About dialog
    - source file name where the edition uses versioned names

@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/TimeCalculatorForm.cs
 //
 // The Tools > Time Calculator window. Two clock times in, the gap between them
@@ -31,6 +30,21 @@ namespace DecimalTimeCalculator
         // scratch log rather than a record, so it holds more before it starts
         // dropping the oldest.
         private const int MaxHistory = 50;
+
+        // The messages this window shows of its own, named rather than typed
+        // out where they are used.
+        //
+        // Each is needed TWICE: once where it is shown, and once in
+        // LongestMessageHeight, which measures the longest of them to size the
+        // message label. They were written out in both places, so rewording
+        // one of them in the obvious place would have left the label measured
+        // for text it no longer shows - which is exactly how this app has lost
+        // the last line of a label four times.
+        private const string MsgCopied = "Copied.";
+        private const string MsgClipboardBusy =
+            "Could not copy. Another program is holding the clipboard.";
+        private const string MsgNoHistory = "There is no history to copy yet.";
+        private const string MsgNoDecimal = "There is no decimal value to copy yet.";
 
         private readonly PlaceholderTextBox _firstBox;
         private readonly PlaceholderTextBox _secondBox;
@@ -84,15 +98,8 @@ namespace DecimalTimeCalculator
             Hold(Wrap(_secondBox, Pad, y, inner));
             y += 26 + 8;
 
-            Button swap = new Button
-            {
-                Text = "S&wap the two times",
-                Font = Theme.Sans(12.5),
-                Bounds = new Rectangle(Pad, y, 150, 26),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left
-            };
-            swap.Click += SwapClicked;
-            Hold(swap);
+            AddButton("S&wap the two times", new Rectangle(Pad, y, 150, 26),
+                      AnchorStyles.Top | AnchorStyles.Left, SwapClicked);
             y += 26 + 10;
 
             // MEASURED, not given a fixed height. The comment here used to say
@@ -130,15 +137,9 @@ namespace DecimalTimeCalculator
             int copyWidth = 64;
             _decimalBox = MakeReadOnlyBox();
             Hold(Wrap(_decimalBox, Pad, y, inner - copyWidth - 6));
-            _copyDecimal = new Button
-            {
-                Text = "&Copy",
-                Font = Theme.Sans(12.5),
-                Bounds = new Rectangle(Pad + inner - copyWidth, y, copyWidth, 26),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-            _copyDecimal.Click += CopyDecimalClicked;
-            Hold(_copyDecimal);
+            _copyDecimal = AddButton("&Copy",
+                      new Rectangle(Pad + inner - copyWidth, y, copyWidth, 26),
+                      AnchorStyles.Top | AnchorStyles.Right, CopyDecimalClicked);
             y += 26 + 12;
 
             y += AddSectionLabel("History", Pad, y, inner);
@@ -188,35 +189,14 @@ namespace DecimalTimeCalculator
             Hold(historyBorder);
             y += 120 + 8;
 
-            _copyHistory = new Button
-            {
-                Text = "Copy &history",
-                Font = Theme.Sans(12.5),
-                Bounds = new Rectangle(Pad, y, 104, 26),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
-            };
-            _copyHistory.Click += CopyHistoryClicked;
-            Hold(_copyHistory);
+            _copyHistory = AddButton("Copy &history", new Rectangle(Pad, y, 104, 26),
+                      AnchorStyles.Bottom | AnchorStyles.Left, CopyHistoryClicked);
 
-            _clearHistory = new Button
-            {
-                Text = "C&lear history",
-                Font = Theme.Sans(12.5),
-                Bounds = new Rectangle(Pad + 110, y, 104, 26),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
-            };
-            _clearHistory.Click += ClearHistoryClicked;
-            Hold(_clearHistory);
+            _clearHistory = AddButton("C&lear history", new Rectangle(Pad + 110, y, 104, 26),
+                      AnchorStyles.Bottom | AnchorStyles.Left, ClearHistoryClicked);
 
-            Button close = new Button
-            {
-                Text = "Close",
-                Font = Theme.Sans(12.5),
-                Bounds = new Rectangle(Pad + inner - 72, y, 72, 26),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right
-            };
-            close.Click += CloseClicked;
-            Hold(close);
+            AddButton("Close", new Rectangle(Pad + inner - 72, y, 72, 26),
+                      AnchorStyles.Bottom | AnchorStyles.Right, CloseClicked);
 
             y += 26 + Pad;
 
@@ -287,6 +267,28 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             });
             return 18;
+        }
+
+        /// <summary>
+        /// Builds one of this window's buttons and queues it. All five differ
+        /// only in their text, their rectangle, their anchor and what they do;
+        /// everything else about a button here is the same, so it is settled in
+        /// one place. The button is returned for the three the form keeps a
+        /// field for.
+        /// </summary>
+        private Button AddButton(string text, Rectangle bounds, AnchorStyles anchor,
+                                 EventHandler onClick)
+        {
+            Button button = new Button
+            {
+                Text = text,
+                Font = Theme.Sans(12.5),
+                Bounds = bounds,
+                Anchor = anchor
+            };
+            button.Click += onClick;
+            Hold(button);
+            return button;
         }
 
         /// <summary>
@@ -492,7 +494,7 @@ namespace DecimalTimeCalculator
 
         private void CopyDecimalClicked(object sender, EventArgs e)
         {
-            CopyToClipboard(_decimalBox.Text, "There is no decimal value to copy yet.");
+            CopyToClipboard(_decimalBox.Text, MsgNoDecimal);
         }
 
         private void CopyHistoryClicked(object sender, EventArgs e)
@@ -505,14 +507,14 @@ namespace DecimalTimeCalculator
                 // net rather than deleted as dead code: if the Enabled
                 // bookkeeping is ever broken, a plain message is a far better
                 // outcome than a button that silently does nothing.
-                ShowMessage("There is no history to copy yet.", false);
+                ShowMessage(MsgNoHistory, false);
                 return;
             }
 
             StringBuilder all = new StringBuilder();
             foreach (string line in _history) all.AppendLine(line);
 
-            CopyToClipboard(all.ToString(), "There is no history to copy yet.");
+            CopyToClipboard(all.ToString(), MsgNoHistory);
         }
 
         /// <summary>
@@ -531,11 +533,11 @@ namespace DecimalTimeCalculator
             try
             {
                 Clipboard.SetText(text);
-                ShowMessage("Copied.", true);
+                ShowMessage(MsgCopied, true);
             }
             catch (Exception)
             {
-                ShowMessage("Could not copy. Another program is holding the clipboard.", false);
+                ShowMessage(MsgClipboardBusy, false);
             }
         }
 
@@ -557,10 +559,10 @@ namespace DecimalTimeCalculator
                 "First time: " + ClockTime.ErrEmpty,
                 "First time: " + ClockTime.ErrHour,
                 "First time: " + ClockTime.ErrMinute,
-                "Copied.",
-                "Could not copy. Another program is holding the clipboard.",
-                "There is no history to copy yet.",
-                "There is no decimal value to copy yet."
+                MsgCopied,
+                MsgClipboardBusy,
+                MsgNoHistory,
+                MsgNoDecimal
             };
 
             int tallest = 0;

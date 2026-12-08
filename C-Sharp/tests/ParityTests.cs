@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: tests/ParityTests.cs
 //
 // Checks the C# engine against the values the reference HTML engine produced,
@@ -13,9 +12,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Text;
+using System.Windows.Forms;
 
 namespace DecimalTimeCalculator.Tests
 {
@@ -67,13 +69,13 @@ namespace DecimalTimeCalculator.Tests
         /// </summary>
         private static void RunPlaceholderBoxCases()
         {
-            using (System.Windows.Forms.Form host = new System.Windows.Forms.Form())
+            using (Form host = new Form())
             {
                 PlaceholderTextBox box = new PlaceholderTextBox
                 {
                     PlaceholderText = "4.7 + 3.2 + 4.5",
-                    NormalColor = System.Drawing.Color.Black,
-                    PlaceholderColor = System.Drawing.Color.Gray
+                    NormalColor = Color.Black,
+                    PlaceholderColor = Color.Gray
                 };
                 host.Controls.Add(box);
 
@@ -85,8 +87,8 @@ namespace DecimalTimeCalculator.Tests
                 // the guard against the 2026-10-05 placeholder defect coming
                 // back - passed no matter what the control did. ShowInTaskbar
                 // off and a far-off position keep it from flickering into view.
-                host.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-                host.Location = new System.Drawing.Point(-30000, -30000);
+                host.StartPosition = FormStartPosition.Manual;
+                host.Location = new Point(-30000, -30000);
                 host.ShowInTaskbar = false;
                 host.Show();
                 box.CreateControl();
@@ -122,7 +124,7 @@ namespace DecimalTimeCalculator.Tests
                 PlaceholderTextBox second = new PlaceholderTextBox
                 {
                     PlaceholderText = "4.7 + 3.2 + 4.5",
-                    NormalColor = System.Drawing.Color.Black
+                    NormalColor = Color.Black
                 };
                 host.Controls.Add(second);
                 second.CreateControl();
@@ -147,23 +149,21 @@ namespace DecimalTimeCalculator.Tests
         /// protected, so there is no way in from here but reflection; it is the
         /// same method a real key press arrives at, so what it proves is real.
         /// </summary>
-        private static void RaiseKeyDown(System.Windows.Forms.Control c,
-                                         System.Windows.Forms.Keys key)
+        private static void RaiseKeyDown(Control c, Keys key)
         {
-            System.Reflection.MethodInfo method = null;
+            MethodInfo method = null;
             Type t = c.GetType();
             while (t != null && method == null)
             {
                 method = t.GetMethod("OnKeyDown",
-                    System.Reflection.BindingFlags.Instance
-                        | System.Reflection.BindingFlags.NonPublic,
+                    BindingFlags.Instance | BindingFlags.NonPublic,
                     null,
-                    new Type[] { typeof(System.Windows.Forms.KeyEventArgs) },
+                    new Type[] { typeof(KeyEventArgs) },
                     null);
                 t = t.BaseType;
             }
             if (method == null) throw new Exception("no OnKeyDown on " + c.GetType().Name);
-            method.Invoke(c, new object[] { new System.Windows.Forms.KeyEventArgs(key) });
+            method.Invoke(c, new object[] { new KeyEventArgs(key) });
         }
 
         /// <summary>
@@ -178,25 +178,22 @@ namespace DecimalTimeCalculator.Tests
         /// </summary>
         private static void RunKeyboardReachCases()
         {
-            using (System.Windows.Forms.Form host = new System.Windows.Forms.Form())
+            using (Form host = new Form())
             {
-                host.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-                host.Location = new System.Drawing.Point(-30000, -30000);
+                host.StartPosition = FormStartPosition.Manual;
+                host.Location = new Point(-30000, -30000);
                 host.ShowInTaskbar = false;
                 host.Show();
 
                 // ---- Clear history, a LinkText ----
 
                 LinkText link = new LinkText(
-                    "Clear history",
-                    System.Drawing.Color.Black,
-                    System.Drawing.Color.Blue,
-                    host.Font);
+                    "Clear history", Color.Black, Color.Blue, host.Font);
                 host.Controls.Add(link);
                 link.CreateControl();
 
                 Check(link.TabStop, "a LinkText should be in the tab order");
-                Check(link.AccessibleRole == System.Windows.Forms.AccessibleRole.PushButton,
+                Check(link.AccessibleRole == AccessibleRole.PushButton,
                       "a LinkText should report itself as a button");
 
                 // CanSelect, not CanFocus, is the property Tab goes by, and it
@@ -214,10 +211,7 @@ namespace DecimalTimeCalculator.Tests
                 // The contrast that proves the line above is about this control
                 // and not about the host: an ordinary Label in the same form is
                 // still not selectable, so Tab still skips it.
-                System.Windows.Forms.Label plain = new System.Windows.Forms.Label
-                {
-                    Text = "not a link"
-                };
+                Label plain = new Label { Text = "not a link" };
                 host.Controls.Add(plain);
                 plain.CreateControl();
                 Check(!plain.CanSelect,
@@ -229,16 +223,16 @@ namespace DecimalTimeCalculator.Tests
                 link.Click += delegate { linkClicks++; };
 
                 link.Focus();
-                RaiseKeyDown(link, System.Windows.Forms.Keys.Enter);
+                RaiseKeyDown(link, Keys.Enter);
                 Check(linkClicks == 1,
                       "Enter on a LinkText should activate it once (got " + linkClicks + ")");
 
-                RaiseKeyDown(link, System.Windows.Forms.Keys.Space);
+                RaiseKeyDown(link, Keys.Space);
                 Check(linkClicks == 2,
                       "Space on a LinkText should activate it too (got " + linkClicks + ")");
 
                 // A key it does not own must be left alone.
-                RaiseKeyDown(link, System.Windows.Forms.Keys.A);
+                RaiseKeyDown(link, Keys.A);
                 Check(linkClicks == 2,
                       "an ordinary letter must not activate a LinkText (got " + linkClicks + ")");
 
@@ -250,7 +244,7 @@ namespace DecimalTimeCalculator.Tests
 
                 Check(chip.TabStop, "a summary chip should be in the tab order");
                 Check(chip.CanSelect, "a summary chip should be selectable");
-                Check(chip.AccessibleRole == System.Windows.Forms.AccessibleRole.PushButton,
+                Check(chip.AccessibleRole == AccessibleRole.PushButton,
                       "a summary chip should report itself as a button");
                 Check(chip.AccessibleName == "Vacation total 0.0",
                       "a chip's accessible name should carry its live total (got "
@@ -269,15 +263,15 @@ namespace DecimalTimeCalculator.Tests
                 int chipClicks = 0;
                 chip.Click += delegate { chipClicks++; };
 
-                RaiseKeyDown(chip, System.Windows.Forms.Keys.Enter);
+                RaiseKeyDown(chip, Keys.Enter);
                 Check(chipClicks == 1,
                       "Enter on a chip should activate it once (got " + chipClicks + ")");
 
-                RaiseKeyDown(chip, System.Windows.Forms.Keys.Space);
+                RaiseKeyDown(chip, Keys.Space);
                 Check(chipClicks == 2,
                       "Space on a chip should activate it too (got " + chipClicks + ")");
 
-                RaiseKeyDown(chip, System.Windows.Forms.Keys.A);
+                RaiseKeyDown(chip, Keys.A);
                 Check(chipClicks == 2,
                       "an ordinary letter must not activate a chip (got " + chipClicks + ")");
             }
@@ -471,16 +465,12 @@ namespace DecimalTimeCalculator.Tests
         /// </summary>
         private static void CheckNoThrow(string description, string input, string expectedError)
         {
-            try
+            Guard(description, () =>
             {
                 EvalResult evaluated = TimeMath.Evaluate(input);
                 Check(evaluated.HasError && evaluated.Error == expectedError,
                       description + " (got " + (evaluated.HasError ? Show(evaluated.Error) : "no error") + ")");
-            }
-            catch (Exception ex)
-            {
-                Fail(description + " (threw " + ex.GetType().Name + ")");
-            }
+            });
         }
 
         // ---- 3. The shared file format ----
@@ -584,11 +574,9 @@ namespace DecimalTimeCalculator.Tests
         /// </summary>
         private static void CheckEscapeRead(string description, string escape, string expected)
         {
-            string json = "{ \"app\": \"Decimal Time Calculator\", \"data\": { \"Misc\": "
-                          + "{ \"history\": [], \"note\": \"" + escape + "\" } } }";
-            try
+            Guard(description, () =>
             {
-                ImportResult result = SessionStore.ParseImport(json);
+                ImportResult result = SessionStore.ParseImport(NoteJson(escape));
                 if (!result.Ok)
                 {
                     Fail(description + " should be read, not refused (" + result.Error + ")");
@@ -598,11 +586,7 @@ namespace DecimalTimeCalculator.Tests
                 string note = result.Found["Misc"].Note;
                 Check(note == expected,
                       description + " should read as " + Show(expected) + " (got " + Show(note) + ")");
-            }
-            catch (Exception ex)
-            {
-                Fail(description + " threw " + ex.GetType().Name);
-            }
+            });
         }
 
         /// <summary>
@@ -611,18 +595,24 @@ namespace DecimalTimeCalculator.Tests
         /// </summary>
         private static void CheckEscapeRefused(string description, string escape)
         {
-            string json = "{ \"app\": \"Decimal Time Calculator\", \"data\": { \"Misc\": "
-                          + "{ \"history\": [], \"note\": \"" + escape + "\" } } }";
-            try
+            Guard(description, () =>
             {
-                ImportResult result = SessionStore.ParseImport(json);
+                ImportResult result = SessionStore.ParseImport(NoteJson(escape));
                 Check(!result.Ok && !string.IsNullOrEmpty(result.Error),
                       description + " should be refused with a message");
-            }
-            catch (Exception ex)
-            {
-                Fail(description + " threw " + ex.GetType().Name + " instead of being refused");
-            }
+            });
+        }
+
+        /// <summary>
+        /// A one-category file whose note holds the given text exactly as
+        /// given. Assembled by hand on purpose: the two checks above feed the
+        /// reader text this edition would never itself write, so it cannot be
+        /// built with BuildJson.
+        /// </summary>
+        private static string NoteJson(string escape)
+        {
+            return "{ \"app\": \"Decimal Time Calculator\", \"data\": { \"Misc\": "
+                   + "{ \"history\": [], \"note\": \"" + escape + "\" } } }";
         }
 
         /// <summary>
@@ -753,15 +743,11 @@ namespace DecimalTimeCalculator.Tests
         /// <summary>A file that must be refused with a message, never by crashing.</summary>
         private static void CheckImportRefused(string description, string json)
         {
-            try
+            Guard(description, () =>
             {
                 ImportResult result = SessionStore.ParseImport(json);
                 Check(!result.Ok, description + " (it was accepted instead)");
-            }
-            catch (Exception ex)
-            {
-                Fail(description + " (threw " + ex.GetType().Name + ")");
-            }
+            });
         }
 
         // ---- 5. The settings file ----
@@ -961,18 +947,11 @@ namespace DecimalTimeCalculator.Tests
                 "Misc", "SLF", "LWOP", "Wellness",
                 "Bereavement"
             };
-            bool orderMatches = Categories.Names.Length == expectedOrder.Length;
-            if (orderMatches)
-            {
-                for (int i = 0; i < expectedOrder.Length; i++)
-                {
-                    if (Categories.Names[i] != expectedOrder[i])
-                    {
-                        orderMatches = false;
-                        break;
-                    }
-                }
-            }
+            // Compared as joined strings, which is the same comparison the
+            // failure message below already makes to report it: same length,
+            // same names, same order.
+            bool orderMatches =
+                string.Join(", ", Categories.Names) == string.Join(", ", expectedOrder);
             Check(orderMatches,
                   "the category order should be "
                   + string.Join(", ", expectedOrder)
@@ -1109,7 +1088,7 @@ namespace DecimalTimeCalculator.Tests
 
         private static void CheckClock(string input, int expectedMinutes)
         {
-            try
+            Guard(Show(input), () =>
             {
                 string error;
                 ClockValue value = ClockTime.Parse(input, out error);
@@ -1121,11 +1100,7 @@ namespace DecimalTimeCalculator.Tests
                 Check(value.MinutesSinceMidnight == expectedMinutes,
                       Show(input) + " should be " + expectedMinutes
                       + " minutes past midnight (got " + value.MinutesSinceMidnight + ")");
-            }
-            catch (Exception ex)
-            {
-                Fail(Show(input) + " threw " + ex.GetType().Name);
-            }
+            });
         }
 
         /// <summary>
@@ -1135,7 +1110,7 @@ namespace DecimalTimeCalculator.Tests
         /// </summary>
         private static void CheckGap(string firstText, string secondText, int expectedMinutes)
         {
-            try
+            Guard("the gap case " + Show(firstText) + " less " + Show(secondText), () =>
             {
                 string error;
                 ClockValue first = ClockTime.Parse(firstText, out error);
@@ -1151,27 +1126,18 @@ namespace DecimalTimeCalculator.Tests
                 Check(got == expectedMinutes,
                       Show(firstText) + " less " + Show(secondText) + " should be "
                       + expectedMinutes + " minutes (got " + got + ")");
-            }
-            catch (Exception ex)
-            {
-                Fail("the gap case " + Show(firstText) + " less " + Show(secondText)
-                     + " threw " + ex.GetType().Name);
-            }
+            });
         }
 
         private static void CheckClockRefused(string description, string input)
         {
-            try
+            Guard(description, () =>
             {
                 string error;
                 ClockValue value = ClockTime.Parse(input, out error);
                 Check(value == null && !string.IsNullOrEmpty(error),
                       description + " should be refused with a message");
-            }
-            catch (Exception ex)
-            {
-                Fail(description + " threw " + ex.GetType().Name);
-            }
+            });
         }
 
         // ---- Plumbing ----
@@ -1197,6 +1163,26 @@ namespace DecimalTimeCalculator.Tests
         {
             _checks++;
             _failures.Add(description);
+        }
+
+        /// <summary>
+        /// Runs one check's body and turns an exception escaping from it into a
+        /// recorded failure, instead of letting it end the whole run.
+        ///
+        /// Seven of the Check helpers need this and each carried its own copy
+        /// of the try and the catch. "what" names the case; the message reads
+        /// "&lt;what&gt; threw TypeName".
+        /// </summary>
+        private static void Guard(string what, Action body)
+        {
+            try
+            {
+                body();
+            }
+            catch (Exception ex)
+            {
+                Fail(what + " threw " + ex.GetType().Name);
+            }
         }
 
         private static string Show(string text)

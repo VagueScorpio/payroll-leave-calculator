@@ -1,8 +1,8 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/Controls.cs
 //
-// Two small controls the reference gets free from the browser.
+// Small controls the reference gets free from the browser, and the keyboard
+// behaviour two of them need.
 //
 // PlaceholderTextBox: a web input shows grey hint text when it is empty.
 //   WinForms has no such thing, so this puts the hint in the box itself and
@@ -13,6 +13,12 @@
 // BorderPanel: a web element can have any border colour. A WinForms TextBox
 //   border is drawn by Windows and cannot be recoloured, so a one-pixel panel
 //   sits behind the box and shows through as the border.
+//
+// LinkText: a text link, which a browser makes focusable and clickable on its
+//   own. WinForms does not, so this does it by hand.
+//
+// KeyActivation: the two lines of keyboard handling that LinkText and
+//   SummaryChip both need and cannot inherit from a shared base class.
 
 using System;
 using System.Drawing;
@@ -20,6 +26,38 @@ using System.Windows.Forms;
 
 namespace DecimalTimeCalculator
 {
+    /// <summary>
+    /// The keyboard half of a control that acts like a button without being
+    /// one. A real Button gets this from the framework.
+    ///
+    /// LinkText and SummaryChip both need it and cannot share a base class:
+    /// one is a Label, the other a Control. The behaviour therefore lives here
+    /// rather than being written out twice, which is how it started life.
+    /// </summary>
+    internal static class KeyActivation
+    {
+        /// <summary>
+        /// The two keys that activate a button. Return this from IsInputKey or
+        /// they are handled as dialog keys and never reach OnKeyDown at all.
+        /// </summary>
+        public static bool IsActivationKey(Keys keyData)
+        {
+            return keyData == Keys.Enter || keyData == Keys.Space;
+        }
+
+        /// <summary>
+        /// True when this key press should activate the control. It marks the
+        /// press handled as it says so, leaving the caller nothing to do but
+        /// raise its Click.
+        /// </summary>
+        public static bool Activates(KeyEventArgs e)
+        {
+            if (!IsActivationKey(e.KeyCode)) return false;
+            e.Handled = true;
+            return true;
+        }
+    }
+
     internal class PlaceholderTextBox : TextBox
     {
         private bool _showingPlaceholder;
@@ -178,21 +216,17 @@ namespace DecimalTimeCalculator
         /// </summary>
         protected override bool IsInputKey(Keys keyData)
         {
-            if (keyData == Keys.Enter || keyData == Keys.Space) return true;
+            if (KeyActivation.IsActivationKey(keyData)) return true;
             return base.IsInputKey(keyData);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
-            {
-                e.Handled = true;
 
-                // The same event the mouse raises, so there is one code path
-                // behind the link however it was activated.
-                OnClick(EventArgs.Empty);
-            }
+            // The same event the mouse raises, so there is one code path
+            // behind the link however it was activated.
+            if (KeyActivation.Activates(e)) OnClick(EventArgs.Empty);
         }
 
         /// <summary>Clicking the link gives it focus, as a button would.</summary>

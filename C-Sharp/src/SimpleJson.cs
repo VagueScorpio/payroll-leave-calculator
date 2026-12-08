@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/SimpleJson.cs
 //
 // A very small JSON reader and writer.
@@ -440,11 +439,6 @@ namespace DecimalTimeCalculator
         public static Dictionary<string, object> AsObject(object value)
         {
             return value as Dictionary<string, object>;
-        }
-
-        public static List<object> AsArray(object value)
-        {
-            return value as List<object>;
         }
 
         public static string AsString(object value)

@@ -1,6 +1,6 @@
 # Decimal Time Calculator - C# edition
 
-Version 1.13. Windows. WinForms.
+Version 1.14. Windows. WinForms.
 
 This folder is the C# edition of the Decimal Time Calculator. It is a port of
 `reference/time_calculator-v1.5.html` plus the desktop features added in v1.6
@@ -9,7 +9,7 @@ its own build, its own tests.
 
 ## What end users need
 
-Nothing. One file, `DecimalTimeCalculator-v1.13.exe`. Copy it anywhere and run
+Nothing. One file, `DecimalTimeCalculator-v1.14.exe`. Copy it anywhere and run
 it.
 
 The program targets .NET Framework 4.8, which is already installed on every
@@ -29,12 +29,19 @@ build_windows.bat
 That builds the .exe into `build\` and then runs the parity tests. It stops
 with a clear message if the SDK is missing.
 
-`build\` ends up with two files: `DecimalTimeCalculator-v1.13.exe` and a small
+`build\` ends up with two files: `DecimalTimeCalculator-v1.14.exe` and a small
 `.exe.config`. Only the .exe ships. It was tested on its own in an empty
 folder and runs without the config. Release builds produce no `.pdb`.
 
 The `obj\` folders are scratch space the SDK uses while compiling. They can be
-deleted at any time.
+deleted at any time, and it is worth doing now and then: nothing in the build
+clears them, so `obj\Release` keeps the renamed `.exe` and config of every
+version it has ever built. `dotnet clean DecimalTimeCalculator.csproj -c
+Release` empties it, or just delete the folder.
+
+Both build scripts call `stage_manual.bat`, which copies the user manual out of
+the repo root into `build\`. It is a separate file because both need it and the
+two copies it replaced had to be kept in step by hand.
 
 ### Building without the SDK
 
@@ -48,7 +55,9 @@ build_windows_nosdk.bat
 
 It compiles the same source files with `csc.exe`, the C# compiler that ships
 inside Windows itself, and then builds and runs the parity tests. Nothing has to
-be installed.
+be installed. The list of files the test program is built from is read out of
+`tests\ParityTests.csproj` while the script runs, rather than written out a
+second time, so the two cannot drift apart.
 
 Both scripts run the full suite and both pass. Until the December 2026 audit the
 fallback could not compile the tests at all — it was missing four assembly
@@ -102,7 +111,7 @@ round.
 | `src\SessionStore.cs` | The file format, the autosave paths, and the settings file |
 | `src\ClockTime.cs` | Reading a time of day, and the gap between two of them |
 | `src\Theme.cs` | Fonts, and the conversion from the reference CSS pixels to points |
-| `src\Controls.cs` | A text box with hint text, and two small helper controls |
+| `src\Controls.cs` | A text box with hint text, two small helper controls, and the keyboard handling two of them share |
 | `src\CategoryCard.cs` | One of the nine cards, and the history list |
 | `src\SummaryChip.cs` | One chip in the summary bar |
 | `src\MainForm.cs` | The window, the grid, the menus, and all the saving |

@@ -1,0 +1,16 @@
+# Windows batch files must be CRLF in the working tree.
+#
+# cmd.exe reads a .bat file by byte offset as it runs, so with LF endings a
+# "goto" is unreliable: build_windows_nosdk.bat failed with "cannot find the
+# batch label specified - manualdone" on a label plainly present in the file,
+# and the same endings ran fine on the other script, so the failure is
+# intermittent. Both scripts were stored and checked out as LF, because
+# core.autocrlf alone does not settle this and there was no .gitattributes.
+# Now git keeps them as LF in the repository and writes CRLF on checkout, on
+# every machine, whatever core.autocrlf happens to be set to locally.
+*.bat text eol=crlf
+
+# The parity fixture is tabular data that people diff, and the test runner
+# reads it with a StreamReader, which accepts either ending. Keep it LF so a
+# checkout never shows all 477 lines as changed.
+*.tsv text eol=lf

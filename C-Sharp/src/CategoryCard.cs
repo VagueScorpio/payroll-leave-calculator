@@ -1,5 +1,4 @@
 // Decimal Time Calculator - C# edition (Windows, WinForms)
-// Version: 1.13
 // File: src/CategoryCard.cs
 //
 // One of the nine cards: expression box, live total, breakdown line, its own
@@ -529,19 +528,19 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
-        /// Picks the largest breakdown font the line actually fits in.
-        ///
-        /// At four columns on a wide window there is room for the full size.
-        /// Narrow the window and the cards narrow with it, and the end of
-        /// "falls in 30-35 min bucket" was dropping off the card.
-        /// </summary>
-        /// <summary>
         /// The text of this label last fitted, and the width it was fitted at.
         /// Together they say whether the measuring below can be skipped.
         /// </summary>
         private string _fittedText;
         private int _fittedWidth = -1;
 
+        /// <summary>
+        /// Picks the largest breakdown font the line actually fits in.
+        ///
+        /// At four columns on a wide window there is room for the full size.
+        /// Narrow the window and the cards narrow with it, and the end of
+        /// "falls in 30-35 min bucket" was dropping off the card.
+        /// </summary>
         private void FitBreakdown()
         {
             if (_breakdownLabel.Text.Length == 0) return;

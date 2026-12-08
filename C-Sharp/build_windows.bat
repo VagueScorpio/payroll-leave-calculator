@@ -1,7 +1,7 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.13
+rem Version: 1.14
 rem File: build_windows.bat
 rem
 rem Builds the Windows .exe and runs the parity tests.
@@ -29,7 +29,12 @@ if errorlevel 1 goto nosdk
 dotnet --list-sdks >nul 2>nul
 if errorlevel 1 goto nosdk
 
-for /f %%s in ('dotnet --list-sdks 2^>nul ^| find /c /v ""') do set "SDKCOUNT=%%s"
+rem find.exe is called by its full path on purpose. A bare "find" goes through
+rem PATH, and several toolchains put a GNU findutils find.exe ahead of the
+rem Windows one - Git Bash does. GNU find reads /c and /v as directories to
+rem search, so this line walked the whole drive and ran for over nine minutes
+rem instead of a fraction of a second. Found 2026-12-07.
+for /f %%s in ('dotnet --list-sdks 2^>nul ^| "%SystemRoot%\System32\find.exe" /c /v ""') do set "SDKCOUNT=%%s"
 if "%SDKCOUNT%"=="0" goto nosdk
 
 echo [1/4] Building the app...
@@ -43,54 +48,16 @@ if errorlevel 1 goto testsfailed
 
 echo.
 echo [3/4] Staging the user manual...
-rem The manual is staged by the build rather than copied in by hand, so it is
-rem still there after anyone clears the build folder. The wildcard means the
-rem MANUAL's version needs no edit here on a version bump - the .exe name
-rem below still does, and so does the Version line in this file's header.
-rem Only one manual is kept at the repo root, the same rule the dist zip
-rem follows, and the build stops if it finds two.
-rem Two manuals at the repo root means someone forgot to delete one, and the
-rem loop below would silently keep whichever came last. Name order is no help:
-rem "v1.10" sorts BEFORE "v1.9" as text, so the older one can win. Count them
-rem and stop rather than guess.
-set "MANUAL="
-set "MANUALCOUNT=0"
-for %%f in ("%HERE%..\DecimalTimeCalculator-Manual-*.docx") do (
-  set /a MANUALCOUNT+=1
-  set "MANUAL=%%f"
-)
-if not defined MANUAL goto nomanual
-if %MANUALCOUNT% GTR 1 goto toomanymanuals
-copy /y "%MANUAL%" "%OUT%\" >nul
-if errorlevel 1 goto manualfailed
-for %%f in ("%MANUAL%") do echo   staged %%~nxf
-goto manualdone
-
-:nomanual
-echo   WARNING: no DecimalTimeCalculator-Manual-*.docx found at the repo root.
-echo   The build output has no manual in it.
-goto manualdone
-
-:toomanymanuals
-echo.
-echo ERROR: %MANUALCOUNT% manuals were found at the repo root:
-for %%f in ("%HERE%..\DecimalTimeCalculator-Manual-*.docx") do echo     %%~nxf
-echo.
-echo Only one manual is kept there. Delete the older one and run this again.
-echo Staging the wrong manual would ship it, so the build stops here.
-echo.
-endlocal
-exit /b 1
-
-:manualfailed
-echo   WARNING: the manual could not be copied into the build folder.
-
-:manualdone
+rem Both build scripts stage the manual the same way, so it is done in one
+rem file instead of being copied into each. stage_manual.bat says why the
+rem build stages it at all, and why it stops when it finds two.
+call "%HERE%stage_manual.bat" "%OUT%"
+if errorlevel 1 goto failed
 
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.13.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.14.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo   It creates "Time Calculator Autosaves" and
