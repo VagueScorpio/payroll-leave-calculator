@@ -32,6 +32,7 @@
 
   <ItemGroup>
     <Compile Include="ParityTests.cs" />
+    <Compile Include="WindowTests.cs" />
     <Compile Include="..\src\AppInfo.cs" />
     <Compile Include="..\src\TimeMath.cs" />
     <Compile Include="..\src\Categories.cs" />
@@ -41,6 +42,25 @@
     <Compile Include="..\src\Controls.cs" />
     <Compile Include="..\src\Theme.cs" />
     <Compile Include="..\src\SummaryChip.cs" />
+    <!--
+      The windows, added December 2026.
+
+      They were left out, and that left 2,702 of the edition's 5,269 source
+      lines - 51% - outside a suite reporting 1,560 checks and no failures.
+      Every window the user touches, the autosave timer, the close prompt and
+      the import and export handlers were on the wrong side of the release
+      gate, while the parts that were covered are the parts least likely to
+      break. The forms build, lay out and can be driven off-screen, so there
+      was never a technical reason for it.
+
+      StartupObject above is what lets Program.cs in here: it has a Main of its
+      own, and both build paths name the test entry point explicitly.
+    -->
+    <Compile Include="..\src\CategoryCard.cs" />
+    <Compile Include="..\src\Dialogs.cs" />
+    <Compile Include="..\src\MainForm.cs" />
+    <Compile Include="..\src\TimeCalculatorForm.cs" />
+    <Compile Include="..\src\Program.cs" />
   </ItemGroup>
 
   <ItemGroup>

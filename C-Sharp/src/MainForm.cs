@@ -1064,6 +1064,49 @@ namespace DecimalTimeCalculator
         {
             base.OnShown(e);
             if (_cards.Count > 0) _cards[0].FocusExpression();
+            WarnIfFolderNotWritable();
+        }
+
+        /// <summary>
+        /// Says so at startup, once, if the folder beside the program cannot
+        /// be written to.
+        ///
+        /// Every file this program keeps goes in that folder. Finding out it
+        /// is read-only at the moment of the first save means the user has
+        /// already done the work they are about to lose, so the test is done
+        /// here instead, before there is any work to lose. The dialog is the
+        /// point: the header line is the thing that was too small to read the
+        /// failure in (finding V2-006), and a warning about losing work has to
+        /// be impossible to miss rather than merely present.
+        ///
+        /// It runs after the window is up, not in the constructor, so the
+        /// dialog has a parent and appears over a window the user can already
+        /// see rather than in front of nothing.
+        /// </summary>
+        private void WarnIfFolderNotWritable()
+        {
+            string problem = SessionStore.DescribeFolderProblem();
+            if (problem == null) return;
+
+            ShowFileMessage("This folder cannot be written to: " + problem, true);
+
+            MessageBox.Show(
+                this,
+                "This program keeps your work in the folder it is in, and that "
+                    + "folder cannot be written to."
+                    + Environment.NewLine + Environment.NewLine
+                    + "Windows said: " + problem
+                    + Environment.NewLine + Environment.NewLine
+                    + "The folder is:" + Environment.NewLine
+                    + SessionStore.ProgramFolder
+                    + Environment.NewLine + Environment.NewLine
+                    + "You can still use the calculator, but nothing can be "
+                    + "saved, autosaved or exported to that folder. Move the "
+                    + "program to a folder you can write to - your Documents "
+                    + "folder or the desktop - and start it again.",
+                AppInfo.AppName,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
 
         /// <summary>

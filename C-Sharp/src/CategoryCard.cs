@@ -309,33 +309,24 @@ namespace DecimalTimeCalculator
             int inner = Width - 2;          // one pixel of card background each side
             if (inner < 40) return;
 
-            // Suspended on the CARD, not on the form.
+            // On the cost of this method, measured December 2026, so that the
+            // next person does not spend the afternoon again:
             //
-            // One resize step of the main window cost 83 milliseconds, which is
-            // about twelve frames a second while the window edge is being
-            // dragged. The arithmetic is not the cost: the three layout methods
-            // together measure 1.3ms. The cost is roughly 190 SetBounds calls,
-            // each sending window messages and invalidating a rectangle, and
-            // suspending layout on the form does nothing about them because
-            // every card is a UserControl running its own layout engine. This
-            // is where those calls are made, so this is where they have to be
-            // batched.
-            SuspendLayout();
-            try
-            {
-                LayoutBands(inner);
-            }
-            finally
-            {
-                // false: no second layout pass. Every position below is set
-                // outright, so there is nothing for the layout engine to work
-                // out afterwards.
-                ResumeLayout(false);
-            }
-        }
-
-        private void LayoutBands(int inner)
-        {
+            // One resize step of the main window costs about 80ms, which is
+            // twelve frames a second while the window edge is being dragged.
+            // None of it is here. The arithmetic below measures 0.00ms, because
+            // WinForms skips a SetBounds that does not change anything. The
+            // cost is the twelve child windows per card whose bounds DO change,
+            // at 0.4ms each and 1.8ms for the note border, times nine cards.
+            //
+            // Three things were tried and none of them helped: SuspendLayout
+            // and ResumeLayout around this method (7.9ms to 7.5ms per card, in
+            // the noise), the same on the form, and hiding the card for the
+            // duration. SuspendLayout batches the LAYOUT ENGINE, and these
+            // positions are set outright, so there is nothing for it to batch.
+            // Getting this faster means fewer child windows per card - drawing
+            // the bands instead of using Panels - which is a redesign, not a
+            // tidy-up.
             int y = 1;
 
             _headPanel.SetBounds(1, y, inner, HeadHeight);

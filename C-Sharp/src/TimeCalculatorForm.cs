@@ -156,6 +156,34 @@ namespace DecimalTimeCalculator
             Hold(hint);
             y += 20;
 
+            // Says plainly that this log is not kept. It is the only text in
+            // the program that is thrown away without being offered to the
+            // user first: the nine cards' histories are autosaved, exported
+            // and imported, and closing the main window with unsaved work in
+            // it asks before letting go of it, while this window just
+            // discards whatever is in it. That is the intended design - it is
+            // a scratch pad, and the Copy history button is there for anything
+            // worth keeping - but a user has no way to know that from looking
+            // at it, and the two behaviours sit one menu apart (audit v2.0,
+            // finding V2-028).
+            //
+            // A second line rather than a longer first one. Both are
+            // fixed-height labels 304px wide, and the first already needs
+            // about 280 of that; text appended to it would have been clipped
+            // on the right with no indication, which is the trap this project
+            // has now hit three times.
+            Label scratchNote = new Label
+            {
+                Text = "This log is cleared when the window closes.",
+                Font = Theme.Sans(11.5),
+                ForeColor = Categories.InkSoft,
+                AutoSize = false,
+                Bounds = new Rectangle(Pad, y, inner, 18),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+            Hold(scratchNote);
+            y += 20;
+
             _historyBox = new TextBox
             {
                 Multiline = true,

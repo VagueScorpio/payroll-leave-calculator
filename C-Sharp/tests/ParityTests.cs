@@ -44,6 +44,7 @@ namespace DecimalTimeCalculator.Tests
             RunSettingsCases();
             RunColorCases();
             RunClockCases();
+            WindowTests.Run(Check, Fail, Guard);
 
             Console.WriteLine();
             if (_failures.Count == 0)
@@ -292,10 +293,25 @@ namespace DecimalTimeCalculator.Tests
 
             int lineNumber = 0;
             int cases = 0;
+            int declared = -1;
 
             foreach (string rawLine in File.ReadAllLines(path, Encoding.UTF8))
             {
                 lineNumber++;
+
+                // "# cases: 469" in the header says how many there should be.
+                // See below for why that matters.
+                if (rawLine.StartsWith("# cases:", StringComparison.Ordinal))
+                {
+                    int parsed;
+                    if (int.TryParse(rawLine.Substring(8).Trim(), NumberStyles.None,
+                                     CultureInfo.InvariantCulture, out parsed))
+                    {
+                        declared = parsed;
+                    }
+                    continue;
+                }
+
                 if (rawLine.Length == 0 || rawLine[0] == '#') continue;
 
                 string[] parts = rawLine.Split('\t');
@@ -356,6 +372,28 @@ namespace DecimalTimeCalculator.Tests
                           "[" + Show(input) + "] expected breakdown " + Show(parts[3])
                           + " but got " + Show(breakdown));
                 }
+            }
+
+            // How many cases there SHOULD have been, checked against how many
+            // there were.
+            //
+            // Without this the fixture carries all 469 expected values and
+            // nothing at all guards its size. Truncated to a single line the
+            // run still printed "PASS", so a fixture lost to a bad merge, a
+            // half-finished edit or a broken checkout would look exactly like a
+            // healthy one. The project's own LESSONS.md says a test that cannot
+            // fail is worse than no test, and this was the largest example of
+            // it left.
+            if (declared < 0)
+            {
+                Fail("the fixture has no \"# cases:\" line, so its size is unguarded.");
+            }
+            else
+            {
+                Check(cases == declared,
+                      "the fixture should hold " + declared + " cases but holds " + cases
+                      + ". If that is deliberate, update the \"# cases:\" line in"
+                      + " reference-cases.tsv.");
             }
 
             Console.WriteLine("Engine cases from the reference: " + cases);

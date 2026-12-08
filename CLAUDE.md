@@ -233,6 +233,49 @@ Text encoding rules, so a note survives a round trip exactly (added 2026-10-05):
   this, Rust's `serde_json` among them. An edition that uses such a library
   needs a custom string reader, which it likely needs anyway to keep the
   no-dependency rule.
+- A control character below U+0020 must NOT be written raw inside a string, and
+  a reader must REFUSE a file that contains one. This is the JSON grammar, but
+  it also matters for a reason of this app's own: a Win32 edit control
+  truncates its text at a U+0000, so a note carrying one is shown shortened,
+  and the next keystroke commits the shortened version to state and the next
+  save writes it to disk. The user's text is gone with no message. Refusing
+  the file is the only honest answer (added 2026-12-07, audit v2.0 V2-001).
+- Import must also strip what the note box cannot hold and TELL THE USER it
+  did, rather than changing their text silently.
+- Decode the file with a UTF-8 decoder that THROWS on invalid bytes, not one
+  that substitutes U+FFFD. A substituting decoder reports success on a file
+  that is not UTF-8 at all and mangles the note on the way in (V2-005).
+- Readers must follow the JSON number grammar exactly: no `+5`, no `05`, no
+  `.5`, no `5.`. A number too large for a double becomes infinity rather than
+  an error, which is what the reference engine does (V2-004).
+- Nesting is capped at 200 levels, counted so that a document 200 deep is
+  accepted and 201 is refused. A recursive reader without a cap dies on the
+  stack, and a StackOverflowException cannot be caught (V2-013).
+- Refuse a file larger than a few tens of megabytes with a plain message. The
+  whole document is parsed before the 10-entry cap applies (V2-019).
+
+Import rules that are a contract between editions, not a local choice
+(added 2026-12-07, audit v2.0):
+
+- A category whose value is an ARRAY counts as present and CLEARS that
+  category. This looks wrong until you run the reference engine: its filter is
+  `src[name] && typeof src[name] === 'object'`, and in JavaScript
+  `typeof [] === "object"`, so an array passes the test and then reads an
+  absent history and an absent note. Skipping it instead would make one file
+  mean two different things in two editions (V2-020).
+- A category whose value is a string, a number, a boolean or null is skipped,
+  which matches the same reference test.
+
+Whitespace in an expression (added 2026-12-07, audit v2.0 V2-003):
+
+- The engine strips exactly the characters JavaScript's `\s` matches, listed
+  out by hand: U+0009, U+000A, U+000B, U+000C, U+000D, U+0020, U+00A0, U+1680,
+  U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF.
+- Do NOT use the language's own idea of whitespace. .NET's
+  `char.IsWhiteSpace` includes U+0085, which `\s` does not, and excludes
+  U+FEFF, which it does; Rust's `char::is_whitespace` and Python's
+  `str.isspace` have the same U+0085 problem. Getting this wrong means
+  `4`+U+0085+`6` answers 46.0 in one edition and an error in another.
 
 ## Conventions (apply on every change)
 

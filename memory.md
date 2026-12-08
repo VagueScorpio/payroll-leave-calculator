@@ -56,8 +56,8 @@ where things stand, what was decided, and what is still open.
 
 - 2026-12-07 (optimization pass, RELEASED AS v1.14): an outsider code-optimization
   audit found 23 findings and worked all 23. No behaviour, file format or
-  user-facing string changed. Full detail in `.optimization/REPORT.md` and
-  `.optimization/LEDGER.md`. The decisions that outlive the pass:
+  user-facing string changed. Full detail in `audit/OPTIMIZATION_REPORT_v1.0.md`
+  and `audit/OPTIMIZATION_LEDGER_v1.0.md`. The decisions that outlive the pass:
   - `audit/backup/` was DELETED. All 26 files were byte-for-byte identical to
     commit `6a092bd`, verified one at a time. Git is the backup: the
     pre-change state of any file is `git show 6a092bd:<path>`, and the audit
@@ -250,8 +250,9 @@ moving state: a lesson does not stop being true. Nothing was cut.
 
 - 2026-12-07 (optimization pass, released as v1.14): an outsider
   code-optimization audit of the whole repo. 23 findings, all 23 worked, 0
-  reverted, 0 behaviour changes. Ledger and final report in `.optimization/`,
-  which is excluded via `.git/info/exclude`. What it moved: deleted
+  reverted, 0 behaviour changes. Ledger and final report are in `audit/`, as
+  `OPTIMIZATION_LEDGER_v1.0.md` and `OPTIMIZATION_REPORT_v1.0.md` (moved there
+  2026-12-07 from an uncommitted folder - audit v2.0 finding V2-021). What it moved: deleted
   `audit/backup/` (7,978 lines proven identical to commit `6a092bd`); fixed
   both build scripts, which were broken in ways only visible outside a plain
   cmd window - LF line endings made the fallback exit 1, and a bare `find`

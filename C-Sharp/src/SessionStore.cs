@@ -91,6 +91,73 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
+        /// The start of the name of the file the startup write test makes.
+        /// </summary>
+        private const string WriteTestPrefix = "Time Calculator write test p";
+
+        /// <summary>
+        /// Whether the folder beside the program can actually be written to.
+        /// Null when it can; the reason it cannot otherwise.
+        ///
+        /// Everything this program keeps - the session files, the autosave
+        /// folder and the settings file - goes beside the .exe, and until now
+        /// nothing established that this was possible. The first a user heard
+        /// of it was a failure at the moment they first tried to keep their
+        /// work, which is the worst possible time and, while the header label
+        /// was a fixed width, a message they could not even read to the end.
+        /// Someone who unzips the program into Program Files, onto a
+        /// read-only share, or onto a memory stick with the write tab on hits
+        /// exactly this (audit v2.0, finding V2-026).
+        ///
+        /// It is settled by WRITING, not by reading permissions. Effective
+        /// access on Windows is the sum of group membership, inherited denials
+        /// and whether the volume itself is read-only, and predicting all of
+        /// that from an ACL is how a confident wrong answer gets made. A file
+        /// that is created, written to, closed and deleted answers the only
+        /// question being asked.
+        /// </summary>
+        public static string DescribeFolderProblem()
+        {
+            string folder = ProgramFolder;
+            if (string.IsNullOrEmpty(folder))
+            {
+                return "The program's own folder could not be determined.";
+            }
+
+            string probe = Path.Combine(
+                folder,
+                WriteTestPrefix + ProcessId.ToString(CultureInfo.InvariantCulture) + ".tmp");
+
+            try
+            {
+                if (!Directory.Exists(folder))
+                {
+                    return "The folder the program is in no longer exists.";
+                }
+
+                using (FileStream stream = new FileStream(
+                    probe, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    stream.WriteByte(0x20);
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+            finally
+            {
+                // Best effort. If the write got as far as creating the file it
+                // is litter, and the startup sweep collects a leftover a day
+                // later by the name above.
+                try { File.Delete(probe); }
+                catch (Exception) { }
+            }
+        }
+
+        /// <summary>
         /// The id of this running copy of the program. Read once: every call to
         /// Process.GetCurrentProcess allocates an object that needs disposing,
         /// and the answer cannot change while we are running.
@@ -376,10 +443,32 @@ namespace DecimalTimeCalculator
 
                 foreach (string file in Directory.GetFiles(folder, "*.tmp"))
                 {
+                    string destination = DestinationOfTemp(file);
+
+                    // A .tmp this program did not make is none of our
+                    // business. DestinationOfTemp returns null for one, and
+                    // its own documentation says such a file is left alone -
+                    // but the test below used to read "destination != null
+                    // && ...", so a null destination fell straight through to
+                    // the delete. The folder beside the .exe is an ordinary
+                    // folder someone may keep other things in, and this swept
+                    // a day-old .tmp belonging to anything else that had
+                    // written one there.
+                    if (destination == null) continue;
+
                     // A temp whose real file is missing is the only copy of
                     // that save. WriteFile keeps it on purpose; leave it.
-                    string destination = DestinationOfTemp(file);
-                    if (destination != null && !File.Exists(destination)) continue;
+                    if (!File.Exists(destination)) continue;
+                    DeleteIfOlderThan(file, cutoff);
+                }
+
+                // The startup write test, if one was left behind by a crash
+                // between creating it and deleting it. Named explicitly
+                // because it deliberately does not carry the .<pid>.tmp shape
+                // that DestinationOfTemp recognises - it belongs to no real
+                // file, and the loop above would have had to keep it.
+                foreach (string file in Directory.GetFiles(folder, WriteTestPrefix + "*.tmp"))
+                {
                     DeleteIfOlderThan(file, cutoff);
                 }
 

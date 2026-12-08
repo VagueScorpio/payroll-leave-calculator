@@ -61,10 +61,24 @@ the parity ones and the batch ones will.
   own "uppercase from here" operator, so `C:\Users\eliwa\...` silently becomes
   `C:SERSELIWA...`. A quoted heredoc does not save it. `printf` does the same
   thing: it fails with "missing unicode digit for \U". Use an editor tool that
-  does literal string replacement, or PowerShell. Note that python is NOT
-  installed on this machine either - `python3` resolves to the Microsoft Store
-  stub, which prints an install advert and exits. Nor is node. Verified
-  2026-12-06.
+  does literal string replacement, or PowerShell, or python (see below).
+
+- PYTHON IS INSTALLED ON THIS MACHINE, as `py`. This file said the opposite
+  until 2026-12-07 and the claim cost real time, because `sed` and `awk` had
+  been doing jobs a three-line script does safely: a literal
+  `str.replace` with an asserted occurrence count cannot mangle a Windows
+  path, cannot eat the blank line after the block it replaced, and has no
+  backreference problem. Use it for any non-trivial edit to a file.
+  - `py` is the Python launcher and runs Python 3.14.3. Verified 2026-12-07.
+  - `python` and `python3` are the Microsoft Store ALIASES, which shadow it on
+    PATH and print an install advert. So testing with `python --version`
+    reports "not found" on a machine that has Python, which is how this file
+    came to be wrong.
+  - Read with `io.open(p, encoding='utf-8-sig', newline='')` and write with
+    `encoding='utf-8', newline=''`, so a BOM is tolerated on the way in,
+    never written on the way out, and existing CRLF line endings are passed
+    through untouched instead of being doubled.
+  - node is still NOT installed. Verified 2026-12-06.
 
 ## Testing, and believing what you are told
 
@@ -185,6 +199,16 @@ the parity ones and the batch ones will.
 
 - Rounding: JS `Math.round` is half-up. C# `Math.Round` is banker's by default.
   Use `floor(x * 1e6 + 0.5) / 1e6` everywhere.
+
+  The limit of that substitution, measured in audit v2.0 (finding V2-024): it
+  is not identical to `Math.round`. At `x * 1e6 == 0.49999999999999994` the
+  addition rounds up to exactly 0.5 and floor gives 1, while `Math.round`
+  returns 0, because it is specified to compare against 0.5 rather than add
+  it. So the two differ by one micro-unit at that one input. It is not
+  reachable through the engine: 185 million reachable minute combinations were
+  enumerated and none produced it, because every value entering the rounder is
+  a sum and product of whole minutes and tenths. Keep the formula - it is
+  right for every input the app can make - but do not claim it is `Math.round`.
 
 - Negative totals bucket by absolute value, then reapply the sign. -3 minutes
   shows 0.0, not -0.1. Avoid printing "-0.0".

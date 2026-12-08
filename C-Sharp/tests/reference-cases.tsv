@@ -7,6 +7,13 @@
 #   input <tab> value <tab> exact minutes <tab> breakdown line
 #   input <tab> !     <tab> exact error text
 #   input <tab> ~     (the box counts as empty, the card shows 0.0)
+#
+# cases: 469
+#
+# That count is CHECKED by the runner, and the run fails if it does not
+# match. Without it the fixture could be emptied without a single test
+# failing: truncated to one line it still reported PASS, which the
+# December 2026 audit demonstrated. Update the number when adding cases.
 4.6	4.6	276	= 4h 36m total • falls in 36–41 min bucket
 4.6 - 3.7 + 4.6	5.5	330	= 5h 30m total • falls in 30–35 min bucket
 4.5 x 2	9.0	540	= 9h 0m total • falls in 0–5 min bucket

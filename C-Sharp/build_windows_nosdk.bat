@@ -47,8 +47,21 @@ rem The setlocal above saves the caller's directory and endlocal restores it on
 rem every exit path, so nothing else has to undo this.
 cd /d "%HERE%"
 
-set "ENGINE=src\AppInfo.cs src\TimeMath.cs src\Categories.cs src\SimpleJson.cs src\SessionStore.cs src\ClockTime.cs"
-set "UI=src\Theme.cs src\Controls.cs src\CategoryCard.cs src\SummaryChip.cs src\MainForm.cs src\Dialogs.cs src\Program.cs src\TimeCalculatorForm.cs"
+rem The app sources are NOT listed here. csc.exe is given the same
+rem recursive wildcard the .csproj uses, so the two build paths compile
+rem exactly the same set of files and cannot drift apart.
+rem
+rem They WERE listed here, by hand, in two variables. The December 2026
+rem audit pointed out that this is the same fault that had already been
+rem fixed for the TEST source list below: a new file under src\ would go
+rem into the SDK build and not into this one, and the two scripts would
+rem then produce different programs with neither of them failing.
+rem
+rem -recurse: is what matches "src\**\*.cs"; a plain src\*.cs would miss
+rem a subfolder. -main: is explicit so that adding a second type with a
+rem Main - a probe, a test harness - is a clear error rather than a
+rem silently different entry point.
+set "APPSOURCES=-recurse:src\*.cs -main:DecimalTimeCalculator.Program"
 
 rem The source files the tests compile are READ OUT of tests\ParityTests.csproj
 rem rather than listed again here. They were listed in both places, with a
@@ -89,7 +102,7 @@ echo [1/4] Building the app...
   -out:"%OUT%\DecimalTimeCalculator-v1.14.exe" ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
-  %ENGINE% %UI%
+  %APPSOURCES%
 if errorlevel 1 goto failed
 
 echo [2/4] Building and running the parity tests...

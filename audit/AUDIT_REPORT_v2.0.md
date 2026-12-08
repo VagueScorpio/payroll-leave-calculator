@@ -1222,3 +1222,81 @@ of work.**
 *No source file, document, build script or reference file was modified in the
 production of this report. All probes, harnesses and scratch files were written
 outside the repository. `reference/` was read only.*
+
+---
+
+## 16. Fix Log
+
+Added 2026-12-07, after the report was written. The audit above was produced
+without modifying anything; this section records what was then done about it,
+and is the only part of this document written by the party being audited.
+
+All 28 findings were worked. 26 were fixed, 1 was accepted without change, and
+1 was reverted after measurement contradicted the finding. Shipped as v1.15.
+
+Verification after every change: both build paths run from outside the project
+folder, SDK build last. The suite went from 1560 checks to 1636, 0 failures.
+
+| ID | Status | What changed |
+|---|---|---|
+| V2-001 | Fixed | `SimpleJson` refuses a raw control character in a string; import strips what the note box cannot hold and says that it did. Rule recorded in `CLAUDE.md`. |
+| V2-002 | Fixed | `DeleteThenMove` replaced by `ReplaceByRename`: the old file is renamed aside, never deleted first, and the temp is kept when the destination is missing. |
+| V2-003 | Fixed | `TimeMath.IsExpressionSpace` lists JavaScript's `\s` set by hand, 14 cases plus the U+2000–U+200A range. The list is in `CLAUDE.md` for the other editions. |
+| V2-004 | Fixed | `ReadNumber` follows the JSON grammar; overflow maps to infinity as the reference does; `ReadString` rejects control characters; the BOM exception is documented. |
+| V2-005 | Fixed | Import decodes with `new UTF8Encoding(false, true)` and refuses the file on `DecoderFallbackException` with a message saying why. |
+| V2-006 | Fixed | `AutoEllipsis` on both header labels plus a tooltip carrying the whole text; a failed save also raises a `MessageBox`. |
+| V2-007 | Fixed | The fallback build passes `-recurse:src\*.cs -main:DecimalTimeCalculator.Program` instead of a hand-written list, so both build paths see the same sources. |
+| V2-008 | **Reverted** | The `SuspendLayout`/`ResumeLayout` change was made, measured, and taken out again: it did not help. Tried on the card, on the form, and with the card hidden during the resize; none of the three moved the 83 ms. The cost is twelve real child windows per card being moved by Windows, not WinForms' layout bookkeeping, and nothing short of owner-drawing the card changes that. A comment in `CategoryCard.cs` records the measurement so the next person does not repeat it. The finding stands; its recommended fix does not work. |
+| V2-009 | Fixed | `reference-cases.tsv` declares `# cases: 469` and the runner checks it. The five form files are compiled into the suite, and a new `WindowTests.cs` constructs the main window, both dialogs and the Time Calculator off-screen: 76 new checks covering layout, the tab ring, the autosave timer firing, the close paths, label clipping and the crash handler's last-chance save. |
+| V2-010 | Fixed | `PlaceFile` retries with a short sleep between attempts, and the startup sweep collects `~RF*.TMP` left by an interrupted `File.Replace`. |
+| V2-011 | Fixed | The meridiem marker is matched against an explicit list: `am`, `a.m.`, `a`, `pm`, `p.m.`, `p`. `2:24 m` is now refused. |
+| V2-012 | Fixed | `ClockTime.Parse` uses the same shared whitespace set as V2-003, so a pasted time carrying U+00A0 parses. |
+| V2-013 | Fixed | The test is `depth >= MaxDepth`, so 200 levels are accepted and 201 refused, which is what three documents already said. |
+| V2-014 | Fixed | `TimeCalculatorForm` calls `TimeMath.FormatDecimal`. The negative-zero rule now lives in one place. |
+| V2-015 | Fixed | `MinutesToDecimalTime` guards NaN and infinity before the cast that was producing `int.MinValue`. |
+| V2-016 | Fixed | The startup sweep collects this program's own stale `.tmp`, `.old` and `~RF*.TMP`, touching only litter a day old. |
+| V2-017 | Fixed | Identical recoverable exceptions are counted; after three the user is offered a way out instead of another dialog. |
+| V2-018 | Fixed | The value column is clamped to half the row and both halves ellipsise, so a 100,000-character imported value cannot squeeze the expression to nothing. |
+| V2-019 | Fixed | Import refuses a file over 64 MB with a plain message, before parsing it. |
+| V2-020 | Fixed | A category whose value is an array now clears that category, matching the reference engine's `typeof [] === "object"` behaviour. The rule is in `CLAUDE.md`, because it is a contract between editions rather than a local choice. |
+| V2-021 | Fixed | `OPTIMIZATION_REPORT_v1.0.md` and `OPTIMIZATION_LEDGER_v1.0.md` moved into `audit/` and committed, and memory.md's three citations repointed. A fresh clone now carries the justification it was pointing at. |
+| V2-022 | Fixed | The format comment says `"<APP_VERSION>"`. |
+| V2-023 | Fixed | `Program.Main` calls `SetUnhandledExceptionMode(CatchException, true)`, so whether the crash handler runs is no longer decided by a config file beside the .exe. |
+| V2-024 | Fixed (documented) | No code change: the formula is right for every input the app can make. The limit is now written down in `LESSONS.md` beside the rule itself, so the claim is not overstated. |
+| V2-025 | **Accepted** | No change. The wall-clock assertion was accepted as F-040 in the v1.0 audit and the reasoning has not changed. |
+| V2-026 | Fixed | `SessionStore.DescribeFolderProblem` tests the folder by writing a file to it, and the main window warns with a `MessageBox` at startup if it cannot. The test is a write, not an ACL reading, because effective access on Windows is not predictable from an ACL. |
+| V2-027 | Fixed | The dead `WindowState == Minimized` branch is gone. |
+| V2-028 | Fixed | The Time Calculator says "This log is cleared when the window closes." as a second hint line. A second line rather than a longer first one: both are fixed-height 304px labels and the first already needs about 280px. |
+
+### What the fixes themselves broke, and one thing they turned up
+
+Re-reading the changed regions found two faults introduced by the repairs:
+
+1. The V2-016 sweep deleted any day-old `.tmp` in the folder beside the .exe,
+   including one belonging to another program. `DestinationOfTemp` returns
+   null for a foreign name and its own documentation says such a file is left
+   alone, but the sweep tested `destination != null && !File.Exists(...)`, so
+   a null destination fell straight through to the delete. Fixed: a null
+   destination is skipped. The folder beside the program is an ordinary folder
+   someone may keep other things in.
+2. Nine of the new window tests failed on first run, and all nine were wrong
+   expectations rather than defects. Six drove a `PlaceholderTextBox` through
+   its `Value` setter, which is documented to replace the content *without*
+   raising `ValueChanged` — so the test bypassed every handler it meant to
+   exercise. Three asserted the clock gap as second-minus-first when the
+   program computes first-minus-second. A tenth asserted that typing an
+   expression marks the window dirty; it does not, and should not, because
+   expressions are not saved. Each was settled by reading the code that
+   defines the contract, not by adjusting until green.
+
+The safety-net harness also had to stop hard-coding the expected check count.
+It went stale twice in one session, each time reporting FAIL at the moment
+both builds were passing — the worst way for a check to be wrong. It now reads
+the count out of the log and judges on the failure count, and the truncated-
+fixture case it was standing in for is guarded properly by V2-009.
+
+### Not fixed
+
+Nothing. The two findings that carry no code change are V2-024, where the
+formula is correct for every reachable input and only the claim about it
+needed narrowing, and V2-025, which was already a settled decision.

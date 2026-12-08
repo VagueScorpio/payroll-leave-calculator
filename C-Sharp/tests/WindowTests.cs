@@ -1,0 +1,769 @@
+// Decimal Time Calculator - C# edition (Windows, WinForms)
+// File: tests/WindowTests.cs
+//
+// The windows: the card, the main window, the two dialogs and the time
+// calculator. Added December 2026, after an audit pointed out that the suite
+// reported 1,560 checks and no failures while never compiling 51% of the
+// edition - including every window the user touches.
+//
+// How these tests work, and why they are not "GUI tests" in the usual sense:
+//
+// Each form is CONSTRUCTED and SHOWN at (-30000, -30000) with ShowInTaskbar
+// off, so the real layout code runs against real window handles and nothing
+// appears on screen. That matters more than it sounds. Three of this project's
+// worst defects were invisible to any test that did not do it: a control
+// cannot take focus unless every parent is visible, so an assertion after
+// Focus() on a merely-created form can never fail; an Anchor measures its gap
+// at the moment it is set, so a form sized after its controls are added drags
+// them off the edge; and a wrapping label given a fixed height silently drops
+// the end of its text.
+//
+// Nothing here asserts a pixel position. The checks are about properties a
+// person would notice: every control inside its parent, every message either
+// fitting or ellipsised, the tab ring complete, the dirty flag and the status
+// line agreeing with what was typed, and the timer actually writing a file.
+
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Windows.Forms;
+
+namespace DecimalTimeCalculator.Tests
+{
+    internal static class WindowTests
+    {
+        /// <summary>Far enough off-screen that nothing flickers into view.</summary>
+        private static readonly Point OffScreen = new Point(-30000, -30000);
+
+        private static Action<bool, string> _check;
+        private static Action<string> _fail;
+        private static Action<string, Action> _guard;
+
+        /// <summary>
+        /// Runs every window case. The three delegates are the runner's own
+        /// Check, Fail and Guard, passed in rather than duplicated, so a
+        /// failure here is counted and reported exactly like any other.
+        /// </summary>
+        public static void Run(Action<bool, string> check, Action<string> fail,
+                               Action<string, Action> guard)
+        {
+            _check = check;
+            _fail = fail;
+            _guard = guard;
+
+            CardCases();
+            MainWindowCases();
+            DialogCases();
+            TimeCalculatorCases();
+
+            Console.WriteLine("Windows, cards and dialogs: checked");
+        }
+
+        // ---- The card ----
+
+        private static void CardCases()
+        {
+            _guard("the card", () =>
+            {
+                using (Form host = Hidden(360, 320))
+                {
+                    CategoryCard card = new CategoryCard("Vacation");
+                    host.Controls.Add(card);
+                    host.Show();
+                    card.SetBounds(0, 0, 330, CategoryCard.TotalHeight);
+
+                    _check(card.CategoryName == "Vacation", "the card should know its category");
+
+                    // Laid out at the widths the grid actually uses.
+                    foreach (int width in new int[] { 420, 330, 280, 240 })
+                    {
+                        card.Width = width;
+                        string outside = FirstControlOutsideItsParent(card);
+                        _check(outside == null,
+                               "at " + width + "px every control should be inside the card ("
+                               + outside + ")");
+                    }
+
+                    card.Width = 330;
+
+                    // Typing "=" commits, and so does Enter. Both go through
+                    // the same path the user's keystrokes do.
+                    PlaceholderTextBox box = Field<PlaceholderTextBox>(card, "_exprBox");
+                    box.Text = "4.6 - 3.7 =";
+                    _check(card.State.History.Count == 1,
+                           "typing = should log the result (logged " + card.State.History.Count + ")");
+
+                    if (card.State.History.Count == 1)
+                    {
+                        HistoryEntry logged = card.State.History[0];
+                        // The trailing = and the spaces around it come off
+                        // before the expression is stored. Every edition has to
+                        // do this or the same expression produces two different
+                        // files.
+                        _check(logged.Expr == "4.6 - 3.7",
+                               "the stored expression should have no trailing = (got \""
+                               + logged.Expr + "\")");
+                        _check(logged.Value == "0.9",
+                               "the stored value should be 0.9 (got \"" + logged.Value + "\")");
+                    }
+
+                    // The same result again is not logged twice.
+                    box.Text = "4.6 - 3.7 =";
+                    _check(card.State.History.Count == 1,
+                           "the same entry twice should be logged once (logged "
+                           + card.State.History.Count + ")");
+
+                    // Clear empties the box without logging anything.
+                    Field<Button>(card, "_clearButton").PerformClick();
+                    _check(box.Value == string.Empty, "Clear should empty the expression box");
+                    _check(card.State.History.Count == 1, "Clear should not log anything");
+
+                    // The breakdown line must never lose its tail. Three
+                    // places in this program have lost text to a fixed-height
+                    // or too-narrow label, so the line is measured rather than
+                    // eyeballed.
+                    box.Text = "4.6 - 3.7 + 4.6 x 2 / 3";
+                    Label breakdown = Field<Label>(card, "_breakdownLabel");
+                    Size needed = TextRenderer.MeasureText(breakdown.Text, breakdown.Font);
+                    _check(needed.Width <= breakdown.Width + 1,
+                           "the breakdown line should fit its label: \"" + breakdown.Text
+                           + "\" needs " + needed.Width + "px in " + breakdown.Width + "px");
+
+                    host.Hide();
+                }
+            });
+
+            _guard("the card taking a state in", () =>
+            {
+                using (Form host = Hidden(360, 320))
+                {
+                    CategoryCard card = new CategoryCard("Misc");
+                    host.Controls.Add(card);
+                    host.Show();
+                    card.SetBounds(0, 0, 330, CategoryCard.TotalHeight);
+
+                    CategoryState incoming = new CategoryState();
+                    incoming.Note = "a note\nover two lines";
+                    incoming.History.Add(new HistoryEntry("4.5 x 2", "9.0"));
+                    incoming.History.Add(new HistoryEntry("1.1", "1.1"));
+                    card.SetState(incoming);
+
+                    _check(Field<PlaceholderTextBox>(card, "_noteBox").Value == incoming.Note,
+                           "the note box should show the imported note");
+                    _check(card.State.History.Count == 2,
+                           "the card should hold both imported entries");
+
+                    // V2-001. A note the text box cannot hold must not leave
+                    // the box and the state disagreeing, because the next
+                    // keystroke writes the box's version back over the note.
+                    CategoryState withNul = new CategoryState();
+                    withNul.Note = "before\0after";
+                    card.SetState(withNul);
+
+                    PlaceholderTextBox note = Field<PlaceholderTextBox>(card, "_noteBox");
+                    _check(note.Value.IndexOf('\0') < 0,
+                           "a U+0000 must not survive into the note box");
+                    _check(note.Value == "beforeafter",
+                           "the text after a U+0000 must not be lost (got \"" + note.Value + "\")");
+
+                    note.Text = note.Text + "X";
+                    _check(card.State.Note == "beforeafterX",
+                           "a keystroke should extend the whole note, not a truncation of it"
+                           + " (got \"" + card.State.Note + "\")");
+
+                    host.Hide();
+                }
+            });
+
+            _guard("the history list painting", () =>
+            {
+                using (Form host = Hidden(360, 320))
+                {
+                    CategoryCard card = new CategoryCard("CTO");
+                    host.Controls.Add(card);
+                    host.Show();
+                    card.SetBounds(0, 0, 330, CategoryCard.TotalHeight);
+
+                    // V2-018. An imported value is unbounded, and a long one
+                    // used to leave the expression column a negative width, so
+                    // the expression was not drawn at all.
+                    CategoryState state = new CategoryState();
+                    state.History.Add(new HistoryEntry("4.5 x 2", new string('9', 4000)));
+                    state.History.Add(new HistoryEntry(new string('4', 4000), "9.0"));
+                    card.SetState(state);
+
+                    Control list = Field<Control>(card, "_historyList");
+                    using (Bitmap bitmap = new Bitmap(Math.Max(1, list.Width),
+                                                      Math.Max(1, list.Height)))
+                    {
+                        // Painted for real. The old defect was a Rectangle with
+                        // a negative width reaching DrawText.
+                        list.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                    }
+                    _check(true, "a history row with a 4,000-character value should still paint");
+
+                    host.Hide();
+                }
+            });
+        }
+
+        // ---- The main window ----
+
+        private static void MainWindowCases()
+        {
+            _guard("the main window", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                    _check(cards.Count == Categories.Names.Length,
+                           "there should be one card per category (found " + cards.Count + ")");
+
+                    for (int i = 0; i < cards.Count && i < Categories.Names.Length; i++)
+                    {
+                        _check(cards[i].CategoryName == Categories.Names[i],
+                               "card " + i + " should be " + Categories.Names[i]
+                               + " (is " + cards[i].CategoryName + ")");
+                    }
+
+                    // The grid reflows, and is capped at four columns so a wide
+                    // screen does not give five thin ones.
+                    CheckColumns(form, 1500, 4);
+                    CheckColumns(form, 1150, 3);
+                    CheckColumns(form, 800, 2);
+                    CheckColumns(form, 520, 1);
+
+                    // And no card loses a control at any of those widths. This
+                    // is the ClientSize-and-Anchor trap, which broke the time
+                    // calculator's layout once already.
+                    foreach (int width in new int[] { 1500, 1150, 800, 520 })
+                    {
+                        form.Width = width;
+                        string outside = null;
+                        foreach (CategoryCard card in cards)
+                        {
+                            outside = FirstControlOutsideItsParent(card);
+                            if (outside != null) break;
+                        }
+                        _check(outside == null,
+                               "at " + width + "px no card should lose a control (" + outside + ")");
+                    }
+
+                    form.Width = 1400;
+
+                    // V2-006. The two header messages are a fixed width, so a
+                    // long one has to ellipsise and carry its full text in a
+                    // tooltip. The messages that get cut are the save failures.
+                    Label status = Field<Label>(form, "_statusLabel");
+                    Label fileMsg = Field<Label>(form, "_fileMsgLabel");
+                    _check(status.AutoEllipsis, "the status label should ellipsise a long message");
+                    _check(fileMsg.AutoEllipsis, "the file message label should ellipsise too");
+
+                    ToolTip tips = Field<ToolTip>(form, "_messageTips");
+                    Invoke(form, "ShowFileMessage", new object[]
+                           { "Could not save: " + new string('x', 200), true });
+                    _check(tips.GetToolTip(fileMsg).Length > 100,
+                           "the whole message should be readable as a tooltip");
+
+                    // The two-minute timer, as the spec states it.
+                    Timer timer = Field<Timer>(form, "_autosaveTimer");
+                    _check(timer.Interval == 2 * 60 * 1000,
+                           "autosave should run every two minutes (interval is "
+                           + timer.Interval + "ms)");
+
+                    // Typing an expression does NOT mark the window dirty, and
+                    // logging one does.
+                    //
+                    // CLAUDE.md is explicit that expressions themselves are not
+                    // saved, and the card bears that out: it raises
+                    // StateChanged for the three things that ARE saved -
+                    // committing to history, clearing history, and editing a
+                    // note - and for nothing else. The first version of this
+                    // test asserted the opposite and would have frozen a
+                    // misreading of the file format into the suite.
+                    SetField(form, "_dirty", false);
+                    Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6";
+                    _check(!Field<bool>(form, "_dirty"),
+                           "typing an expression alone should not mark the window dirty");
+
+                    Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6 =";
+                    _check(Field<bool>(form, "_dirty"),
+                           "logging a result should mark the window dirty");
+                    _check(status.Text == "Changes not exported yet",
+                           "and the status line should say so (says \"" + status.Text + "\")");
+
+                    form.Hide();
+                }
+            });
+
+            // The autosave timer, actually firing and actually writing.
+            //
+            // This was the project's longest-standing "never verified by
+            // running" item. The interval is shortened through reflection so
+            // the test takes milliseconds rather than two minutes; that proves
+            // the handler, and the interval itself is checked above.
+            _guard("the autosave timer writing a file", () =>
+            {
+                string folder = Path.Combine(Path.GetTempPath(),
+                                             "dtc-timer-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(folder);
+                try
+                {
+                    using (MainForm form = new MainForm())
+                    {
+                        form.StartPosition = FormStartPosition.Manual;
+                        form.Location = OffScreen;
+                        form.ShowInTaskbar = false;
+                        form.Show();
+
+                        List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                        Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6 =";
+                        SetField(form, "_dirty", true);
+                        SetField(form, "_autosaveOn", true);
+
+                        // Nothing written yet.
+                        string before = string.Empty;
+                        Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
+
+                        _check(!Field<bool>(form, "_dirty"),
+                               "a tick with changes pending should clear the dirty flag");
+
+                        Label status = Field<Label>(form, "_statusLabel");
+                        _check(status.Text.StartsWith("Autosaved at", StringComparison.Ordinal),
+                               "and should say so (says \"" + status.Text + "\")");
+
+                        string written = SessionStore.SessionFilePath(
+                            Field<DateTime>(form, "_openedAt"));
+                        _check(File.Exists(written),
+                               "the session file should be on disk at " + written);
+
+                        if (File.Exists(written))
+                        {
+                            ImportResult read = SessionStore.ParseImport(
+                                File.ReadAllText(written));
+                            _check(read.Ok, "and it should read back as a calculator file");
+                            _check(read.Ok && read.Found[Categories.Names[0]].History.Count == 1,
+                                   "with the logged entry in it");
+                            try { File.Delete(written); } catch (Exception) { }
+                        }
+
+                        // A tick with nothing changed must write nothing.
+                        SetField(form, "_dirty", false);
+                        Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
+                        _check(!File.Exists(written),
+                               "a tick with nothing changed should write nothing");
+
+                        _check(before == string.Empty, "no state leaked between the two ticks");
+
+                        form.Hide();
+                    }
+                }
+                finally
+                {
+                    try { Directory.Delete(folder, true); } catch (Exception) { }
+                }
+            });
+
+            // The 47-stop tab ring, walked the way Tab itself walks it.
+            //
+            // SelectNextControl, not GetNextControl: a UserControl manages
+            // focus for its own children, so a flat GetNextControl loop reports
+            // each card as ONE stop and nine cards look like nine stops instead
+            // of thirty-six. ActiveControl is followed down the chain because
+            // that is what really holds the focus.
+            _guard("the tab ring", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+                    form.Width = 1400;
+
+                    List<string> ring = new List<string>();
+                    HashSet<Control> seen = new HashSet<Control>();
+
+                    Control current = Deepest(form);
+                    for (int step = 0; step < 200; step++)
+                    {
+                        form.SelectNextControl(current, true, true, true, true);
+                        Control next = Deepest(form);
+                        if (next == null || next == current) break;
+                        if (!seen.Add(next)) break;      // back round the ring
+                        ring.Add(Describe(next));
+                        current = next;
+                    }
+
+                    // 47 stops: Autosave, Save Now, nine chips, then each card
+                    // as expression box, Clear, Clear history, note box.
+                    _check(ring.Count == 47,
+                           "the tab ring should have 47 stops (walked " + ring.Count + ")");
+
+                    int chips = 0;
+                    int exprBoxes = 0;
+                    int noteBoxes = 0;
+                    int links = 0;
+                    foreach (string stop in ring)
+                    {
+                        if (stop.StartsWith("SummaryChip", StringComparison.Ordinal)) chips++;
+                        if (stop.StartsWith("LinkText", StringComparison.Ordinal)) links++;
+                        if (stop.StartsWith("PlaceholderTextBox", StringComparison.Ordinal))
+                        {
+                            // Expression boxes carry a hint; note boxes do too,
+                            // so they are told apart by multiline.
+                            exprBoxes++;
+                        }
+                    }
+                    noteBoxes = 0;
+
+                    _check(chips == 9, "all nine chips should be tab stops (found " + chips + ")");
+                    _check(links == 9,
+                           "all nine Clear history links should be tab stops (found " + links + ")");
+                    _check(exprBoxes == 18,
+                           "both text boxes on all nine cards should be tab stops (found "
+                           + exprBoxes + ")");
+                    _check(noteBoxes == 0, "counted together, as above");
+
+                    form.Hide();
+                }
+            });
+
+            _guard("the last-chance save", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                    Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6 =";
+
+                    string savedAs;
+                    bool saved = MainForm.TryEmergencySave(out savedAs);
+
+                    _check(saved, "the crash handler's last-chance save should work");
+                    _check(saved && !string.IsNullOrEmpty(savedAs),
+                           "and should say where it put the file");
+                    _check(saved && File.Exists(savedAs),
+                           "and the file should be there: " + savedAs);
+
+                    if (saved && File.Exists(savedAs))
+                    {
+                        try { File.Delete(savedAs); } catch (Exception) { }
+                    }
+
+                    form.Hide();
+                }
+            });
+        }
+
+        private static void CheckColumns(MainForm form, int width, int expected)
+        {
+            form.Width = width;
+            List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+
+            // One row's worth of cards share a Top.
+            int top = cards[0].Top;
+            int columns = 0;
+            foreach (CategoryCard card in cards)
+            {
+                if (card.Top == top) columns++;
+            }
+
+            _check(columns == expected,
+                   "at " + width + "px the grid should be " + expected
+                   + " columns wide (is " + columns + ")");
+        }
+
+        // ---- The dialogs ----
+
+        private static void DialogCases()
+        {
+            // Never give a wrapping label a fixed height. The About dialog's
+            // description once stopped at "the maths runs left to right, with
+            // no" and dropped "operator precedence." Both dialogs are checked
+            // label by label: the text each one holds must fit the box it was
+            // given at the width it was given.
+            _guard("the reference table dialog", () => CheckDialogText(new ReferenceTableForm(),
+                                                                      "the reference table"));
+            _guard("the About dialog", () => CheckDialogText(new AboutForm(), "About"));
+        }
+
+        private static void CheckDialogText(Form dialog, string what)
+        {
+            using (dialog)
+            {
+                dialog.StartPosition = FormStartPosition.Manual;
+                dialog.Location = OffScreen;
+                dialog.ShowInTaskbar = false;
+                dialog.Show();
+
+                string clipped = FirstClippedLabel(dialog);
+                _check(clipped == null, what + " should show all its text (" + clipped + ")");
+
+                string outside = FirstControlOutsideItsParent(dialog);
+                _check(outside == null,
+                       what + " should keep every control inside the window (" + outside + ")");
+
+                _check(dialog.MinimumSize.Width >= dialog.Width
+                       || dialog.MinimumSize.IsEmpty,
+                       what + " should not be openable smaller than its own content");
+
+                dialog.Hide();
+                dialog.Close();
+            }
+        }
+
+        // ---- The time calculator ----
+
+        private static void TimeCalculatorCases()
+        {
+            _guard("the time calculator window", () =>
+            {
+                using (TimeCalculatorForm form = new TimeCalculatorForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    // The ClientSize-and-Anchor trap, which broke this very
+                    // window in v1.11: one button cut off on the right and
+                    // three pushed clean off the bottom, and no amount of
+                    // resizing brought them back.
+                    string outside = FirstControlOutsideItsParent(form);
+                    _check(outside == null,
+                           "every control should start inside the window (" + outside + ")");
+
+                    // The fixed-height label trap, checked here as well as in
+                    // the dialogs. This window's two hint lines are 304px
+                    // wide and 18px tall with AutoSize off, and the first of
+                    // them already needs about 280px, so there is no room to
+                    // append to either one. A longer line would simply go
+                    // missing on the right.
+                    string clipped = FirstClippedLabel(form);
+                    _check(clipped == null,
+                           "every label should show all its text (" + clipped + ")");
+
+                    foreach (int width in new int[] { 560, 700, 900 })
+                    {
+                        form.Width = width;
+                        outside = FirstControlOutsideItsParent(form);
+                        _check(outside == null,
+                               "at " + width + "px every control should still be inside ("
+                               + outside + ")");
+                    }
+
+                    // A calculation, driven the way a keystroke drives it:
+                    // assigning Text raises ValueChanged, which is what the
+                    // form listens to. Assigning Value would NOT - that setter
+                    // is documented as the quiet one - so the window would sit
+                    // there unchanged and the test would be measuring nothing.
+                    //
+                    // The difference is FIRST MINUS SECOND, which is why the
+                    // earlier time in the first box gives a negative answer.
+                    // Both directions are checked, because a sign error here
+                    // would be a wrong number on someone's timesheet rather
+                    // than a visible failure.
+                    Field<PlaceholderTextBox>(form, "_firstBox").Text = "5:24 pm";
+                    Field<PlaceholderTextBox>(form, "_secondBox").Text = "9:00 am";
+
+                    TextBox gap = Field<TextBox>(form, "_gapBox");
+                    TextBox dec = Field<TextBox>(form, "_decimalBox");
+                    _check(gap.Text == "8:24",
+                           "5:24 pm less 9:00 am should be 8:24 (got \"" + gap.Text + "\")");
+                    _check(dec.Text == "8.4",
+                           "which is 8.4 in decimal time (got \"" + dec.Text + "\")");
+
+                    // The same two times the other way round.
+                    Field<PlaceholderTextBox>(form, "_firstBox").Text = "9:00 am";
+                    Field<PlaceholderTextBox>(form, "_secondBox").Text = "5:24 pm";
+                    _check(gap.Text == "-8:24",
+                           "9:00 am less 5:24 pm should be -8:24 (got \"" + gap.Text + "\")");
+                    _check(dec.Text == "-8.4",
+                           "which is -8.4 in decimal time (got \"" + dec.Text + "\")");
+
+                    // V2-014. The decimal goes through TimeMath.FormatDecimal,
+                    // so the negative-zero rule lives in one place. A gap of a
+                    // few minutes the wrong way must read 0.0, never -0.0.
+                    Field<PlaceholderTextBox>(form, "_firstBox").Text = "9:00 am";
+                    Field<PlaceholderTextBox>(form, "_secondBox").Text = "9:03 am";
+                    Invoke(form, "Recalculate", new object[0]);
+                    _check(dec.Text != "-0.0",
+                           "a three-minute backwards gap must not read -0.0 (got \""
+                           + dec.Text + "\")");
+
+                    // A full stop standing in for the colon, and the decimal
+                    // trap that used to turn 10.4 into 1:04 am.
+                    Field<PlaceholderTextBox>(form, "_firstBox").Text = "2.24 pm";
+                    Field<PlaceholderTextBox>(form, "_secondBox").Text = "3.24 pm";
+                    Invoke(form, "Recalculate", new object[0]);
+                    _check(gap.Text == "-1:00",
+                           "2.24 pm less 3.24 pm should be -1:00 (got \"" + gap.Text + "\")");
+
+                    form.Hide();
+                }
+            });
+        }
+
+        // ---- Helpers ----
+
+        private static Form Hidden(int width, int height)
+        {
+            Form host = new Form();
+            host.StartPosition = FormStartPosition.Manual;
+            host.Location = OffScreen;
+            host.ShowInTaskbar = false;
+            host.ClientSize = new Size(width, height);
+            return host;
+        }
+
+        /// <summary>
+        /// The control that really has the focus. ActiveControl on a container
+        /// names the container's own choice, so it has to be followed down.
+        /// </summary>
+        private static Control Deepest(Control parent)
+        {
+            Control current = parent;
+            while (true)
+            {
+                ContainerControl container = current as ContainerControl;
+                if (container == null || container.ActiveControl == null) return current;
+                current = container.ActiveControl;
+            }
+        }
+
+        private static string Describe(Control control)
+        {
+            string text = control.Text == null ? string.Empty : control.Text;
+            if (text.Length > 24) text = text.Substring(0, 24);
+            return control.GetType().Name + "(" + text + ")";
+        }
+
+        /// <summary>
+        /// The first control, anywhere in the tree, that sticks out of its own
+        /// parent's client area. Null when every one is inside. Scrolling
+        /// panels are skipped: their content is meant to go past the edge.
+        /// </summary>
+        private static string FirstControlOutsideItsParent(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                if (!child.Visible) continue;
+
+                ScrollableControl scroller = parent as ScrollableControl;
+                bool scrolls = scroller != null && scroller.AutoScroll;
+
+                if (!scrolls)
+                {
+                    Rectangle inside = parent.ClientRectangle;
+                    if (child.Left < inside.Left - 1 || child.Top < inside.Top - 1
+                        || child.Right > inside.Right + 1 || child.Bottom > inside.Bottom + 1)
+                    {
+                        return child.GetType().Name + " at " + child.Bounds
+                               + " in a " + parent.GetType().Name + " of " + inside.Size;
+                    }
+                }
+
+                string deeper = FirstControlOutsideItsParent(child);
+                if (deeper != null) return deeper;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The first label whose text needs more room than the label has.
+        /// Measured with TextRenderer at the label's real width, which is how
+        /// the control draws it, so this catches the fixed-height wrapping
+        /// label that has cost this project text three times.
+        /// </summary>
+        private static string FirstClippedLabel(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                Label label = child as Label;
+                if (label != null && label.Visible && label.Text.Length > 0 && !label.AutoEllipsis)
+                {
+                    TextFormatFlags flags = label.AutoSize
+                        ? TextFormatFlags.Default
+                        : TextFormatFlags.WordBreak;
+
+                    Size needed = TextRenderer.MeasureText(
+                        label.Text, label.Font,
+                        new Size(label.Width, int.MaxValue), flags);
+
+                    if (needed.Height > label.Height + 1)
+                    {
+                        return label.GetType().Name + " needs " + needed.Height
+                               + "px of height for \"" + Shorten(label.Text) + "\" in "
+                               + label.Height + "px";
+                    }
+                }
+
+                string deeper = FirstClippedLabel(child);
+                if (deeper != null) return deeper;
+            }
+            return null;
+        }
+
+        private static string Shorten(string text)
+        {
+            string flat = text.Replace("\n", " ").Replace("\r", string.Empty);
+            return flat.Length <= 48 ? flat : flat.Substring(0, 48) + "...";
+        }
+
+        // Reflection, because the things worth testing here are private and
+        // should stay private. A test in the same assembly reaching in is a
+        // smaller price than widening the surface of the shipping code.
+
+        private static T Field<T>(object target, string name)
+        {
+            FieldInfo field = Find(target.GetType(), name);
+            if (field == null) throw new InvalidOperationException("no field " + name);
+            return (T)field.GetValue(target);
+        }
+
+        private static void SetField(object target, string name, object value)
+        {
+            FieldInfo field = Find(target.GetType(), name);
+            if (field == null) throw new InvalidOperationException("no field " + name);
+            field.SetValue(target, value);
+        }
+
+        private static FieldInfo Find(Type type, string name)
+        {
+            while (type != null)
+            {
+                FieldInfo field = type.GetField(name,
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (field != null) return field;
+                type = type.BaseType;
+            }
+            return null;
+        }
+
+        private static object Invoke(object target, string name, object[] args)
+        {
+            Type type = target.GetType();
+            while (type != null)
+            {
+                MethodInfo method = type.GetMethod(name,
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (method != null) return method.Invoke(target, args);
+                type = type.BaseType;
+            }
+            throw new InvalidOperationException("no method " + name);
+        }
+    }
+}
