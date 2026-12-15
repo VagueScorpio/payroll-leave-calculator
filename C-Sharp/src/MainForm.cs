@@ -77,6 +77,9 @@ namespace DecimalTimeCalculator
         private readonly Dictionary<string, SummaryChip> _chips =
             new Dictionary<string, SummaryChip>(StringComparer.Ordinal);
 
+        // The least room the header explanation is given beside the messages.
+        private const int MinSubtitleWidth = 180;
+
         private readonly Panel _headerPanel;
         private readonly Label _titleLabel;
         private readonly Label _versionLabel;
@@ -384,15 +387,22 @@ namespace DecimalTimeCalculator
                 _saveNowButton.Left - _autosaveSwitch.Width - 12,
                 16);
 
+            // In the narrowest window the version runs into the Autosave box
+            // and covers the tick. The title bar says the version as well.
+            _versionLabel.Visible = _versionLabel.Right <= _autosaveSwitch.Left;
+
             // The status line carries a whole file name, so it gets a generous
             // share. The subtitle then wraps into whatever is left.
             int statusWidth = Math.Min(460, Math.Max(200, sheet.Width / 2));
+
+            // Never over the subtitle: that cut the first letters off a message.
+            statusWidth = Math.Min(statusWidth, sheet.Width - MinSubtitleWidth - 24);
             _statusLabel.SetBounds(rightEdge - statusWidth, 46, statusWidth, 18);
             _fileMsgLabel.SetBounds(rightEdge - statusWidth, 64, statusWidth, 18);
 
             // Letting the subtitle run wider puts it on fewer lines, which
             // makes the header shorter and leaves more of the window for cards.
-            int subtitleWidth = Math.Min(820, Math.Max(200, sheet.Width - statusWidth - 24));
+            int subtitleWidth = Math.Min(820, Math.Max(MinSubtitleWidth, sheet.Width - statusWidth - 24));
 
             // The subtitle is five sentences of explanation and its height
             // depends on how wide the window is, so it is measured rather than
@@ -455,6 +465,18 @@ namespace DecimalTimeCalculator
         /// came to claim 320 for a while.
         /// </summary>
         private void LayoutGrid()
+        {
+            int width = _gridHost.ClientSize.Width;
+            PlaceCards();
+
+            // Placing the cards can make the scroll bar appear or go away,
+            // which changes the room there is for them. Without the second
+            // pass the right-hand cards sat under the scroll bar and a
+            // sideways one appeared. That is how the window used to open.
+            if (_gridHost.ClientSize.Width != width) PlaceCards();
+        }
+
+        private void PlaceCards()
         {
             Rectangle sheet = SheetArea(_gridHost.ClientSize.Width);
             if (sheet.Width <= 0) return;
@@ -1076,6 +1098,16 @@ namespace DecimalTimeCalculator
                     e.Cancel = true;
                 }
             }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+
+            // The scroll bar does not exist until the window does, so the
+            // constructor's layout could not allow for it. This runs before
+            // the window is seen, so nothing moves in front of the user.
+            LayoutGrid();
         }
 
         protected override void OnShown(EventArgs e)

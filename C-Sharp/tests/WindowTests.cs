@@ -56,6 +56,7 @@ namespace DecimalTimeCalculator.Tests
 
             CardCases();
             HoursCases();
+            LayoutCases();
             MainWindowCases();
             DialogCases();
             TimeCalculatorCases();
@@ -731,6 +732,9 @@ namespace DecimalTimeCalculator.Tests
                     top.Text = "20.5";
                     top.Text = "20.55";
                     _check(top.Text == "20.55", "the text should be left alone while it is typed");
+                    _check(card.State.Hours == "24.0",
+                           "a save now must not write the 20.5 nobody meant (would write "
+                           + card.State.Hours + ")");
                     sum.Focus();
                     _check(chip.Hours == "24.0" && top.Value == "24.0",
                            "a mistake should put back the number from before (is " + chip.Hours + ")");
@@ -744,6 +748,16 @@ namespace DecimalTimeCalculator.Tests
                     top.Text = "8";
                     Press(chip, "HoursBoxKeyDown", Keys.Enter);
                     _check(chip.Hours == "8.0" && top.Text == "8.0", "Enter should accept and tidy it");
+
+                    // A click right after Enter replaces the number rather
+                    // than typing into the middle of it. A second click is a
+                    // person placing the caret, and is left alone.
+                    top.Select(1, 0);
+                    Invoke(chip, "HoursBoxMouseUp", new object[] { top, new MouseEventArgs(MouseButtons.Left, 1, 5, 5, 0) });
+                    _check(top.SelectionLength == 3, "clicking after Enter should select the number");
+                    top.Select(1, 0);
+                    Invoke(chip, "HoursBoxMouseUp", new object[] { top, new MouseEventArgs(MouseButtons.Left, 1, 5, 5, 0) });
+                    _check(top.SelectionLength == 0, "a second click should place the caret");
                     top.Text = string.Empty;
                     sum.Focus();
                     _check(chip.Hours == string.Empty && top.Value == string.Empty,
@@ -781,6 +795,49 @@ namespace DecimalTimeCalculator.Tests
                     _check(refusal.Height <= room.Height,
                            "the refusal should fit a narrow card: " + refusal.Height + "px in "
                            + room.Height + "px");
+
+                    form.Hide();
+                }
+            });
+        }
+
+        /// <summary>
+        /// The window as it opens, and at its narrowest. Found by looking at
+        /// pictures of the running program on 2026-12-15: it had always opened
+        /// with the right-hand cards partly under the scroll bar.
+        /// </summary>
+        private static void LayoutCases()
+        {
+            _guard("the window as it opens", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.ClientSize = new Size(1400, 700);
+                    form.Show();
+
+                    Panel grid = Field<Panel>(form, "_gridHost");
+                    _check(grid.VerticalScroll.Visible, "nine cards should need to scroll at this size");
+                    _check(!grid.HorizontalScroll.Visible, "the window should not open with a sideways scroll bar");
+
+                    // Tall enough for every card, then short again.
+                    form.ClientSize = new Size(1400, 1300);
+                    form.ClientSize = new Size(1400, 700);
+                    _check(!grid.HorizontalScroll.Visible, "nor get one when it is made shorter");
+
+                    form.Size = form.MinimumSize;
+                    Label version = Field<Label>(form, "_versionLabel");
+                    _check(!version.Visible
+                           || version.Right <= Field<CheckBox>(form, "_autosaveSwitch").Left,
+                           "the version should not cover the Autosave box");
+                    _check(Field<Label>(form, "_subtitleLabel").Right
+                           <= Field<Label>(form, "_fileMsgLabel").Left,
+                           "the explanation should not cover the start of a message");
+
+                    form.Width = 900;
+                    _check(version.Visible, "the version should come back when there is room");
 
                     form.Hide();
                 }

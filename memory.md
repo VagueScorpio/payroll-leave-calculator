@@ -12,7 +12,7 @@ where things stand, what was decided, and what is still open.
 - Next app version: v1.17. Work for it is on `main` but NOT released: the hours
   at the top (2026-12-15). Version numbers, changelog, manual and figures still
   say v1.16.
-- Test suite: 1715 checks, 0 failures on BOTH `build_windows.bat` and
+- Test suite: 1724 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
   off-screen; the five form files are compiled into the suite now and before
@@ -236,7 +236,15 @@ with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
 
-- 2026-12-15 (unreleased): hours at the top, above. 1650 checks -> 1715. The
+- 2026-12-15 (unreleased): drove the real .exe from outside, 87 checks of
+  typing, clicks, menus, dialogs, closing and a real two-minute autosave. Five
+  faults found and fixed. Two in the hours box: a save with `20.55` in it wrote
+  20.5, and a click after Enter typed into the middle of the number. Three in
+  the layout, also in released v1.16: a sideways scroll bar over the right-hand
+  cards at opening, and at the narrowest width the version hid the Autosave
+  tick and the explanation covered the start of a message.
+
+- 2026-12-15 (unreleased): hours at the top, above. 1650 checks -> 1724. The
   v1.15 reader was run on a new file and still reads it. For the release: the
   manual's summary bar, import, file format, keyboard and message sections all
   need rewriting, and the figures recapturing.
@@ -323,7 +331,5 @@ with a size limit: a lesson does not stop being true.
 - Resizing is ~18 frames a second, better but not smooth. The rest is the cost
   of real controls; see Decisions before spending more on it.
 - The card's screen reader description has not been tried with a real one.
-- Nobody has watched the two-minute autosave message appear by itself in a
-  real session. The timer IS tested by making it fire (v1.15).
 - Rust and Python editions do not exist.
 - The v1.7 C# and Python sources are still not in `reference/`.

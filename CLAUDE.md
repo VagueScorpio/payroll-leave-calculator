@@ -187,8 +187,10 @@ unchanged; this sits on top of it.
 - A result too large to start from again (over 10000) is refused with "That
   result is too large."
 - The box takes one number by the time-operand rules. Anything else is put
-  back to what it was, with the reason on the message line. Enter accepts,
-  Escape undoes. Negative hours are allowed and shown in red.
+  back to what it was, with the reason on the message line. While a mistake
+  is still in the box, the hours ARE what they were, so a save then writes the
+  old number and never half of the mistake. Enter accepts, Escape undoes, and
+  a click after either selects the number to be typed over. Negative hours are allowed and shown in red.
 
 ### Saving, autosave, settings (from v1.6/v1.7)
 

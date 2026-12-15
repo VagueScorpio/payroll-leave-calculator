@@ -351,6 +351,12 @@ the parity ones and the batch ones will.
   work against a modal dialog immediately. To open a menu item, post its Alt
   mnemonic and then the item's letter.
 
+- Driving the real .exe in the background, without taking the mouse (worked
+  2026-12-15): post WM_KEYDOWN and mouse messages to each control's window, and
+  find controls by their IAccessible name. Posted Alt mnemonics did NOT open
+  the menus; posting a click at the item's accLocation did. Then LOOK at the
+  pictures: 87 checks passed on a window whose right-hand cards were cut off.
+
 - Capturing the app's windows for the manual: use PrintWindow, not a screen
   grab. `PrintWindow(hwnd, hdc, 2)` asks the window to draw itself, so nothing
   on top of it gets into the picture and no window has to be moved or

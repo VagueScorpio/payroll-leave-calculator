@@ -154,7 +154,11 @@ namespace DecimalTimeCalculator
             ColourFor(error != null || hours.StartsWith("-", StringComparison.Ordinal));
             _hoursBox.ForeColor = _hoursBox.NormalColor;
 
-            if (error == null) Take(hours);
+            // Halfway to a mistake there may have been a good number: "20.5" on
+            // the way to "20.55". Nobody meant it, so a mistake goes back to
+            // what was there before the user arrived. Keeping the 20.5 put it
+            // in the file when a save came before the user left the box.
+            Take(error == null ? hours : _hoursOnArrival);
         }
 
         private void Take(string hours)
@@ -174,9 +178,6 @@ namespace DecimalTimeCalculator
             string hours;
             string error = TimeMath.ReadHours(_hoursBox.Value, out hours);
 
-            // Halfway to a mistake there may have been a good number - "20.5"
-            // on the way to "20.55" - so it goes back to what was there before
-            // the user arrived, not to the last thing that happened to parse.
             Take(error == null ? hours : _hoursOnArrival);
             _hoursOnArrival = _hours;
             ShowHours();
@@ -229,6 +230,11 @@ namespace DecimalTimeCalculator
             }
 
             _hoursBox.SelectAll();
+
+            // Finished with this number, so the next click starts a new one,
+            // as if the user had left and come back. Without this the click
+            // put the caret inside 12.3, and typing 8 made it 182.3.
+            _selectOnClick = true;
 
             // Stops Windows from sounding the default beep.
             e.Handled = true;
