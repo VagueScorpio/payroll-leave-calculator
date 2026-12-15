@@ -198,17 +198,13 @@ where things stand, what was decided, and what is still open.
 4. Should the HTML edition be kept as a fourth edition, or stay retired?
 5. Which languages might come after the first three? (Affects nothing now.)
 
-Closed, kept only as a record of what was settled: 0 (one changelog entry for
-v1.8-v1.10), 1 (.NET Framework 4.8 with an SDK-style project), 6 (process id in
-the session file name), 7 (unpaired surrogates escaped), 8 (import overwriting
-unsaved work is INTENDED, no code change - audit F-002), 9 (Tab must reach
-everything, fixed in v1.13 - audit F-012), 10 and 11 (release v1.12 and v1.13),
-12 (the release skill no longer lists a top-of-file comment as a place to
-bump), 13 (optimization pass released as v1.14, on `main` directly, which is
-how Stephen wants this repository run), 14 (adversarial audit worked in full
-and released as v1.15; nothing in it needed Stephen's decision).
-All closed 2026-12-06 except 1, 6 and 7 on 2026-10-05 and 12, 13, 14 on
-2026-12-07.
+Closed: 0, 1 and 6 to 14, between 2026-10-05 and 2026-12-07. What each one
+settled is in Decisions above. Three are worth keeping to hand: 8, import
+overwriting unsaved work is INTENDED and needs no code change (audit F-002);
+13, releases go on `main` directly, which is how Stephen wants this repository
+run; and 14, the adversarial audit was worked in full and nothing in it needed
+his decision - confirmed again on 2026-12-15 by reading the fix log row by row
+against the code.
 
 ## Third-party dependencies (reason for each)
 
@@ -238,7 +234,17 @@ with a size limit: a lesson does not stop being true.
   Also closed a dangling cross-reference: Current state told the reader to see
   LESSONS.md for `.Text` versus `.Value` and LESSONS.md did not have it. It
   does now, along with two editing traps from the audit session that had never
-  been written down. No source file changed.
+  been written down.
+
+  Then read the audit v2.0 fix log row by row against the code, that section
+  being the only part of the report written by the party being audited.
+  NOTHING IN IT IS DEFERRED - 25 Fixed, 1 documented, 1 Reverted, 1 Accepted -
+  though the audit session's own notes had carried five findings as probable
+  deferrals, and all five were repaired. The three rows that are not a plain
+  Fixed hold. V2-025, the accepted one, was measured instead of left on its
+  reasoning: 0.008 ms against its 250 ms ceiling, where the defect took
+  2,500 ms. The report said 0 ms, being `ElapsedMilliseconds`, an integer that
+  could not show the margin. No source file changed either time.
 
 - 2026-12-15 (v1.16 released): the owner-drawn card, above. 1636 checks ->
   1650, 0 failures on both build scripts from outside the project, SDK build
