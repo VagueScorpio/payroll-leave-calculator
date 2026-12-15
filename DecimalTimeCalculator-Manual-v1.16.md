@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.15 — C# edition for Windows"
-date: "6 December 2026"
+subtitle: "User Manual — Software version 1.16 — C# edition for Windows"
+date: "15 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.15, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.16, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -23,7 +23,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.15 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.16 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -108,7 +108,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.15.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.16.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -160,7 +160,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.15` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.16` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -221,7 +221,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.15.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.16.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -391,7 +391,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.15",
+  "version": "1.16",
   "autosaveAtStartup": true
 }
 ```
@@ -597,7 +597,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.15",
+  "version": "1.16",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -999,29 +999,29 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.15 program on 7 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.15`, and the About window in Figure 7 reads `Version 1.15`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.16 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.16`, and the About window in Figure 7 reads `Version 1.16`, which is how to confirm a screenshot matches the program you are running.
 
-Each figure was compared with its version 1.14 predecessor pixel by pixel, which is how the claim that this release changes almost nothing visible was checked rather than asserted. The result, in full:
+Each figure was compared with its version 1.15 predecessor pixel by pixel, which is how the claim that this release changes almost nothing visible was checked rather than asserted. The result, leaving out the title bars, which are explained below:
 
-| Figure | Difference from version 1.14 |
+| Figure | Difference from version 1.15 |
 |---|---|
 | Summary bar | Byte for byte identical |
-| Reference table | Byte for byte identical |
-| Header | 59 pixels of 154,980 — the `4` of `v1.14` becoming a `5` |
-| About | 71 pixels of 108,852 — the same digit on the version line |
-| Main window | 135 pixels of 1,389,052 — 57 in the title bar digit, 59 in the header digit, 19 in the text caret |
-| Single card | 19 pixels of 100,163 — the text caret only |
-| Negative and error | 19 pixels of 320,568 — the text caret only |
-| Time calculator | Grew from 583 to 603 pixels tall: the new line of text |
-| Time calculator, negative | The same 20 pixels |
+| Negative and error | Pixel for pixel identical |
+| Reference table | None |
+| Time calculator | None |
+| Time calculator, negative | None |
+| Header | 48 pixels of 154,980 — the `5` of `v1.15` becoming a `6` |
+| About | 64 pixels of 108,852 — the same digit on the version line |
+| Single card | 70 pixels of 100,163 — the top border of the note box, which the word "Note" used to cover for a short stretch |
+| Main window | 608 pixels of 1,389,052 — the header digit, and the same 70 pixels on each of the eight cards in view |
 
-Nothing the program draws moved except the two windows that were meant to change. The 19 pixels of "text caret" are the blinking cursor in whichever box has focus, which had landed in the version 1.14 capture and not in this one. It is a column of pixels one wide. The capture tool now hides the caret before it takes a picture, because a difference that appears and disappears on its own is worse than no comparison at all: two runs of the tool now produce nine byte-for-byte identical images.
+The title bars differ for a reason outside the program. Windows tints them from the desktop behind, and that tint had shifted by two shades between the two captures.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.15. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.16. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16.
 
 **Carried forward from version 1.10:**
 
@@ -1090,7 +1090,7 @@ Version 1.13 makes everything in both windows reachable with Tab. These were con
 Version 1.14 is an internal clean-up. It removes duplicated code, deletes a folder of backup copies that version control already held, and repairs two build scripts that failed outside a plain Command Prompt. No feature, message, file or window changed. That claim was checked rather than asserted:
 
 - The automated suite, 1560 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
-- Every figure in this manual recaptured from the version 1.14 program and compared with its version 1.13 predecessor pixel by pixel, as section 25.2 describes.
+- Every figure in this manual recaptured from the version 1.14 program and compared with its version 1.13 predecessor pixel by pixel.
 - `build_windows_nosdk.bat` finishing with exit code 0. It had been exiting 1 on a `goto` for want of CRLF line endings, after the tests had already passed, so the failure was in the script and never in the program.
 - `build_windows.bat` finishing in seconds when run from a POSIX shell. It had been calling `find` by bare name, which picked up the one inside Git for Windows and walked the whole C: drive; it now calls the one in System32 by full path.
 
@@ -1107,7 +1107,17 @@ Version 1.15 acts on an adversarial audit. Most of what it changed is invisible,
 - **A note holding a character the text box cannot show.** Such a file is now refused on import with a message, rather than being loaded with the note silently shortened. This was the worst finding of the audit: the shortened note was written to disk on the next save, and nothing told you.
 - **A file that is not valid UTF-8** refused on import rather than loaded with the note mangled.
 - **The startup warning.** The program was put in a folder it could not write to, and it said so in a window at startup, naming the folder. Before, nothing was said until a save failed.
-- Every figure in this manual recaptured and compared with its version 1.14 predecessor pixel by pixel, as section 25.2 describes.
+- Every figure in this manual recaptured and compared with its version 1.14 predecessor pixel by pixel.
+
+**Checked against version 1.16:**
+
+Version 1.16 makes the main window resize faster. Each card now paints its own coloured bands and text instead of being built from eighteen small windows. No feature, message or file changed.
+
+- One step of a resize, painting included, timed at 56 milliseconds against 93 for version 1.15, at a window size of 1300 by 800. The steps were made by a program, not by a hand on the mouse.
+- The old and new windows compared pixel by pixel at seven widths, with totals, negatives and errors showing. The only difference is the note box border described in section 25.2.
+- Clicking a card's coloured bands leaving the cursor where it was.
+- The order **Tab** visits the parts of a card, unchanged.
+- The automated suite, now 1,650 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
 
 ## 25.4 Partly verified
 
@@ -1116,6 +1126,7 @@ Version 1.15 acts on an adversarial audit. Most of what it changed is invisible,
 
 ## 25.5 Not verified
 
+- **The description each card gives a screen reader.** The card announces its total and breakdown, and the automated suite checks the wording, but no real screen reader was used.
 - **Disk-full conditions, and network or removable drives.**
 - **A folder that becomes unwritable while the program is running.** The check happens at startup, and a save that fails later is reported, but the sequence was not staged.
 
@@ -1130,7 +1141,7 @@ Version 1.15 acts on an adversarial audit. Most of what it changed is invisible,
 - The nine categories are fixed and cannot be renamed, reordered by you, or added to
 - No printing, no search, no sorting and no filtering
 - Old session files are never cleaned up by the program. Temporary files left behind by an interrupted save are, at startup, once they are a day old
-- Resizing the main window is slow, about 12 frames a second while an edge is dragged. The window ends up correct; the dragging is not smooth
+- Resizing the main window is not perfectly smooth, at about 18 frames a second while an edge is dragged. It was about 11 before version 1.16. The window ends up correct either way
 - A long expression in a history entry is shortened with an ellipsis so the value stays visible
 - The Time Calculator's history is not saved, exported or imported
 - The Time Calculator compares two times within one day, so a shift past midnight reads as a negative

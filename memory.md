@@ -7,11 +7,9 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Current app version: v1.15, RELEASED 2026-12-07. Tag `v1.15`, GitHub release
+- Current app version: v1.16, RELEASED 2026-12-15. Tag `v1.16`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.16. Work for it is on `main` but NOT released: the
-  owner-drawn card (2026-12-15). Version numbers, changelog, manual and
-  figures still say v1.15 and are the release skill's job.
+- Next app version: v1.17. The tree is clean; everything is committed.
 - Test suite: 1650 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder. It was 1560
   before v1.15 added the window tests.
@@ -31,7 +29,7 @@ where things stand, what was decided, and what is still open.
   by three explicit `TabIndex` lines in MainForm, NOT by `Controls.Add` order.
   Rust and Python must copy the order, not the mechanism.
 - Releases: v1.10 (first in this repo), v1.11, v1.12, v1.13, all 2026-12-06;
-  v1.14 and v1.15 on 2026-12-07.
+  v1.14 and v1.15 on 2026-12-07; v1.16 on 2026-12-15.
   v1.7 was the last version built outside this repo, in claude.ai chats; its
   sources are still not in `reference/`.
   https://github.com/VagueScorpio/payroll-leave-calculator/releases
@@ -43,7 +41,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | released | 1.15 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | released | 1.16 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -60,7 +58,7 @@ where things stand, what was decided, and what is still open.
 
 ## Decisions (newest first)
 
-- 2026-12-15 (owner-drawn card, for v1.16): `CategoryCard` paints its bands,
+- 2026-12-15 (owner-drawn card, RELEASED AS v1.16): `CategoryCard` paints its bands,
   headings, total and breakdown in `OnPaint`. Only the five things a user acts
   on are child windows; there were 18 per card. Stephen's choice.
   - One resize step, painting included, at 1300x800: 93 ms -> 56 ms, about
@@ -69,8 +67,7 @@ where things stand, what was decided, and what is still open.
     redraw on the grid gained ~8 ms at the risk of flicker; neither was kept.
   - Pixel-compared with v1.15 at seven widths: the only difference is the top
     border of the note box, which the old "Note" label covered for about
-    35px. The line is whole now, so `fig-card.png` and `fig-main-window.png`
-    will change slightly at release.
+    35px. The line is whole now.
   - The card carries the total in `AccessibleDescription`, because painted text
     cannot be read by a screen reader. Not tried with a real one.
 
@@ -238,9 +235,12 @@ moving state: a lesson does not stop being true. Nothing was cut.
 
 ## Session log (newest first)
 
-- 2026-12-15 (unreleased): the owner-drawn card, above. 1636 checks -> 1650, 0
-  failures on both build scripts. For the release: the manual's known-limits
-  line about 12 frames a second needs rewording, and figures recapturing.
+- 2026-12-15 (v1.16 released): the owner-drawn card, above. 1636 checks ->
+  1650, 0 failures on both build scripts from outside the project, SDK build
+  last. The .exe was run alone in an empty folder and left nothing behind.
+  Manual rebuilt at 42 pages, all figures recaptured. Their TITLE BARS came
+  back thousands of pixels different: Windows tints them from the desktop, two
+  shades this time. Compare below the top 31 pixels, not the whole image.
 
 - 2026-12-07 (v1.15 released): an adversarial bug audit and its repairs, then
   the release. 28 findings, 26 fixed, 1 accepted, 1 reverted. Two of them
@@ -333,7 +333,9 @@ moving state: a lesson does not stop being true. Nothing was cut.
 
 ## Still not done
 
-- Release v1.16 with the owner-drawn card.
+- Resizing is ~18 frames a second, better but not smooth. The rest is the cost
+  of real controls; see Decisions before spending more on it.
+- The card's screen reader description has not been tried with a real one.
 - Nobody has watched the two-minute autosave message appear by itself in a
   real session. The timer IS tested by making it fire (v1.15).
 - Rust and Python editions do not exist.
