@@ -113,7 +113,7 @@ round.
 | `src\Theme.cs` | Fonts, and the conversion from the reference CSS pixels to points |
 | `src\Controls.cs` | A text box with hint text, two small helper controls, and the keyboard handling two of them share |
 | `src\CategoryCard.cs` | One of the nine cards, and the history list |
-| `src\SummaryChip.cs` | One chip in the summary bar |
+| `src\SummaryChip.cs` | One chip in the summary bar, with the box for that category's hours |
 | `src\MainForm.cs` | The window, the grid, the menus, and all the saving |
 | `src\Dialogs.cs` | The reference table and About windows |
 | `src\TimeCalculatorForm.cs` | The Tools → Time Calculator window |

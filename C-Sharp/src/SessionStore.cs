@@ -12,13 +12,18 @@
 //     "version": "<APP_VERSION>",
 //     "exportedAt": "2026-10-04T12:34:56.789Z",
 //     "data": {
-//       "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text" }
+//       "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text",
+//                     "hours": "20.0" }
 //     }
 //   }
 //
 // History is newest first. The expression is stored as the user typed it.
 // Import ignores "version" and "exportedAt", which is what lets files from
 // v1.4 and v1.5 still load.
+//
+// "hours" is the number at the top of the window, as text. An empty string
+// means none is set. Files from before v1.17 have no "hours" at all, which
+// says nothing either way, so importing one leaves the number alone.
 
 using System;
 using System.Collections.Generic;
@@ -48,6 +53,12 @@ namespace DecimalTimeCalculator
     {
         public List<HistoryEntry> History = new List<HistoryEntry>();
         public string Note = string.Empty;
+
+        /// <summary>
+        /// The hours at the top of the window, such as "13.5". Empty when none
+        /// are set. Null only on a state read from a file that does not say.
+        /// </summary>
+        public string Hours;
     }
 
     /// <summary>What a read of an import file produced.</summary>
@@ -239,6 +250,7 @@ namespace DecimalTimeCalculator
                 Dictionary<string, object> block = new Dictionary<string, object>(StringComparer.Ordinal);
                 block["history"] = history;
                 block["note"] = cat.Note ?? string.Empty;
+                block["hours"] = cat.Hours ?? string.Empty;
 
                 data[name] = block;
             }
@@ -585,6 +597,15 @@ namespace DecimalTimeCalculator
 
                     string note = SimpleJson.AsString(SimpleJson.Get(block, "note"));
                     cat.Note = KeepWhatTheBoxCanHold(note ?? string.Empty, ref textChanged);
+
+                    // Anything that is not a number of hours is treated as
+                    // though the file did not say, the same as an older file.
+                    string hours;
+                    string typed = SimpleJson.AsString(SimpleJson.Get(block, "hours"));
+                    if (typed != null && TimeMath.ReadHours(typed, out hours) == null)
+                    {
+                        cat.Hours = hours;
+                    }
                 }
 
                 found[name] = cat;

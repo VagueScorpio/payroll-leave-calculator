@@ -13,9 +13,7 @@ using System.Linq;
 namespace DecimalTimeCalculator
 {
     /// <summary>
-    /// How the total should be coloured. Both a card and a summary chip pick
-    /// their colour from this, so it sits here with Shades rather than inside
-    /// either one of them.
+    /// How a card should colour its total.
     /// </summary>
     internal enum TotalKind
     {
@@ -112,7 +110,6 @@ namespace DecimalTimeCalculator
         public static readonly Color NoteFieldBack = FromHex(0xfffdf4);
         public static readonly Color NoteFieldLine = FromHex(0xe6d58f);
         public static readonly Color Placeholder = FromHex(0xaab1bb);
-        public static readonly Color ChipIdle = FromHex(0x7d8693);
 
         public static Color ColorFor(string name)
         {

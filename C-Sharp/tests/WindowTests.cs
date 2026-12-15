@@ -55,6 +55,7 @@ namespace DecimalTimeCalculator.Tests
             _guard = guard;
 
             CardCases();
+            HoursCases();
             MainWindowCases();
             DialogCases();
             TimeCalculatorCases();
@@ -495,7 +496,7 @@ namespace DecimalTimeCalculator.Tests
                 }
             });
 
-            // The 47-stop tab ring, walked the way Tab itself walks it.
+            // The 56-stop tab ring, walked the way Tab itself walks it.
             //
             // SelectNextControl, not GetNextControl: a UserControl manages
             // focus for its own children, so a flat GetNextControl loop reports
@@ -526,10 +527,11 @@ namespace DecimalTimeCalculator.Tests
                         current = next;
                     }
 
-                    // 47 stops: Autosave, Save Now, nine chips, then each card
-                    // as expression box, Clear, Clear history, note box.
-                    _check(ring.Count == 47,
-                           "the tab ring should have 47 stops (walked " + ring.Count + ")");
+                    // 56 stops: Autosave, Save Now, nine chips each followed by
+                    // its hours box, then each card as expression box, Clear,
+                    // Clear history, note box.
+                    _check(ring.Count == 56,
+                           "the tab ring should have 56 stops (walked " + ring.Count + ")");
 
                     int chips = 0;
                     int exprBoxes = 0;
@@ -551,8 +553,8 @@ namespace DecimalTimeCalculator.Tests
                     _check(chips == 9, "all nine chips should be tab stops (found " + chips + ")");
                     _check(links == 9,
                            "all nine Clear history links should be tab stops (found " + links + ")");
-                    _check(exprBoxes == 18,
-                           "both text boxes on all nine cards should be tab stops (found "
+                    _check(exprBoxes == 27,
+                           "every hours box and both boxes on each card should be tab stops (found "
                            + exprBoxes + ")");
                     _check(noteBoxes == 0, "counted together, as above");
 
@@ -589,6 +591,215 @@ namespace DecimalTimeCalculator.Tests
                     form.Hide();
                 }
             });
+        }
+
+        // ---- The hours at the top of the window ----
+
+        /// <summary>
+        /// Stephen's rule, December 2026. The number at the top changes only
+        /// when he types over it, or when a logged sum starts with it. A sum
+        /// that starts lower is an ordinary sum. One that starts higher is
+        /// refused.
+        /// </summary>
+        private static void HoursCases()
+        {
+            _guard("the hours at the top", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    CategoryCard card = Field<List<CategoryCard>>(form, "_cards")[0];
+                    SummaryChip chip = Field<Dictionary<string, SummaryChip>>(form, "_chips")["Vacation"];
+                    PlaceholderTextBox top = Field<PlaceholderTextBox>(chip, "_hoursBox");
+                    PlaceholderTextBox sum = Field<PlaceholderTextBox>(card, "_exprBox");
+                    List<HistoryEntry> log = card.State.History;
+                    Label message = Field<Label>(form, "_fileMsgLabel");
+
+                    // No hours set: the calculator has no limit and the top
+                    // stays empty whatever is worked out.
+                    sum.Text = "50-1=";
+                    _check(log.Count == 1 && chip.Hours == string.Empty,
+                           "with no hours set a sum should log and leave the top empty");
+
+                    // His first example, exactly.
+                    top.Text = "20";
+                    _check(chip.Hours == "20.0" && card.State.Hours == "20.0",
+                           "typing 20 should set the hours");
+                    _check(Field<bool>(form, "_dirty"), "setting the hours is a change to save");
+
+                    sum.Text = "20.0-6.5";
+                    _check(chip.Hours == "20.0", "nothing should change before Enter");
+                    PressEnter(card);
+                    _check(top.Value == "13.5", "20.0-6.5 should leave 13.5 (shows " + top.Value + ")");
+                    _check(log[0].Expr == "20.0-6.5" && log[0].Value == "13.5", "and be logged");
+
+                    // The finished sum is still in the box. It is not an error,
+                    // and Enter again does not take another 6.5.
+                    _check(ResultText(card) == "13.5",
+                           "a finished sum should keep its total (shows " + ResultText(card) + ")");
+                    int logged = log.Count;
+                    PressEnter(card);
+                    sum.Text = "20.0-6.5=";
+                    _check(chip.Hours == "13.5" && log.Count == logged && ResultText(card) == "13.5",
+                           "committing the same sum again should do nothing (top " + chip.Hours + ")");
+
+                    sum.Text = "13.5-.5+1.0";
+                    PressEnter(card);
+                    _check(top.Value == "14.0", "13.5-.5+1.0 should leave 14.0 (shows " + top.Value + ")");
+
+                    // Typing the old sum in afresh is a new sum, and 20 is now
+                    // more than there is.
+                    sum.Text = "1";
+                    sum.Text = "20.0-6.5";
+                    logged = log.Count;
+                    _check(ResultText(card) == "Start with 14.0 or less. That is the number at the top.",
+                           "starting too high should be refused (shows " + ResultText(card) + ")");
+                    PressEnter(card);
+                    _check(chip.Hours == "14.0" && log.Count == logged,
+                           "a refused sum should change nothing and log nothing");
+                    _check(sum.Value == "20.0-6.5", "and stay in the box to be corrected");
+
+                    // His second set: 20 at the top.
+                    top.Text = "20";
+                    sum.Text = "21-5=";
+                    _check(chip.Hours == "20.0" && ResultText(card).StartsWith("Start with 20.0", StringComparison.Ordinal),
+                           "21-5 should not work with 20 at the top");
+                    sum.Text = "6-3=";
+                    _check(chip.Hours == "20.0" && log[0].Expr == "6-3" && log[0].Value == "3.0",
+                           "6-3 should log and leave the top at 20.0");
+                    sum.Text = "20-3=";
+                    _check(chip.Hours == "17.0", "20-3 should leave 17.0 (is " + chip.Hours + ")");
+
+                    // Typed away and typed back, it is a new sum, and 20 is
+                    // now too high.
+                    sum.Text = "20";
+                    sum.Text = "20-3";
+                    _check(ResultText(card).StartsWith("Start with 17.0", StringComparison.Ordinal),
+                           "a finished sum typed in again should be a new sum (shows "
+                           + ResultText(card) + ")");
+
+                    sum.Text = "16.9-1=";
+                    _check(chip.Hours == "17.0" && log[0].Expr == "16.9-1",
+                           "a start just under should log and change nothing");
+
+                    // Putting the number back and logging the same sum counts
+                    // again, with the sum still sitting in the box, and even
+                    // when the history skips it as a repeat.
+                    sum.Text = "17-2=";
+                    top.Text = "17";
+                    logged = log.Count;
+                    PressEnter(card);
+                    _check(chip.Hours == "15.0" && log.Count == logged,
+                           "17-2 again after typing 17 again should leave 15.0 (is " + chip.Hours + ")");
+
+                    // Down to nothing, below it, and back up.
+                    sum.Text = "15-15=";
+                    _check(chip.Hours == "0.0", "15-15 should leave 0.0");
+                    sum.Text = "0.1=";
+                    _check(ResultText(card).StartsWith("Start with 0.0", StringComparison.Ordinal),
+                           "0.0 is a real limit, not the same as none set");
+                    sum.Text = "0-1.5=";
+                    _check(chip.Hours == "-1.5" && top.ForeColor == Categories.Negative,
+                           "the hours can go negative, in red");
+                    sum.Text = "-1.5+4=";
+                    _check(chip.Hours == "2.5" && top.ForeColor != Categories.Negative,
+                           "and come back up (is " + chip.Hours + ")");
+                    sum.Text = "2.5x10000=";
+                    _check(chip.Hours == "2.5" && ResultText(card) == TimeMath.ErrResultTooLarge,
+                           "hours too large to start from again should be refused");
+
+                    // Changing the top re-checks a sum already in the box.
+                    top.Text = "30";
+                    sum.Text = "25-1";
+                    _check(ResultText(card) == "24.0", "25-1 is fine under 30");
+                    top.Text = "24";
+                    _check(ResultText(card).StartsWith("Start with 24.0", StringComparison.Ordinal),
+                           "and refused once the top says 24");
+
+                    // Other categories are not touched.
+                    _check(Field<Dictionary<string, SummaryChip>>(form, "_chips")["HIL"].Hours == string.Empty,
+                           "one category's hours should not reach another");
+
+                    // With the cursor really in the box.
+                    top.Text = "24";
+                    bool focused = top.Focus();
+                    _check(focused && top.Focused, "the hours box should take focus");
+                    top.Text = "20.5";
+                    top.Text = "20.55";
+                    _check(top.Text == "20.55", "the text should be left alone while it is typed");
+                    sum.Focus();
+                    _check(chip.Hours == "24.0" && top.Value == "24.0",
+                           "a mistake should put back the number from before (is " + chip.Hours + ")");
+                    _check(message.Text.StartsWith("Vacation hours not changed.", StringComparison.Ordinal),
+                           "and say why (says \"" + message.Text + "\")");
+
+                    top.Focus();
+                    top.Text = "8";
+                    Press(chip, "HoursBoxKeyDown", Keys.Escape);
+                    _check(chip.Hours == "24.0", "Escape should put the number back");
+                    top.Text = "8";
+                    Press(chip, "HoursBoxKeyDown", Keys.Enter);
+                    _check(chip.Hours == "8.0" && top.Text == "8.0", "Enter should accept and tidy it");
+                    top.Text = string.Empty;
+                    sum.Focus();
+                    _check(chip.Hours == string.Empty && top.Value == string.Empty,
+                           "emptying the box should leave no hours set");
+                    sum.Text = "25-1";
+                    _check(ResultText(card) == "24.0", "and no limit");
+
+                    // Import: a file that has hours sets them, one that does
+                    // not leaves them, and one that says none clears them.
+                    top.Text = "9";
+                    CategoryState older = new CategoryState();
+                    card.SetState(older);
+                    _check(chip.Hours == "9.0", "an older file should leave the hours alone");
+                    CategoryState newer = new CategoryState();
+                    newer.Hours = "12.0";
+                    card.SetState(newer);
+                    _check(top.Value == "12.0" && card.State.Hours == "12.0", "a file's hours should load");
+                    newer.Hours = string.Empty;
+                    card.SetState(newer);
+                    _check(top.Value == string.Empty, "a file that says none should clear them");
+
+                    // The longest number has to fit its box, and the refusal
+                    // has to fit the card at its narrowest.
+                    _check(TextRenderer.MeasureText("-10000.0", top.Font, Size.Empty,
+                                                    TextFormatFlags.NoPadding).Width <= top.Width,
+                           "-10000.0 should fit the hours box");
+                    top.Text = "-1000.5";
+                    sum.Text = "1";
+                    card.Width = CategoryCard.MinWidth;
+                    Rectangle room = Field<Rectangle>(card, "_resultBounds");
+                    Size refusal = TextRenderer.MeasureText(
+                        ResultText(card), Field<Font>(card, "_errorFont"),
+                        new Size(room.Width, int.MaxValue),
+                        TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+                    _check(refusal.Height <= room.Height,
+                           "the refusal should fit a narrow card: " + refusal.Height + "px in "
+                           + room.Height + "px");
+
+                    form.Hide();
+                }
+            });
+        }
+
+        private static string ResultText(CategoryCard card)
+        {
+            return Field<string>(card, "_resultText");
+        }
+
+        private static void PressEnter(CategoryCard card)
+        {
+            Press(card, "ExpressionKeyDown", Keys.Enter);
+        }
+
+        private static void Press(object target, string handler, Keys key)
+        {
+            Invoke(target, handler, new object[] { target, new KeyEventArgs(key) });
         }
 
         private static void CheckColumns(MainForm form, int width, int expected)

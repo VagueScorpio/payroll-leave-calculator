@@ -156,11 +156,39 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
 - Nine cards, all visible, in a grid that reflows with window width.
 - Each card: expression box with Clear, live Total, breakdown line, its own
   history (last 10, newest first, "Clear history" with confirm), note box.
-- Summary bar of chips, one per category, showing the current total. Clicking
-  a chip scrolls to that card and focuses its expression box.
+- Summary bar of chips, one per category, each with a box holding the hours
+  the user has in that category. See "Hours at the top" below. Clicking a chip
+  anywhere else scrolls to that card and focuses its expression box.
 - Enter or typing `=` commits the expression to that card's history. An entry
   identical to the newest one is skipped. Expressions themselves are not saved.
 - Help menu has the minute-to-decimal reference table and About.
+
+### Hours at the top (added 2026-12-15, replaces the live total on the chips)
+
+Stephen's rule. The reference HTML has nothing like it. The math engine is
+unchanged; this sits on top of it.
+
+- The user types a number of hours in a category's chip. Empty means none set.
+- The number changes only two ways: the user types over it, or a LOGGED sum
+  (Enter or `=`) starts with exactly that number, which makes it the total.
+  20.0 at the top and `20-3=` gives 17.0.
+- A sum that starts lower is an ordinary sum: worked out and logged, and the
+  top does not move. 20.0 at the top and `6-3=` leaves 20.0.
+- A sum that starts higher is refused and not logged: "Start with 20.0 or
+  less. That is the number at the top." It stays in the box to be corrected.
+- With no hours set there is no limit and nothing changes at the top. 0.0 is a
+  real number of hours, not the same as none set.
+- "Starts with" means the first number, sign included, compared in minutes, so
+  `20`, `20.` and `20.0` are the same.
+- A sum that changed the hours stays settled while it is still in the box: it
+  keeps showing its total and pressing Enter again does nothing. Any edit to
+  it, or typing a new number at the top, makes it a new sum.
+- The hours move even when the history skips the entry as a repeat.
+- A result too large to start from again (over 10000) is refused with "That
+  result is too large."
+- The box takes one number by the time-operand rules. Anything else is put
+  back to what it was, with the reason on the message line. Enter accepts,
+  Escape undoes. Negative hours are allowed and shown in red.
 
 ### Saving, autosave, settings (from v1.6/v1.7)
 
@@ -206,10 +234,16 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
   "version": "<APP_VERSION>",
   "exportedAt": "<ISO 8601 time>",
   "data": {
-    "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text" }
+    "Vacation": { "history": [ { "expr": "4.5 x 2", "value": "9.0" } ], "note": "text", "hours": "20.0" }
   }
 }
 ```
+
+`hours` (added 2026-12-15) is the number at the top, as text with one decimal
+place, or `""` when none is set. It is always written. On import, a file with no
+`hours`, or with anything there but a string holding one number of hours, leaves
+the current number alone; `""` clears it. Files from v1.16 and earlier have no
+`hours`, and those versions ignore it.
 
 History is newest first. `expr` is stored as typed, except that a trailing `=`
 and any spaces at either end are removed first — the C# edition has always done

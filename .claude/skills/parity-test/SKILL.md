@@ -52,6 +52,23 @@ For a deeper check, generate a few thousand random expressions, run them
 through the reference with node, save input/expected pairs to a file inside
 each edition's test folder, and have each edition's test read that file.
 
+### Hours at the top
+
+Run in order on one category. The rule is in CLAUDE.md, "Hours at the top".
+
+| Top before | Do this | Top after | Logged? |
+|------------|---------|-----------|---------|
+| (none) | `50-1=` | (none) | yes |
+| 20.0 | `20.0-6.5=` | 13.5 | yes |
+| 13.5 | same sum, Enter again | 13.5 | no |
+| 13.5 | `13.5-.5+1.0=` | 14.0 | yes |
+| 20.0 | `21-5=` | 20.0 | no, refused |
+| 20.0 | `6-3=` | 20.0 | yes |
+| 20.0 | `20-3=` | 17.0 | yes |
+| 0.0 | `0.1=` | 0.0 | no, refused |
+| 0.0 | `0-1.5=` | -1.5 | yes |
+| 2.5 | `2.5x10000=` | 2.5 | no, too large |
+
 ## 2. File cases
 
 - Export from each edition. Import each export into every other edition.

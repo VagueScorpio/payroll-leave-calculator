@@ -449,6 +449,46 @@ namespace DecimalTimeCalculator
             return negative ? -value : value;
         }
 
+        // ---- The hours at the top of the window ----
+        //
+        // Not part of the reference engine, which has no such thing. Every
+        // edition has to give the same answers here too.
+
+        public const string ErrOneNumber = "Type one number of hours, e.g. 20.0";
+
+        /// <summary>
+        /// Reads one number of hours, as typed in a box at the top of the
+        /// window or found in a saved file. Returns null when it is good, with
+        /// the number tidied to one decimal place, or the reason it is not.
+        /// Nothing at all is good, and means no hours are set.
+        /// </summary>
+        public static string ReadHours(string text, out string hours)
+        {
+            hours = string.Empty;
+            if (CleanExpression(text).Length == 0) return null;
+
+            ParseResult parsed = Parse(text);
+            if (parsed.Error == ErrShape) return ErrOneNumber;
+            if (parsed.Error != null) return parsed.Error;
+            if (parsed.Steps.Count != 1) return ErrOneNumber;
+
+            hours = FormatDecimal(
+                MinutesToDecimalTime(DecimalTimeToMinutes(parsed.Steps[0].Text)).DecimalValue);
+            return null;
+        }
+
+        /// <summary>
+        /// Compares the number a sum starts with to the hours at the top.
+        /// Zero: it starts with them, so logging it changes them. Below zero:
+        /// it starts lower, so it is an ordinary sum. Above zero: it starts
+        /// with more than there is, which is refused.
+        /// </summary>
+        public static int CompareStartToHours(EvalResult evaluated, string hours)
+        {
+            return DecimalTimeToMinutes(evaluated.Steps[0].Text)
+                .CompareTo(DecimalTimeToMinutes(hours));
+        }
+
         private static ParseResult Fail(string message)
         {
             return new ParseResult { Error = message };

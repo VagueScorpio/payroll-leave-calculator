@@ -168,7 +168,8 @@ namespace DecimalTimeCalculator
                      + "(.1 = 6–11 min, .2 = 12–17 min, … .9 = 54–59 min). Times under 1 work too: "
                      + ".9, .4, 0.1. Use + and − with times. Use × (or x) and ÷ (or /) with a plain "
                      + "number: 4.5 × 2 = 9.0. Maths runs left to right. Press Enter or type = to log "
-                     + "a result to that category's history.",
+                     + "a result to that category's history. Type the hours you start with in the "
+                     + "boxes below: a sum that starts with that number changes it.",
                 Font = Theme.Sans(12.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false
@@ -240,12 +241,14 @@ namespace DecimalTimeCalculator
             {
                 CategoryCard card = new CategoryCard(name);
                 card.StateChanged += CardStateChanged;
-                card.TotalChanged += CardTotalChanged;
+                card.HoursChanged += CardHoursChanged;
                 _cards.Add(card);
                 _gridHost.Controls.Add(card);
 
                 SummaryChip chip = new SummaryChip(name);
                 chip.Click += ChipClicked;
+                chip.HoursChanged += ChipHoursChanged;
+                chip.HoursRejected += ChipHoursRejected;
                 chip.Tag = card;
                 _chips[name] = chip;
                 _summaryPanel.Controls.Add(chip);
@@ -482,17 +485,24 @@ namespace DecimalTimeCalculator
             MarkDirty();
         }
 
-        private void CardTotalChanged(object sender, EventArgs e)
+        private void CardHoursChanged(object sender, EventArgs e)
         {
             CategoryCard card = (CategoryCard)sender;
             SummaryChip chip;
             if (!_chips.TryGetValue(card.CategoryName, out chip)) return;
 
-            int before = chip.Width;
-            chip.SetValue(card.ChipText, card.ChipKind);
+            chip.SetHours(card.State.Hours);
+        }
 
-            // A wider or narrower chip can push the whole row along.
-            if (chip.Width != before) LayoutSummary();
+        private void ChipHoursChanged(object sender, EventArgs e)
+        {
+            SummaryChip chip = (SummaryChip)sender;
+            ((CategoryCard)chip.Tag).SetHours(chip.Hours);
+        }
+
+        private void ChipHoursRejected(SummaryChip chip, string reason)
+        {
+            ShowFileMessage(chip.Text + " hours not changed. " + reason, true);
         }
 
         private void ChipClicked(object sender, EventArgs e)
@@ -853,6 +863,13 @@ namespace DecimalTimeCalculator
                 }
 
                 int count = result.Found.Count;
+
+                // Files from before v1.17 do not have the hours at the top.
+                bool hasHours = false;
+                foreach (CategoryState state in result.Found.Values)
+                {
+                    if (state.Hours != null) hasHours = true;
+                }
                 string categoryWord = count == 1 ? " category" : " categories";
 
                 // No is the default. This is the most destructive thing the
@@ -863,7 +880,8 @@ namespace DecimalTimeCalculator
                 // replacement.
                 DialogResult answer = MessageBox.Show(
                     "Import " + fileName + "?\n\n"
-                    + "This replaces the history and notes for " + count + categoryWord
+                    + "This replaces the history" + (hasHours ? ", notes and hours at the top" : " and notes")
+                    + " for " + count + categoryWord
                     + " in this window. Export first if you want to keep what is here now.",
                     AppInfo.AppName,
                     MessageBoxButtons.YesNo,

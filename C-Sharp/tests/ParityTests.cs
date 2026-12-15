@@ -40,6 +40,7 @@ namespace DecimalTimeCalculator.Tests
             RunEngineCases();
             RunRoundingCases();
             RunFileFormatCases();
+            RunHoursCases();
             RunImportCases();
             RunSettingsCases();
             RunColorCases();
@@ -247,14 +248,14 @@ namespace DecimalTimeCalculator.Tests
                 Check(chip.CanSelect, "a summary chip should be selectable");
                 Check(chip.AccessibleRole == AccessibleRole.PushButton,
                       "a summary chip should report itself as a button");
-                Check(chip.AccessibleName == "Vacation total 0.0",
-                      "a chip's accessible name should carry its live total (got "
+                Check(chip.AccessibleName == "Vacation, no hours set",
+                      "a chip with no hours should say so (got "
                       + Show(chip.AccessibleName) + ")");
 
                 // The name has to follow the number, or a screen reader reads a
                 // total that is no longer on screen.
-                chip.SetValue("4.6", TotalKind.Value);
-                Check(chip.AccessibleName == "Vacation total 4.6",
+                chip.SetHours("4.6");
+                Check(chip.AccessibleName == "Vacation hours 4.6",
                       "a chip's accessible name should follow the total (got "
                       + Show(chip.AccessibleName) + ")");
 
@@ -675,6 +676,70 @@ namespace DecimalTimeCalculator.Tests
         }
 
         // ---- 4. Reading other editions and older files ----
+
+        /// <summary>The hours at the top: reading them, comparing, saving, importing.</summary>
+        private static void RunHoursCases()
+        {
+            string[,] good =
+            {
+                { "", "" }, { "   ", "" }, { "20", "20.0" }, { "20.", "20.0" }, { ".5", "0.5" },
+                { " 13.5 ", "13.5" }, { "-1.5", "-1.5" }, { "+4", "4.0" }, { "-0", "0.0" },
+                { "007.2", "7.2" }, { "10000", "10000.0" }
+            };
+            for (int i = 0; i < good.GetLength(0); i++)
+            {
+                string hours;
+                string error = TimeMath.ReadHours(good[i, 0], out hours);
+                Check(error == null && hours == good[i, 1],
+                      "hours " + Show(good[i, 0]) + " should read as " + Show(good[i, 1])
+                      + " (got " + Show(hours) + ", " + Show(error) + ")");
+            }
+
+            string[,] bad =
+            {
+                { "abc", TimeMath.ErrOneNumber }, { "20-3", TimeMath.ErrOneNumber },
+                { "4 x 2", TimeMath.ErrOneNumber }, { "-", TimeMath.ErrOneNumber },
+                { "20.55", TimeMath.ErrTooManyDecimals }, { "10001", TimeMath.ErrNumberTooLarge }
+            };
+            for (int i = 0; i < bad.GetLength(0); i++)
+            {
+                string hours;
+                string error = TimeMath.ReadHours(bad[i, 0], out hours);
+                Check(error == bad[i, 1],
+                      "hours " + Show(bad[i, 0]) + " should be refused with " + Show(bad[i, 1])
+                      + " (got " + Show(error) + ")");
+            }
+
+            // Out to a file and back, for every category, including "none set".
+            Dictionary<string, CategoryState> state = NewState();
+            state["Vacation"].Hours = "13.5";
+            state["HIL"].Hours = "-1.0";
+            string json = SessionStore.BuildJson(state);
+            ImportResult back = SessionStore.ParseImport(json);
+            Check(back.Ok && back.Found["Vacation"].Hours == "13.5", "hours should survive a save");
+            Check(back.Ok && back.Found["HIL"].Hours == "-1.0", "negative hours should survive a save");
+            Check(back.Ok && back.Found["CTO"].Hours == string.Empty,
+                  "a category saved with no hours should say so, not stay silent");
+
+            // Null means the file does not say, and the number is left alone.
+            string[] silent =
+            {
+                "{\"data\":{\"CTO\":{\"history\":[],\"note\":\"\"}}}",
+                "{\"data\":{\"CTO\":[]}}",
+                "{\"data\":{\"CTO\":{\"hours\":20}}}",
+                "{\"data\":{\"CTO\":{\"hours\":null}}}",
+                "{\"data\":{\"CTO\":{\"hours\":\"lots\"}}}",
+                "{\"data\":{\"CTO\":{\"hours\":\"20-3\"}}}"
+            };
+            foreach (string text in silent)
+            {
+                ImportResult result = SessionStore.ParseImport(text);
+                Check(result.Ok && result.Found["CTO"].Hours == null,
+                      "hours should be unknown after reading " + text);
+            }
+
+            Console.WriteLine("The hours at the top: checked");
+        }
 
         private static void RunImportCases()
         {

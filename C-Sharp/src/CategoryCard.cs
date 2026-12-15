@@ -111,11 +111,17 @@ namespace DecimalTimeCalculator
         // before the bands below exist. Layout stays off until then.
         private bool _built;
 
-        /// <summary>Raised when the history or the note changed, so the window can mark itself dirty.</summary>
+        // The last sum that changed the hours at the top, for as long as it is
+        // still in the box. "20-3" has done its work once the top says 17: it
+        // must not turn into an error for starting with more than 17, and a
+        // second Enter must not take another 3.
+        private string _settledExpr;
+
+        /// <summary>Raised when the history, the note or the hours changed, so the window can mark itself dirty.</summary>
         public event EventHandler StateChanged;
 
-        /// <summary>Raised when the displayed total changed, so the summary chip can follow.</summary>
-        public event EventHandler TotalChanged;
+        /// <summary>Raised when the card changed the hours, so the summary chip can follow.</summary>
+        public event EventHandler HoursChanged;
 
         public string CategoryName
         {
@@ -127,17 +133,12 @@ namespace DecimalTimeCalculator
             get { return _state; }
         }
 
-        public string ChipText { get; private set; }
-
-        public TotalKind ChipKind { get; private set; }
-
         public CategoryCard(string name)
         {
             _name = name;
             _shades = Categories.ShadesFor(name);
 
-            ChipText = "0.0";
-            ChipKind = TotalKind.Idle;
+            _state.Hours = string.Empty;
 
             AutoScaleMode = AutoScaleMode.None;
 
@@ -439,7 +440,24 @@ namespace DecimalTimeCalculator
             _exprBox.Focus();
         }
 
-        /// <summary>Replaces history and note, used by Import History.</summary>
+        /// <summary>
+        /// Takes the hours the user typed at the top. From here on they are
+        /// the most a sum on this card may start with.
+        /// </summary>
+        public void SetHours(string hours)
+        {
+            if (string.Equals(_state.Hours, hours, StringComparison.Ordinal)) return;
+
+            _state.Hours = hours;
+            _settledExpr = null;
+            Render();
+            RaiseStateChanged();
+        }
+
+        /// <summary>
+        /// Replaces history and note, used by Import History. The hours are
+        /// replaced only when the file has them.
+        /// </summary>
         public void SetState(CategoryState incoming)
         {
             _state.History.Clear();
@@ -454,6 +472,14 @@ namespace DecimalTimeCalculator
             _state.Note = (incoming != null && incoming.Note != null) ? incoming.Note : string.Empty;
             _noteBox.SetValueQuietly(_state.Note);
             _historyList.ReloadItems();
+
+            if (incoming != null && incoming.Hours != null)
+            {
+                _state.Hours = incoming.Hours;
+                _settledExpr = null;
+                Render();
+                RaiseHoursChanged();
+            }
         }
 
         private void ExpressionChanged(object sender, EventArgs e)
@@ -466,9 +492,7 @@ namespace DecimalTimeCalculator
                 // _exprBox.Value itself and does not depend on the labels
                 // having been updated first, and the Render() at the end of
                 // this method runs on every path. Doing both evaluated the
-                // expression twice on one keystroke, raised TotalChanged twice,
-                // and so re-measured the summary chip and could re-lay the
-                // summary bar out twice.
+                // expression twice on one keystroke.
                 CommitToHistory();
                 _exprBox.SetValueQuietly(StripTrailingEquals(text));
             }
@@ -539,9 +563,12 @@ namespace DecimalTimeCalculator
         private void Render()
         {
             string expr = _exprBox.Value;
-            bool empty = TimeMath.CleanExpression(expr).Length == 0;
+            string cleaned = TimeMath.CleanExpression(expr);
 
-            if (empty)
+            // Any edit makes it a new sum, even one that types the old one back.
+            if (_settledExpr != null && _settledExpr != cleaned) _settledExpr = null;
+
+            if (cleaned.Length == 0)
             {
                 SetResult("0.0", TotalKind.Idle, string.Empty);
                 return;
@@ -549,15 +576,41 @@ namespace DecimalTimeCalculator
 
             EvalResult evaluated = TimeMath.Evaluate(expr);
 
-            if (evaluated.HasError)
+            string error = evaluated.Error ?? HoursError(evaluated, cleaned);
+            if (error != null)
             {
-                SetResult(evaluated.Error, TotalKind.Error, string.Empty);
+                SetResult(error, TotalKind.Error, string.Empty);
                 return;
             }
 
             string decimalText = TimeMath.FormatDecimal(evaluated.Result.DecimalValue);
             TotalKind kind = evaluated.Result.DecimalValue < 0 ? TotalKind.Negative : TotalKind.Value;
             SetResult(decimalText, kind, TimeMath.BreakdownText(evaluated));
+        }
+
+        /// <summary>
+        /// What the hours at the top have to say against this sum, or null when
+        /// they allow it. With no hours set there is no limit.
+        /// </summary>
+        private string HoursError(EvalResult evaluated, string cleaned)
+        {
+            if (_state.Hours.Length == 0 || _settledExpr == cleaned) return null;
+
+            int start = TimeMath.CompareStartToHours(evaluated, _state.Hours);
+            if (start > 0)
+            {
+                return "Start with " + _state.Hours + " or less. That is the number at the top.";
+            }
+
+            // Hours no sum could start with again would leave the card stuck.
+            string unused;
+            if (start == 0 && TimeMath.ReadHours(
+                    TimeMath.FormatDecimal(evaluated.Result.DecimalValue), out unused) != null)
+            {
+                return TimeMath.ErrResultTooLarge;
+            }
+
+            return null;
         }
 
         private void SetResult(string text, TotalKind kind, string breakdown)
@@ -579,14 +632,6 @@ namespace DecimalTimeCalculator
             AccessibleDescription = _breakdownText.Length > 0
                 ? "Total " + _resultText + " " + _breakdownText
                 : "Total " + _resultText;
-
-            // The chip in the summary bar shows the same number, or the word
-            // Error, which is all that fits there.
-            ChipText = _inErrorState ? "Error" : text;
-            ChipKind = kind;
-
-            EventHandler handler = TotalChanged;
-            if (handler != null) handler(this, EventArgs.Empty);
         }
 
         /// <summary>
@@ -638,18 +683,40 @@ namespace DecimalTimeCalculator
             }
         }
 
-        /// <summary>Logs the current expression and total to this card's history.</summary>
+        /// <summary>
+        /// Logs the current expression and total to this card's history, and
+        /// moves the hours at the top when the sum started with them.
+        /// </summary>
         private void CommitToHistory()
         {
             string raw = _exprBox.Value;
-            if (TimeMath.CleanExpression(raw).Length == 0) return;
+            string cleaned = TimeMath.CleanExpression(raw);
+            if (cleaned.Length == 0) return;
+
+            // Already logged and already taken off the hours.
+            if (_settledExpr == cleaned) return;
 
             EvalResult evaluated = TimeMath.Evaluate(raw);
-            if (evaluated.HasError) return;
+            if (evaluated.HasError || HoursError(evaluated, cleaned) != null) return;
 
             // Stored without a trailing "=" or spaces at the ends.
             string exprText = StripTrailingEquals(raw).Trim();
             string value = TimeMath.FormatDecimal(evaluated.Result.DecimalValue);
+
+            // Before the repeat check below. Setting the top back to 20 and
+            // logging 20-3 again has to move it to 17 again, even though the
+            // history already says so.
+            if (_state.Hours.Length > 0
+                && TimeMath.CompareStartToHours(evaluated, _state.Hours) == 0)
+            {
+                _settledExpr = cleaned;
+                if (_state.Hours != value)
+                {
+                    _state.Hours = value;
+                    RaiseHoursChanged();
+                    RaiseStateChanged();
+                }
+            }
 
             // An exact repeat of the newest entry is skipped.
             if (_state.History.Count > 0
@@ -667,6 +734,12 @@ namespace DecimalTimeCalculator
 
             _historyList.ReloadItems();
             RaiseStateChanged();
+        }
+
+        private void RaiseHoursChanged()
+        {
+            EventHandler handler = HoursChanged;
+            if (handler != null) handler(this, EventArgs.Empty);
         }
 
         private void RaiseStateChanged()

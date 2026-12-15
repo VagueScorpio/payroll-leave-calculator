@@ -9,8 +9,10 @@ where things stand, what was decided, and what is still open.
 
 - Current app version: v1.16, RELEASED 2026-12-15. Tag `v1.16`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.17. The tree is clean; everything is committed.
-- Test suite: 1650 checks, 0 failures on BOTH `build_windows.bat` and
+- Next app version: v1.17. Work for it is on `main` but NOT released: the hours
+  at the top (2026-12-15). Version numbers, changelog, manual and figures still
+  say v1.16.
+- Test suite: 1715 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
   off-screen; the five form files are compiled into the suite now and before
@@ -23,8 +25,8 @@ where things stand, what was decided, and what is still open.
   `main`. Build output is gitignored and ships on the release instead.
 - Repo status: C# edition complete, audited and released. Rust and Python
   folders empty, holding only a placeholder `.gitkeep`.
-- The main window's tab ring is 47 stops: Autosave, Save Now, the nine chips,
-  then each card as expression box, Clear, Clear history, note box. It is set
+- The main window's tab ring is 56 stops: Autosave, Save Now, the nine chips
+  each followed by its hours box, then each card as expression box, Clear, Clear history, note box. It is set
   by three explicit `TabIndex` lines in MainForm, NOT by `Controls.Add` order.
   Rust and Python must copy the order, not the mechanism.
 - Releases: v1.10 (first in this repo), v1.11, v1.12, v1.13, all 2026-12-06;
@@ -56,6 +58,16 @@ where things stand, what was decided, and what is still open.
 | v1.7 Python source (.py, build_linux.sh) | still missing - ask Stephen |
 
 ## Decisions (newest first)
+
+- 2026-12-15 (hours at the top, for v1.17): the chips no longer mirror the live
+  total. Each holds a number of hours the user types, and only a logged sum
+  that STARTS with that number changes it. Starting higher is refused. All of
+  it is Stephen's rule, in his words "the number never changes at the top
+  unless it is the starting number"; the full statement is in CLAUDE.md.
+  - Saved in files as `hours` and returned on import, NOT remembered between
+    openings. Stephen chose that over remembering automatically.
+  - Decided here, not by him: a finished sum left in the box does not count
+    twice; no hours set means no limit; an older file leaves the number alone.
 
 - 2026-12-15 (owner-drawn card, RELEASED AS v1.16): `CategoryCard` paints its bands,
   headings, total and breakdown in `OnPaint`. Only the five things a user acts
@@ -223,6 +235,11 @@ script. Nothing was cut. They are not moving state and do not belong in a file
 with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
+
+- 2026-12-15 (unreleased): hours at the top, above. 1650 checks -> 1715. The
+  v1.15 reader was run on a new file and still reads it. For the release: the
+  manual's summary bar, import, file format, keyboard and message sections all
+  need rewriting, and the figures recapturing.
 
 - 2026-12-15 (later the same day, nothing released, no source changed): a day
   of checking rather than taking documents at their word, which this project
