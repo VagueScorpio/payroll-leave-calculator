@@ -1263,10 +1263,25 @@ folder, SDK build last. The suite went from 1560 checks to 1636, 0 failures.
 | V2-022 | Fixed | The format comment says `"<APP_VERSION>"`. |
 | V2-023 | Fixed | `Program.Main` calls `SetUnhandledExceptionMode(CatchException, true)`, so whether the crash handler runs is no longer decided by a config file beside the .exe. |
 | V2-024 | Fixed (documented) | No code change: the formula is right for every input the app can make. The limit is now written down in `LESSONS.md` beside the rule itself, so the claim is not overstated. |
-| V2-025 | **Accepted** | No change. The wall-clock assertion was accepted as F-040 in the v1.0 audit and the reasoning has not changed. |
+| V2-025 | **Accepted** | No change. The wall-clock assertion was accepted as F-040 in the v1.0 audit and the reasoning has not changed. **Re-checked 2026-12-15:** the guarded call takes 0.008 ms against the 250 ms ceiling, a margin of about 23,000x, where the defect it guards took 2,500 ms. The report's "0 ms" was `ElapsedMilliseconds`, an integer, so it could not show the real figure. The accept stands on the measurement, not just on the earlier reasoning. |
 | V2-026 | Fixed | `SessionStore.DescribeFolderProblem` tests the folder by writing a file to it, and the main window warns with a `MessageBox` at startup if it cannot. The test is a write, not an ACL reading, because effective access on Windows is not predictable from an ACL. |
 | V2-027 | Fixed | The dead `WindowState == Minimized` branch is gone. |
 | V2-028 | Fixed | The Time Calculator says "This log is cleared when the window closes." as a second hint line. A second line rather than a longer first one: both are fixed-height 304px labels and the first already needs about 280px. |
+
+### Status of the three rows that are not a plain "Fixed"
+
+Checked again on 2026-12-15, because a fix log is written by the party being
+audited and says what was intended rather than what is in the tree.
+
+- **V2-008, Reverted.** Repaired on 2026-12-15 after all, by the route this row
+  named as the only one left: `CategoryCard` now creates no `Panel` or `Label`
+  children at all and paints its bands in `OnPaint`. 93 ms a step down to 56.
+- **V2-024, Fixed (documented).** The limit is in `LESSONS.md` under the
+  rounding rule, naming the input and the 185 million cases that did not reach
+  it.
+- **V2-025, Accepted.** Measured rather than reasoned about; see the row.
+
+Nothing in the report is marked Deferred. All 28 rows are accounted for.
 
 ### What the fixes themselves broke, and one thing they turned up
 
