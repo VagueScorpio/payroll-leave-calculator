@@ -224,61 +224,26 @@ with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
 
-- 2026-12-15 (later the same day, nothing released): checked v1.16 after the
-  fact instead of taking this file's word for it. Both build scripts pass from
-  outside the project folder, 1650 checks and 0 failures, SDK build last; the
-  tree is clean, so building changes nothing tracked; all three .bat files are
-  still CRLF in the working tree. The two HIGH findings of audit v2.0 were
-  confirmed closed IN THE CODE - `ReplaceByRename` is there and
-  `DeleteThenMove` is gone, and `SimpleJson` refuses a raw control character.
-  Also closed a dangling cross-reference: Current state told the reader to see
-  LESSONS.md for `.Text` versus `.Value` and LESSONS.md did not have it. It
-  does now, along with two editing traps from the audit session that had never
-  been written down.
+- 2026-12-15 (later the same day, nothing released, no source changed): a day
+  of checking rather than taking documents at their word, which this project
+  has been bitten by before.
+  - v1.16 verified after the fact: both scripts pass from outside the project
+    folder, 1650 checks and 0 failures, SDK build last, tree clean, all three
+    .bat files still CRLF. The two HIGH findings were confirmed closed IN THE
+    CODE, not in the log.
+  - The audit v2.0 fix log read row by row, that section being the only part
+    of the report written by the party being audited. NOTHING IN IT IS
+    DEFERRED, though this session's own notes had carried five findings as
+    probable deferrals and all five were repaired. V2-025, the one accepted
+    finding, now rests on a measurement: 0.008 ms against its 250 ms ceiling,
+    where the defect took 2,500 ms. The report's "0 ms" was
+    `ElapsedMilliseconds`, an integer that could not show the margin.
+  - Four lessons written down that nothing held: `.Text` versus `.Value`,
+    which Current state already pointed at LESSONS.md for; a test protecting a
+    divergence; and two editing traps. Then the two figure-comparison traps,
+    which had been sitting in this file's log entries instead.
 
-  Then read the audit v2.0 fix log row by row against the code, that section
-  being the only part of the report written by the party being audited.
-  NOTHING IN IT IS DEFERRED - 25 Fixed, 1 documented, 1 Reverted, 1 Accepted -
-  though the audit session's own notes had carried five findings as probable
-  deferrals, and all five were repaired. The three rows that are not a plain
-  Fixed hold. V2-025, the accepted one, was measured instead of left on its
-  reasoning: 0.008 ms against its 250 ms ceiling, where the defect took
-  2,500 ms. The report said 0 ms, being `ElapsedMilliseconds`, an integer that
-  could not show the margin. No source file changed either time.
-
-- 2026-12-15 (v1.16 released): the owner-drawn card, above. 1636 checks ->
-  1650, 0 failures on both build scripts from outside the project, SDK build
-  last. The .exe was run alone in an empty folder and left nothing behind.
-  Manual rebuilt at 42 pages, all figures recaptured. Their TITLE BARS came
-  back thousands of pixels different: Windows tints them from the desktop, two
-  shades this time. Compare below the top 31 pixels, not the whole image.
-
-- 2026-12-07 (v1.15 released): an adversarial bug audit and its repairs, then
-  the release. 28 findings, 26 fixed, 1 accepted, 1 reverted. Two of them
-  could lose a user's work and both are closed: a note holding a control
-  character was truncated by the text box and the truncation was then saved,
-  and the save routine's fallback deleted the old file before moving the new
-  one and then deleted the new one too when the move failed. Full detail and
-  the fix log are in `audit/AUDIT_REPORT_v2.0.md`; Decisions above has what
-  outlives the pass.
-
-  The largest piece of work was test coverage. 51% of the source had never
-  been compiled into the suite, so no window, dialog, timer or close path was
-  tested by anything but a person clicking - while three documents called the
-  suite how the edition is verified. Same class of fault as the v1.14 build
-  script that printed success while failing. `WindowTests.cs` now builds the
-  real forms off-screen: 1560 checks -> 1636, and the two-minute autosave
-  timer firing on its own is TESTED AT LAST, after being listed as untested in
-  every release since v1.6. Ten of the new tests failed on first run and all
-  ten were wrong expectations, not defects, each settled by reading the code
-  that defines the contract rather than adjusting until green. The repairs
-  also broke something of their own, caught by re-reading them; both are in
-  the report's fix log and in LESSONS.md.
-
-  Shipped with the manual at 42 pages, all nine figures recaptured, and the
-  new startup warning fired for real from a folder with write denied by ACL.
-
-- 2026-10-04 to 2026-12-07 (rolled-up summary): the project went from nothing
+- 2026-10-04 to 2026-12-15 (rolled-up summary): the project went from nothing
   to seven published releases, v1.10 through v1.16. Decisions above,
   LESSONS.md, the changelog and the three reports in `audit/` are where to
   look; this is only the shape of it.
@@ -320,6 +285,19 @@ with a size limit: a lesson does not stop being true.
     `stage_manual.bat`. The figure probe was written and committed here, at
     `C-Sharp/tools/figure-probe/`. Report in
     `audit/OPTIMIZATION_REPORT_v1.0.md`.
+  - v1.15: an adversarial bug audit, asked to break the program rather than
+    confirm it worked. 28 findings, 26 fixed, 1 accepted, 1 reverted. The two
+    that could lose a user's work are both closed. Report and fix log in
+    `audit/AUDIT_REPORT_v2.0.md`; nothing in it is deferred. The bulk of the
+    work was test coverage: 51% of the source had never been compiled into
+    the suite, so no window, dialog, timer or close path was tested by
+    anything but a person clicking, while three documents called the suite how
+    the edition is verified. `WindowTests.cs` builds the real forms
+    off-screen, 1560 checks -> 1636, and the autosave timer is tested by
+    making it fire.
+  - v1.16: the owner-drawn card, in Decisions above. 1636 -> 1650 checks. The
+    manual reached 42 pages here and at v1.15, with all nine figures
+    recaptured both times.
   - The v1.10 manual was written at 28 pages; it is C#-specific in two places
     and needs splitting before another edition can share it.
 

@@ -364,6 +364,22 @@ the parity ones and the batch ones will.
   `C-Sharp\tools\figure-probe\`, run with capture_figures.bat. It was lost
   to a cleared scratchpad twice and rewritten from nothing both times.
 
+- Comparing this release's figures with the last one reports differences that
+  are not differences, from two causes, and the whole value of the probe is
+  that comparison. Both were found by two runs of the SAME build disagreeing.
+  - The text caret. It is a 1px black bar in whichever box has focus, it
+    BLINKS, so it lands in some captures and not others, and two runs came out
+    19 pixels apart. The probe now calls HideCaret before capturing. HideCaret
+    is per-window and only works from the thread that owns the window. Fixed
+    2026-12-07; two runs were then byte-for-byte identical across all nine
+    figures.
+  - The TITLE BAR. Windows tints it from the desktop wallpaper, so it changes
+    shade between sessions with nothing in the program touched - two shades in
+    one day on 2026-12-15, and the figures came back thousands of pixels
+    different on that alone. Compare below the top 31 pixels, never the whole
+    image. Nothing in the probe prevents this; it is a rule for whoever does
+    the comparing.
+
 - Producing a .docx on this machine: node is not installed, so the docx skill's
   docx-js route fails at the first require. Pandoc (C:/Program Files/Pandoc)
   and Word via COM are both available. Write Markdown, convert with
