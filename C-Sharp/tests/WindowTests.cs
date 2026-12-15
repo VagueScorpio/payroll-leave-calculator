@@ -112,6 +112,11 @@ namespace DecimalTimeCalculator.Tests
                                "the stored value should be 0.9 (got \"" + logged.Value + "\")");
                     }
 
+                    // Taking the = off must leave the cursor at the end. It
+                    // went to the front, so carrying on with +1 made +14.6.
+                    _check(box.SelectionStart == box.Text.Length,
+                           "the cursor should stay at the end after = (is at " + box.SelectionStart + ")");
+
                     // The same result again is not logged twice.
                     box.Text = "4.6 - 3.7 =";
                     _check(card.State.History.Count == 1,
@@ -827,6 +832,27 @@ namespace DecimalTimeCalculator.Tests
                     form.ClientSize = new Size(1400, 700);
                     _check(!grid.HorizontalScroll.Visible, "nor get one when it is made shorter");
 
+                    // Made narrower with the cursor in a right-hand card, or
+                    // while scrolled down. Either used to leave the rows out
+                    // of line with each other and a sideways scroll bar.
+                    List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                    foreach (int start in new int[] { 1476, 1100 })
+                    {
+                        foreach (int width in new int[] { 980, 700, 560, 1300 })
+                        {
+                            foreach (int focused in new int[] { 2, 3, 8 })
+                            {
+                                form.Size = new Size(start, 800);
+                                cards[focused].FocusExpression();
+                                grid.ScrollControlIntoView(cards[focused]);
+                                form.Size = new Size(width, 800);
+                                string fault = GridFault(grid, cards);
+                                _check(fault == null, "from " + start + " to " + width
+                                       + "px with the cursor in card " + focused + ": " + fault);
+                            }
+                        }
+                    }
+
                     form.Size = form.MinimumSize;
                     Label version = Field<Label>(form, "_versionLabel");
                     _check(!version.Visible
@@ -842,6 +868,36 @@ namespace DecimalTimeCalculator.Tests
                     form.Hide();
                 }
             });
+        }
+
+        /// <summary>
+        /// What is wrong with the rows and columns, or null. Measured between
+        /// cards, so it holds wherever the grid is scrolled to.
+        /// </summary>
+        private static string GridFault(Panel grid, List<CategoryCard> cards)
+        {
+            if (grid.HorizontalScroll.Visible) return "there is a sideways scroll bar";
+
+            int columns = 0;
+            while (columns < cards.Count && cards[columns].Top == cards[0].Top) columns++;
+
+            for (int i = 0; i < cards.Count; i++)
+            {
+                if (cards[i].Left != cards[i % columns].Left)
+                {
+                    return cards[i].CategoryName + " is out of line with the card above it";
+                }
+                int row = i / columns;
+                if (cards[i].Top - cards[0].Top != row * (cards[columns].Top - cards[0].Top)
+                    || (row > 0 && cards[i].Top < cards[i - columns].Bottom))
+                {
+                    return cards[i].CategoryName + " is at the wrong height";
+                }
+            }
+
+            if (cards[columns - 1].Right > grid.ClientSize.Width) return "the last column is cut off";
+            if (cards[0].Top - grid.AutoScrollPosition.Y != 0) return "there is a gap above the first row";
+            return null;
         }
 
         private static string ResultText(CategoryCard card)

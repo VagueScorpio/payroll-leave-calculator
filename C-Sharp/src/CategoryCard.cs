@@ -495,6 +495,10 @@ namespace DecimalTimeCalculator
                 // expression twice on one keystroke.
                 CommitToHistory();
                 _exprBox.SetValueQuietly(StripTrailingEquals(text));
+
+                // New text puts the cursor at the front. Someone carrying on
+                // with +1 would be typing it before the sum.
+                _exprBox.SelectionStart = _exprBox.TextLength;
             }
 
             Render();

@@ -228,6 +228,13 @@ the parity ones and the batch ones will.
   is right for child controls and can smear owner-drawn content.
   `DoubleBuffered` tends to hide it, which is not the same as fixing it.
 
+- Placing children of an AutoScroll panel: Location counts from what is
+  showing, so add AutoScrollPosition. And a UserControl holding focus scrolls
+  its parent to itself on every resize, SuspendLayout or not; override
+  ScrollToControl to stop it while placing. Test a resize with the cursor in a
+  right-hand card and with the grid scrolled; a fresh window hides both faults.
+  Found 2026-12-15.
+
 - Every child window costs about half a millisecond each time it is moved, and
   nothing batches that away: not SuspendLayout, not DeferWindowPos. On anything
   repeated and resized, paint the static parts. What Panels and Labels gave for
@@ -334,8 +341,11 @@ the parity ones and the batch ones will.
 
 ## Driving the app from a script
 
-- Driving this app with computer-use does not work: the app resolver does not
-  match `DecimalTimeCalculator-v1.11`, and SendKeys from a background
+- Driving this app with computer-use WORKS if request_access is given the full
+  path of the .exe (2026-12-15); by name the resolver does not match it. Keep
+  the window in the left 60% of the screen: Claude's own invisible window lies
+  over the right, and a WinForms button under it takes focus but never clicks,
+  which looks exactly like a broken button. SendKeys from a background
   PowerShell is blocked by the Windows foreground lock, so menus never open.
   What DOES work, and is better, is a probe .exe compiled against the edition's
   own source that constructs the forms directly, measures every control and

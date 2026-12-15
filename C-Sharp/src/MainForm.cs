@@ -97,7 +97,7 @@ namespace DecimalTimeCalculator
         private readonly Button _saveNowButton;
 
         private readonly Panel _summaryPanel;
-        private readonly Panel _gridHost;
+        private readonly CardGrid _gridHost;
 
         private readonly ToolStripMenuItem _autosaveSessionItem;
         private readonly ToolStripMenuItem _startupOnItem;
@@ -148,7 +148,7 @@ namespace DecimalTimeCalculator
 
             _headerPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = 96 };
             _summaryPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = 70 };
-            _gridHost = new Panel { Dock = DockStyle.Fill, BackColor = Categories.Paper, AutoScroll = true };
+            _gridHost = new CardGrid { Dock = DockStyle.Fill, BackColor = Categories.Paper, AutoScroll = true };
 
             // ---- Header ----
             _titleLabel = new Label
@@ -474,6 +474,28 @@ namespace DecimalTimeCalculator
             // pass the right-hand cards sat under the scroll bar and a
             // sideways one appeared. That is how the window used to open.
             if (_gridHost.ClientSize.Width != width) PlaceCards();
+
+            // The card being worked on may have moved to another row.
+            foreach (CategoryCard card in _cards)
+            {
+                if (card.ContainsFocus) _gridHost.ScrollControlIntoView(card);
+            }
+        }
+
+        /// <summary>
+        /// The scrolling area. A card that holds the cursor scrolls its parent
+        /// to itself every time it is resized, SuspendLayout or not. That is
+        /// no use while the cards are only half placed, so it can be told to
+        /// hold still.
+        /// </summary>
+        private sealed class CardGrid : Panel
+        {
+            public bool HoldStill;
+
+            protected override Point ScrollToControl(Control activeControl)
+            {
+                return HoldStill ? DisplayRectangle.Location : base.ScrollToControl(activeControl);
+            }
         }
 
         private void PlaceCards()
@@ -488,16 +510,27 @@ namespace DecimalTimeCalculator
 
             int cardWidth = (sheet.Width - CardGap * (columns - 1)) / columns;
 
+            // A card's Location counts from the top of what is showing, not
+            // from the top of the grid, so it has to allow for how far the
+            // grid is scrolled, and the grid has to hold still until they are
+            // all placed. Without these two the rows ended up out of line.
+            _gridHost.HoldStill = true;
+            _gridHost.SuspendLayout();
+            Point scrolled = _gridHost.AutoScrollPosition;
+
             for (int i = 0; i < _cards.Count; i++)
             {
                 int row = i / columns;
                 int column = i % columns;
 
-                int x = sheet.Left + column * (cardWidth + CardGap);
-                int y = row * (CategoryCard.TotalHeight + CardGap);
+                int x = scrolled.X + sheet.Left + column * (cardWidth + CardGap);
+                int y = scrolled.Y + row * (CategoryCard.TotalHeight + CardGap);
 
                 _cards[i].SetBounds(x, y, cardWidth, CategoryCard.TotalHeight);
             }
+
+            _gridHost.ResumeLayout(true);
+            _gridHost.HoldStill = false;
         }
 
         // ---- Card events ----
