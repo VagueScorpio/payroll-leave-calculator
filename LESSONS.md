@@ -80,6 +80,25 @@ the parity ones and the batch ones will.
     through untouched instead of being doubled.
   - node is still NOT installed. Verified 2026-12-06.
 
+- A C# char literal written as `' '` can reach the file as the LITERAL
+  CHARACTER instead of the six-character escape, and csc then counts U+2028 and
+  U+2029 as line terminators - the C# specification lists them as new-line
+  characters. The literal is therefore unterminated, and the build fails with
+  CS1010 "Newline in constant" and CS1011 "Empty character literal" pointing at
+  a line that looks perfectly ordinary in an editor. What made it hard to read:
+  the other twelve non-ASCII spaces in the same switch had been written the
+  same way and compiled fine, so it looked like a problem with those two
+  characters rather than with how the whole block was written. Write any
+  non-ASCII char literal numerically - `case (char)0x2028:` - which is what
+  `TimeMath.IsExpressionSpace` does. Cost two build cycles on 2026-12-07.
+
+- Do not hand csc.exe a relative source path from Git Bash. `src/AppInfo.cs`
+  arrived at the compiler as `...\C-Sharp\AppInfo.cs` - the folder silently
+  gone - and the build failed with CS1504 on nine files at once, which reads
+  like missing files rather than mangled paths. Compile a probe from a .bat
+  with backslash paths, the way both build scripts already do. Found
+  2026-12-07.
+
 ## Testing, and believing what you are told
 
 - Run a build script before believing it. The fallback script was missing four
@@ -112,6 +131,30 @@ the parity ones and the batch ones will.
   name changes. A WriteFile test checked for `path + ".tmp"`, and the same
   audit then put the process id into that name. It now sweeps the folder for
   `*.tmp` instead.
+
+- Drive a PlaceholderTextBox with `.Text`, NEVER `.Value`. The `Value` setter
+  calls `SetValueQuietly`, which raises `_suppressEvents` so `OnTextChanged`
+  returns early and `ValueChanged` never fires. A test that sets `.Value`
+  therefore changes the text on screen and drives NOTHING behind it: no total
+  recalculated, no commit to history, no dirty flag, no chip updated. It looks
+  like a test of the card and is a test of the text box. `.Text` is what a
+  keystroke does.
+  The asymmetry is the point, and it is not a defect in the control: quiet is
+  exactly what production code wants when it loads a note or clears a box after
+  Clear, which is why the property exists. It is only wrong in a test
+  pretending to be a person. Found 2026-12-07 while covering the windows: the
+  new tests were first written with `.Value` throughout, and every one of them
+  that depended on something downstream was measuring nothing.
+
+- A test can be protecting a DIVERGENCE rather than a behaviour. The suite
+  asserted that a file holding a 400-digit number was refused. That number is
+  perfectly good JSON; `JSON.parse` returns Infinity and the reference engine
+  imports the file, so the assertion was guarding a place where this edition
+  disagreed with the source of truth. It did its job - it failed the instant
+  the reader was corrected - and the first instinct was to go looking at the
+  new code. When a test fails straight after a parity fix, work out which side
+  the reference engine is on before deciding which one is wrong. Found
+  2026-12-07.
 
 - The v1.7 C# code was never compiled in the chat environment. Treat it as
   unverified until it builds here.

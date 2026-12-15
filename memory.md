@@ -11,12 +11,11 @@ where things stand, what was decided, and what is still open.
   with the zip plus the loose .exe, .exe.config and manual .docx.
 - Next app version: v1.17. The tree is clean; everything is committed.
 - Test suite: 1650 checks, 0 failures on BOTH `build_windows.bat` and
-  `build_windows_nosdk.bat`, run from outside the project folder. It was 1560
-  before v1.15 added the window tests.
-- `C-Sharp\tests\WindowTests.cs` is the window coverage added at v1.15. The
-  five form files are compiled into the suite now; before that 51% of the
-  source was not, so no window, dialog, timer or close path was tested at all.
-  Drive a control with `.Text`, NEVER `.Value` - see LESSONS.md.
+  `build_windows_nosdk.bat`, run from outside the project folder (1560 before
+  v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
+  off-screen; the five form files are compiled into the suite now and before
+  that 51% of the source was not). Drive a control with `.Text`, NEVER
+  `.Value` - see LESSONS.md.
 - Repo root: `C:\Users\eliwa\Claude Code Projects\Payroll-Leave-Calculator`
   (Windows dev machine, path has spaces).
 - Under git since 2026-12-06, pushed to
@@ -93,10 +92,8 @@ where things stand, what was decided, and what is still open.
   - The optimization pass's report and ledger were moved from an uncommitted
     folder into `audit/` (V2-021), so a clone carries what memory.md cites.
 
-- 2026-12-07 (optimization pass, RELEASED AS v1.14): 23 findings, all 23
-  worked, no behaviour change. Full detail in
-  `audit/OPTIMIZATION_REPORT_v1.0.md` and the ledger beside it. What still
-  governs work today:
+- 2026-12-07 (optimization pass, RELEASED AS v1.14): what still governs work
+  today, out of 23 findings worked with no behaviour change:
   - Git is the backup. `audit/backup/` was deleted once all 26 files were
     proven identical to commit `6a092bd`; the pre-change state of any file is
     `git show 6a092bd:<path>`.
@@ -109,7 +106,6 @@ where things stand, what was decided, and what is still open.
     skill says this too (closed question 12).
   - The fallback build script derives what it compiles rather than repeating
     a list, and `stage_manual.bat` is a third script both builds call.
-  - The lessons live in `LESSONS.md`, loaded via `@LESSONS.md` in CLAUDE.md.
 
 - 2026-12-06: The GitHub repo is `VagueScorpio/payroll-leave-calculator` and it
   is PUBLIC. Stephen's call. An earlier private repo of his, capitalised
@@ -224,16 +220,25 @@ All closed 2026-12-06 except 1, 6 and 7 on 2026-10-05 and 12, 13, 14 on
 
 ## Gotchas and lessons
 
-They moved. Every trap this project has fallen into now lives in
-`LESSONS.md` at the repo root, grouped by subject: Windows batch and the
-shell, testing and believing what you are told, WinForms, parity with the
-reference engine, files, and driving the app from a script.
-
-They were split out on 2026-12-07 because this file had reached 586 lines
-against CLAUDE.md's own "keep it under about 300", and because they are not
-moving state: a lesson does not stop being true. Nothing was cut.
+They moved to `LESSONS.md` at the repo root on 2026-12-07, grouped by subject:
+Windows batch and the shell, testing and believing what you are told,
+WinForms, parity with the reference engine, files, and driving the app from a
+script. Nothing was cut. They are not moving state and do not belong in a file
+with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
+
+- 2026-12-15 (later the same day, nothing released): checked v1.16 after the
+  fact instead of taking this file's word for it. Both build scripts pass from
+  outside the project folder, 1650 checks and 0 failures, SDK build last; the
+  tree is clean, so building changes nothing tracked; all three .bat files are
+  still CRLF in the working tree. The two HIGH findings of audit v2.0 were
+  confirmed closed IN THE CODE - `ReplaceByRename` is there and
+  `DeleteThenMove` is gone, and `SimpleJson` refuses a raw control character.
+  Also closed a dangling cross-reference: Current state told the reader to see
+  LESSONS.md for `.Text` versus `.Value` and LESSONS.md did not have it. It
+  does now, along with two editing traps from the audit session that had never
+  been written down. No source file changed.
 
 - 2026-12-15 (v1.16 released): the owner-drawn card, above. 1636 checks ->
   1650, 0 failures on both build scripts from outside the project, SDK build
@@ -256,51 +261,21 @@ moving state: a lesson does not stop being true. Nothing was cut.
   tested by anything but a person clicking - while three documents called the
   suite how the edition is verified. Same class of fault as the v1.14 build
   script that printed success while failing. `WindowTests.cs` now builds the
-  real forms off-screen: 1560 checks -> 1636. The two-minute autosave timer
-  firing on its own is TESTED AT LAST, after being listed as untested in
-  every release since v1.6.
-
-  Ten of those new tests failed on first run and all ten were wrong
-  expectations, not defects, each settled by reading the code that defines
-  the contract rather than adjusting until green. The repairs also broke
-  something of their own, caught by re-reading them. Both are written up in
+  real forms off-screen: 1560 checks -> 1636, and the two-minute autosave
+  timer firing on its own is TESTED AT LAST, after being listed as untested in
+  every release since v1.6. Ten of the new tests failed on first run and all
+  ten were wrong expectations, not defects, each settled by reading the code
+  that defines the contract rather than adjusting until green. The repairs
+  also broke something of their own, caught by re-reading them; both are in
   the report's fix log and in LESSONS.md.
 
-  Release: version bumped in 4 files, changelog entry 1 written and all
-  eleven older entries renumbered (a python pass this time, not awk), manual
-  renamed by `git mv` and rebuilt through pandoc with the TOC refreshed in
-  Word - 42 pages, up from 40 - sections 11.2, 12.6, 18.3, 25.2, 25.3, 25.5
-  and 25.8 rewritten, all nine figures recaptured, zip built and the v1.14
-  one deleted. Verified before shipping: 1636 checks and 0 failures on both
-  scripts from outside the project folder; the SDK build run LAST so the .exe
-  carries FileVersion 1.15.0.0; the .exe run alone in an empty folder, where
-  it titled "Decimal Time Calculator v1.15" and left nothing behind; and the
-  new startup warning fired for real from a folder with write denied by ACL,
-  naming the folder and quoting what Windows said.
+  Shipped with the manual at 42 pages, all nine figures recaptured, and the
+  new startup warning fired for real from a folder with write denied by ACL.
 
-- 2026-12-07 (v1.14, rolled-up summary): an outsider code-optimization audit
-  of the whole repo, 23 findings, all 23 worked, 0 reverted, 0 behaviour
-  changes, released the same day. The detail is committed now and is where to
-  look: `audit/OPTIMIZATION_REPORT_v1.0.md` and the ledger beside it, plus
-  changelog entry 2. The shape of it: deleted `audit/backup/` once all 26
-  files were proven identical to commit `6a092bd`; repaired both build
-  scripts, which were broken in ways only visible outside a plain cmd window;
-  extracted `stage_manual.bat`; made the fallback derive its test source list
-  from the .csproj; and worked the smaller duplication and structure findings
-  across nine source files. The figure probe was written and committed in this
-  release, at `C-Sharp/tools/figure-probe/`. See Decisions and closed
-  questions 12 and 13.
-
-- 2026-12-06 (v1.13, rolled-up summary): made everything in both windows
-  reachable with Tab, and chose the tab ORDER for the first time - the 47-stop
-  ring under Current state. Clear, Clear history and the nine chips became tab
-  stops that activate on Enter and Space and draw their own focus highlight.
-  Settled the two findings v1.12 deferred: import overwriting unsaved work is
-  INTENDED. Changelog entry 4 and LESSONS.md have the detail.
-
-- 2026-10-04 to 2026-12-06 (rolled-up summary): the project went from nothing
-  to five published releases. Decisions above, LESSONS.md and the changelog
-  are where to look; this is only the shape of it.
+- 2026-10-04 to 2026-12-07 (rolled-up summary): the project went from nothing
+  to seven published releases, v1.10 through v1.16. Decisions above,
+  LESSONS.md, the changelog and the three reports in `audit/` are where to
+  look; this is only the shape of it.
   - Set up (CLAUDE.md, memory.md, skills.md, four skills, Windows fixed as the
     target), then the C# edition written fresh from the v1.5 HTML: 12 source
     files, an SDK-style net48 .csproj, two build scripts, a README, a console
@@ -328,6 +303,17 @@ moving state: a lesson does not stop being true. Nothing was cut.
     "how the edition was verified", and the Time Calculator deleted every
     full stop before parsing, so 10.4 became 1:04 am. Report in
     `audit/AUDIT_REPORT_v1.0.md`.
+  - v1.13: everything in both windows made reachable with Tab, and the tab
+    ORDER chosen for the first time - the 47-stop ring under Current state.
+    Clear, Clear history and the nine chips became tab stops activating on
+    Enter and Space. Changelog entry 4 has the detail.
+  - v1.14: an outsider code-optimization audit, 23 findings, all 23 worked,
+    no behaviour change. Deleted `audit/backup/` once all 26 files were
+    proven identical to commit `6a092bd`; repaired both build scripts, broken
+    in ways only visible outside a plain cmd window; extracted
+    `stage_manual.bat`. The figure probe was written and committed here, at
+    `C-Sharp/tools/figure-probe/`. Report in
+    `audit/OPTIMIZATION_REPORT_v1.0.md`.
   - The v1.10 manual was written at 28 pages; it is C#-specific in two places
     and needs splitting before another edition can share it.
 
