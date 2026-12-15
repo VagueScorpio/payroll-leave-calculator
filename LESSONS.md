@@ -381,7 +381,7 @@ the parity ones and the batch ones will.
   to a cleared scratchpad twice and rewritten from nothing both times.
 
 - Comparing this release's figures with the last one reports differences that
-  are not differences, from two causes, and the whole value of the probe is
+  are not differences, from three causes, and the whole value of the probe is
   that comparison. Both were found by two runs of the SAME build disagreeing.
   - The text caret. It is a 1px black bar in whichever box has focus, it
     BLINKS, so it lands in some captures and not others, and two runs came out
@@ -395,6 +395,10 @@ the parity ones and the batch ones will.
     different on that alone. Compare below the top 31 pixels, never the whole
     image. Nothing in the probe prevents this; it is a rule for whoever does
     the comparing.
+  - A HALF-REDRAWN window. PrintWindow reads from the compositor, which can lag:
+    one figure had its first box updated and the rest still showing the old
+    answer. The probe now redraws and calls DwmFlush first. Fixed 2026-12-15;
+    four runs were then identical.
 
 - Producing a .docx on this machine: node is not installed, so the docx skill's
   docx-js route fails at the first require. Pandoc (C:/Program Files/Pandoc)

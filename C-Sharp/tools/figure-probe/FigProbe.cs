@@ -40,9 +40,9 @@
 // WHAT THE DEMO STATE IS FOR
 //
 //   Three cards are filled in so the figures show the program doing
-//   something: Vacation with a result logged to its history, HIL showing a
-//   negative total, SLS showing an error. These are the same values the
-//   published figures have always used. Changing them means every figure in
+//   something: Vacation with hours at the top and a sum that has changed
+//   them, HIL showing a negative total, SLS showing an error, CTO with hours
+//   and nothing else. New at v1.17, with the hours. Changing them means every figure in
 //   the manual changes, so leave them alone unless the manual changes too.
 
 using System;
@@ -83,6 +83,9 @@ namespace DecimalTimeCalculator.FigProbe
         // because showing it creates the caret.
         [DllImport("user32.dll")]
         private static extern bool HideCaret(IntPtr hwnd);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmFlush();
 
         // PW_RENDERFULLCONTENT. Without it a window that paints through a
         // compositor comes back blank.
@@ -146,7 +149,10 @@ namespace DecimalTimeCalculator.FigProbe
                 Panel gridHost = (Panel)Field(f, "_gridHost");
                 ArrayList cards = CardsIn(gridHost);
 
-                SetExpression(Card(cards, "Vacation"), "4.6 + 3.7 + 4.6");
+                // The hours first: the logged sum then takes Vacation to 13.5.
+                SetHours(f, "Vacation", "20.0");
+                SetHours(f, "CTO", "40.0");
+                SetExpression(Card(cards, "Vacation"), "20.0 - 6.5");
                 Invoke(Card(cards, "Vacation"), "CommitToHistory");
                 SetExpression(Card(cards, "HIL"), "2.0 - 5.5");
                 SetExpression(Card(cards, "SLS"), "4.6 + 3.75");
@@ -236,6 +242,12 @@ namespace DecimalTimeCalculator.FigProbe
                 if (p != null && (string)p.GetValue(c, null) == name) return c;
             }
             throw new InvalidOperationException("no card named " + name);
+        }
+
+        private static void SetHours(MainForm form, string category, string hours)
+        {
+            object chip = ((IDictionary)Field(form, "_chips"))[category];
+            ((Control)Field(chip, "_hoursBox")).Text = hours;
         }
 
         private static void SetExpression(Control card, string text)
@@ -344,6 +356,17 @@ namespace DecimalTimeCalculator.FigProbe
         private static Bitmap Capture(Form f)
         {
             HideAnyCaret(f);
+
+            // The picture comes from the compositor, which can be a frame or
+            // more behind the window. At v1.17 one figure came out with the
+            // first time box updated and the rest of the window still showing
+            // the answer from before. Redraw it all, then wait for the
+            // compositor to catch up.
+            f.Invalidate(true);
+            f.Update();
+            Pump();
+            DwmFlush();
+            DwmFlush();
 
             RECT r;
             GetWindowRect(f.Handle, out r);

@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.16 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.17 — C# edition for Windows"
 date: "15 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.16, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.17, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -14,6 +14,7 @@ It is written for the person using the program to track leave. No programming kn
 
 - How decimal time works, and why `4.6` means four hours and thirty-six minutes
 - How to enter and calculate times in any of the nine categories
+- How to enter the hours you have, and have your sums take them down
 - How to keep a history of results and a note for each category
 - How saving, autosave, exporting and importing work, and where the files go
 - How to read every message the program can show you
@@ -23,7 +24,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.16 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.17 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -38,6 +39,7 @@ This program does the conversion for you. You type the times the way your leave 
 ## Main capabilities
 
 - Nine independent calculators, one per leave category, all visible at once
+- A box per category for the hours you have, which your sums add to and take from
 - Live totals that update as you type
 - A plain-language breakdown of each total in hours and minutes
 - A separate history of up to ten logged results per category
@@ -108,7 +110,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.16.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.17.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -116,12 +118,12 @@ There is no installer. The program is one file.
 ## What you will see on first launch
 
 - The window opens sized to your screen and centred
-- All nine category cards are empty, each showing a total of `0.0`
+- All nine category cards are empty, each showing a total of `0.0`, and the nine hours boxes along the top are empty
 - The status line on the right reads **No changes yet**
 - The **Autosave** tick box is clear, because autosave is off by default
 - The cursor is already in the Vacation expression box, ready for typing
 
-![**Figure 1.** The main window at full screen width, showing four columns. Vacation has a positive total and logged history, HIL shows a negative total in red, SLS shows an error message, and the chips along the top repeat every total.](manual-figures/fig-main-window.png){width=6.5in}
+![**Figure 1.** The main window at full screen width, showing four columns. Vacation has a positive total and logged history, HIL shows a negative total in red, SLS shows an error message. Along the top, Vacation and CTO have hours set and the rest are empty.](manual-figures/fig-main-window.png){width=6.5in}
 
 ## What is created on disk, and when
 
@@ -142,9 +144,18 @@ This section takes a brand-new user through one complete task.
 7. Click **Save Now** at the top right. The status line changes to **Saved at**, followed by the time.
 8. Close the window. Because your work was saved, the program closes without asking anything.
 
+## Your first balance
+
+1. Click the **hours** box under Vacation, along the top of the window. Type `20` and press **Enter**. It reads `20.0`.
+2. In the Vacation card, press **Clear**, then type `20.0-6.5` and press **Enter**.
+3. The box at the top now reads `13.5`.
+4. Type `13.5-.5+1.0` in its place and press **Enter**. The top reads `14.0`.
+
+Section 7.3 gives the whole rule.
+
 ## Finding your work again
 
-The program does **not** reload your last session automatically when it opens. Everything starts empty. To get earlier work back, use **File → Import History** and choose the file you saved. This is covered in full later.
+The program does **not** reload your last session automatically when it opens. Everything starts empty, the hours at the top included. To get earlier work back, use **File → Import History** and choose the file you saved. This is covered in full later.
 
 > **Note — why it does not reload automatically.** Each run of the program saves to its own file, stamped with the time it opened. Choosing which one to load is left to you, so that opening the program can never overwrite or replace work you meant to keep.
 
@@ -160,7 +171,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.16` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.17` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -171,15 +182,34 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 ## 7.3 Summary bar
 
-Below the header is a row of nine **chips**, one per category. Each shows the category name and that category's current total, and carries a four-pixel edge in the category's colour so you can pick it out at a glance.
+Below the header is a row of nine **chips**, one per category. Each shows the category name over a white box for the **hours you have** in that category, and carries a four-pixel edge in the category's colour so you can pick it out at a glance.
 
-Clicking a chip scrolls that category's card into view and puts the cursor in its expression box. This is the fastest way to move around when the window is small.
+![**Figure 3.** The summary bar. Vacation started at 20.0 and a logged sum has taken it to 13.5. CTO has 40.0 hours set. The other boxes are empty and show the word hours in grey.](manual-figures/fig-summary-bar.png){width=6.5in}
 
-The number on a chip is grey when the card is empty, the category colour when the total is positive, and red when negative. If the expression is not valid, the chip shows the word **Error** in red.
+**To set the hours.** Click the box, type one number such as `20` or `13.5`, and press **Enter**. Type over it whenever you like. Empty the box to have no hours set.
 
-![**Figure 3.** The summary bar. Vacation shows a positive total in its own colour, HIL a negative one in red, SLS the word Error, and the untouched categories show 0.0 in grey.](manual-figures/fig-summary-bar.png){width=6.5in}
+**What changes it after that.** Only a logged sum that **starts with the number at the top**. The total of that sum becomes the new number. With `20.0` at the top:
 
-The summary bar stays in place while the cards scroll, so totals are always visible.
+| You log | The top becomes | Logged to history? |
+|---------|-----------------|--------------------|
+| `20-3` | `17.0` | Yes |
+| `6-3` | Stays `20.0`. The sum starts lower, so it is an ordinary sum | Yes |
+| `21-5` | Stays `20.0`. The sum starts higher, so it is refused | No |
+
+The refusal reads `Start with 20.0 or less. That is the number at the top.` The sum stays in its box so you can correct it. Nothing at the top changes until you press **Enter** or type `=`.
+
+**Good to know:**
+
+- With no hours set there is no limit, and sums change nothing at the top. `0.0` is a real number of hours, not the same as an empty box.
+- `20`, `20.` and `20.0` all count as the same start.
+- A finished sum still in its box counts once. Pressing **Enter** on it again does nothing. To log the same sum again, type the new starting number first.
+- Hours can go below zero. They are then shown in red.
+- **Escape** puts back the number that was there when you clicked the box.
+- If you type something that is not one number of hours, the old number comes back and the message line says why.
+
+Clicking a chip anywhere but its white box scrolls that category's card into view and puts the cursor in its expression box. This is the fastest way to move around when the window is small.
+
+The summary bar stays in place while the cards scroll, so the hours are always visible. Totals and error messages are on the cards.
 
 ## 7.4 The category cards
 
@@ -221,7 +251,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.16.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.17.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -229,7 +259,8 @@ Both windows have a single **Close** button. Neither changes anything.
 
 | To do this | Do this |
 |-----------|---------|
-| Jump to a category | Click its chip in the summary bar |
+| Jump to a category | Click its name in the summary bar |
+| Set the hours you have | Click the white box under the category name |
 | See cards further down | Scroll the grid area; the header and summary bar stay put |
 | Move between boxes | **Tab** forward, **Shift+Tab** back |
 | Open a menu by keyboard | **Alt+F** File, **Alt+S** Settings, **Alt+T** Tools, **Alt+H** Help |
@@ -273,9 +304,10 @@ A sign is allowed straight after an operator: `4.5 x -1` gives `-4.5`. A trailin
 | `Times take one digit after the decimal point, e.g. 4.6` | You typed a time with more than one digit after the point, such as `4.65`. |
 | `That number looks too large.` | A time over 10000, or a plain number over 100000. |
 | `Can't divide by zero.` | You divided by nought. |
-| `That result is too large.` | The running total grew beyond what the program will handle. |
+| `That result is too large.` | The running total grew beyond what the program will handle, or beyond 10000 hours in a sum that would change the hours at the top. |
+| `Start with 20.0 or less. That is the number at the top.` | The sum starts with more hours than you have. Your own number is shown in the message. See section 7.3. |
 
-![**Figure 5.** The chips and the top of the first row. HIL shows a negative total in red with its breakdown, and SLS shows an invalid entry, where the error message replaces the total. The chips above repeat both, SLS as the word Error.](manual-figures/fig-negative-and-error.png){width=6.5in}
+![**Figure 5.** The top of the first row of cards. HIL shows a negative total in red with its breakdown, and SLS shows an invalid entry, where the error message replaces the total.](manual-figures/fig-negative-and-error.png){width=6.5in}
 
 **Common mistakes.** Expecting multiply to take a time. Expecting normal maths precedence. Typing `4.65` and expecting 4 hours 39 minutes.
 
@@ -290,7 +322,8 @@ A sign is allowed straight after an operator: `4.5 x -1` gives `-4.5`. A trailin
 1. Type an expression and check the total.
 2. Press **Enter**, or type `=` at the end.
 3. The entry appears at the top of the History list, expression on the left, total on the right.
-4. If you typed `=`, it is removed from the box afterwards so you can carry on.
+4. If you typed `=`, it is removed from the box afterwards and the cursor stays at the end, so you can carry on.
+5. If the sum starts with the hours at the top of the window, those hours change to the total. See section 7.3.
 
 **Rules.** History holds the **ten** most recent entries per category; the eleventh pushes off the oldest. Three are visible at a time. An entry identical to the one already at the top is **not** added again, so pressing Enter twice does not duplicate it.
 
@@ -298,7 +331,7 @@ A sign is allowed straight after an operator: `4.5 x -1` gives `-4.5`. A trailin
 
 **Errors.** Nothing is logged if the expression is empty or shows an error; pressing Enter then does nothing at all.
 
-**Common mistake.** Expecting the expression itself to be saved for next time. Only history and notes are saved; expression boxes always start empty.
+**Common mistake.** Expecting the expression itself to be saved for next time. Only the hours, history and notes are saved; expression boxes always start empty.
 
 ## 9.3 Clear button
 
@@ -306,7 +339,7 @@ A sign is allowed straight after an operator: `4.5 x -1` gives `-4.5`. A trailin
 
 **Where.** On the right of the expression box, on every card.
 
-**What it does.** Clears the typing box **only**. It does not touch history, the note, or saved files. The total returns to `0.0`, the breakdown disappears, and the cursor returns to the box.
+**What it does.** Clears the typing box **only**. It does not touch the hours at the top, history, the note, or saved files. The total returns to `0.0`, the breakdown disappears, and the cursor returns to the box.
 
 **Common mistake.** Expecting it to clear the history. Use **Clear history** for that.
 
@@ -320,7 +353,7 @@ A sign is allowed straight after an operator: `4.5 x -1` gives `-4.5`. A trailin
 
 1. Click **Clear history** on the card.
 2. A box asks, for example, `Clear the Vacation history?`
-3. Click **OK** to empty it, or **Cancel** to leave it.
+3. Click **Yes** to empty it, or **No** to leave it. The hours at the top are not touched.
 
 **Result.** The list is replaced by `No entries yet. Press Enter or type = to log a result.`
 
@@ -391,7 +424,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.16",
+  "version": "1.17",
   "autosaveAtStartup": true
 }
 ```
@@ -427,18 +460,18 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 
 **Where.** **File → Import History**.
 
-**What it does.** Opens a file-open window starting in the **Time Calculator Autosaves** folder. Importing **replaces** the history and note for each category found in the file. It does **not** merge.
+**What it does.** Opens a file-open window starting in the **Time Calculator Autosaves** folder. Importing **replaces** the history, the note and the hours at the top for each category found in the file. It does **not** merge.
 
 **Procedure:**
 
 1. Choose **File → Import History**.
 2. Pick a file and click **Open**.
 3. A box names the file and says how many categories it will replace.
-4. Click **OK** to go ahead, or **Cancel** to stop.
+4. Click **Yes** to go ahead, or **No** to stop.
 
 **Result.** The status line reads **Imported** with the file name; the message line says how many categories were read.
 
-**Rules.** Only categories present in the file are touched — any category not in the file keeps exactly what it had. No more than ten history entries per category are kept. Damaged or incomplete entries are skipped and the rest of the file is still read.
+**Rules.** Only categories present in the file are touched — any category not in the file keeps exactly what it had. No more than ten history entries per category are kept. Damaged or incomplete entries are skipped and the rest of the file is still read. Files from version 1.16 and earlier have no hours in them, and importing one leaves the hours at the top as they are.
 
 **Accepted files.** Files written by Export History, by Save Now, by autosave, and by older versions of this calculator going back to version 1.4.
 
@@ -586,7 +619,7 @@ When a time is not readable, both answer boxes go blank rather than showing a st
 
 ## 13.2 What is saved, and what is not
 
-**Saved:** the history list and the note, for all nine categories.
+**Saved:** the hours at the top, the history list and the note, for all nine categories.
 
 **Not saved:** whatever is currently typed in the expression boxes. Those always start empty. If a calculation matters, press **Enter** to log it to history first.
 
@@ -597,18 +630,19 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.16",
+  "version": "1.17",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
       "history": [ { "expr": "4.6 - 3.7 + 4.6", "value": "5.5" } ],
-      "note": "Carried over from last year"
+      "note": "Carried over from last year",
+      "hours": "13.5"
     }
   }
 }
 ```
 
-History is listed newest first. The expression is stored as you typed it, apart from a trailing `=` and any spaces at the very start or end, which are removed. When importing, the version and time stamp are ignored, which is why files from older versions still load.
+History is listed newest first. The expression is stored as you typed it, apart from a trailing `=` and any spaces at the very start or end, which are removed. `hours` is the number at the top, or nothing between the quotes when none is set. When importing, the version and time stamp are ignored, which is why files from older versions still load.
 
 ## 13.4 Housekeeping
 
@@ -634,6 +668,8 @@ The program never deletes its own files. Each run leaves one session file behind
 | **Ctrl+S** | Anywhere | Save Now |
 | **Tab** | Anywhere | Moves to the next control |
 | **Shift+Tab** | Anywhere | Moves to the previous control |
+| **Enter** | An hours box at the top | Accepts the number |
+| **Escape** | An hours box at the top | Puts back the number that was there |
 | **Enter** or **Space** | A summary chip | Jumps to that category's card |
 | **Enter** or **Space** | Clear | Empties that expression box |
 | **Enter** or **Space** | Clear history | Asks before clearing that card's history |
@@ -657,10 +693,10 @@ From version 1.13 everything in the main window can be reached with Tab. Before 
 Tab now follows the window from the top down, and wraps round to the beginning when it reaches the end:
 
 1. The **Autosave** switch, then **Save Now**.
-2. The **nine summary chips**, in the order they appear across the bar.
+2. The **nine summary chips**, in the order they appear across the bar, each followed by its hours box.
 3. Each **card** in turn, in grid order, and within a card: the expression box, **Clear**, **Clear history**, then the note box.
 
-That is 47 stops in all. **Shift+Tab** walks the same ring backwards.
+That is 56 stops in all. Up to version 1.16 it was 47, and the nine hours boxes are the difference. **Shift+Tab** walks the same ring backwards.
 
 Whatever holds focus is drawn differently so you can see where you are: a chip and the Clear button take the same shading the mouse gives them when hovering, and Clear history turns darker. All three also draw a dotted outline.
 
@@ -689,6 +725,8 @@ The time of day in those three is written the way **your** Windows settings writ
 
 The line under the status shows the outcome of the last file action — which file was written, how many categories were imported, or why something failed. Failure messages appear in red and include the reason reported by Windows.
 
+It also says when a number typed in an hours box was not accepted, naming the category, for example `Vacation hours not changed. Type one number of hours, e.g. 20.0`
+
 ## 16.3 Boxes that ask a question
 
 All three of the first confirmations below now answer **No** by default, so pressing Enter out of habit never destroys anything. Two of them used to answer **OK** by default; that was corrected in the December 2026 audit, because the import — the most destructive thing the program does — is reached straight out of a file dialog that you dismiss with Enter.
@@ -697,7 +735,7 @@ All three of the first confirmations below now answer **No** by default, so pres
 |------|----------|--------------|
 | Clearing a card's history | `Clear the <category> history?` | **Yes** empties it, **No** leaves it. **No** is the default. |
 | Clearing the Time Calculator history | `Clear the time calculator history?` | **Yes** empties it, **No** leaves it. **No** is the default. |
-| Importing a file | `Import <file>? This replaces the history and notes for <n> categories in this window.` | **Yes** imports, **No** stops. **No** is the default. |
+| Importing a file | `Import <file>? This replaces the history, notes and hours at the top for <n> categories in this window.` For a file without hours it says `history and notes`. | **Yes** imports, **No** stops. **No** is the default. |
 | Closing with unsaved work, autosave off | `Save your changes before closing?` | **Yes** saves and closes, **No** closes without saving, **Cancel** stays open |
 | Closing with autosave on and the save failing | `Autosave could not save your changes: … Close anyway and lose them?` | **Yes** closes and loses them, **No** stays open |
 
@@ -756,7 +794,7 @@ All three of the first confirmations below now answer **No** by default, so pres
 
 ## 18.6 I imported a file and lost what was on screen
 
-**Likely cause.** Import replaces the history and note for every category found in the file. It does not merge.
+**Likely cause.** Import replaces the history, note and hours for every category found in the file. It does not merge.
 
 **What to do.** If you exported beforehand, import that export to get the earlier state back. If not, the earlier contents cannot be recovered.
 
@@ -773,6 +811,18 @@ All three of the first confirmations below now answer **No** by default, so pres
 **Likely cause.** File Explorer sorts names as text, so `v1.10` sorts before `v1.9`. Session files are unaffected, as they begin with the date.
 
 **What to do.** Sort the folder by **Date modified** rather than by name.
+
+## 18.9 A sum is refused, saying to start with less
+
+**Likely cause.** The sum starts with more hours than the box at the top holds, often because an earlier sum has already taken it down.
+
+**What to do.** Start the sum with the number at the top. If that number is wrong, type the right one over it. If you want no limit in that category, empty the box.
+
+## 18.10 The number at the top did not change
+
+**Likely cause.** The sum started with a different, lower number, or it was not logged.
+
+**What to do.** Start the sum with exactly the number at the top, and press **Enter**.
 
 # 19. Best Practice
 
@@ -823,6 +873,12 @@ Ten per category. The eleventh pushes off the oldest.
 **Why did pressing Enter twice not add two entries?**
 An entry identical to the one already at the top is skipped.
 
+**Why did the number at the top not move?**
+Only a logged sum that starts with that number changes it. See section 7.3.
+
+**Are my hours remembered when I close the program?**
+They are in the saved file, and come back when you import it. The program itself always opens empty.
+
 **Can I change the categories?**
 No. The nine are fixed.
 
@@ -850,7 +906,7 @@ No. Export the file and print it from another program if you need paper.
 
 **Expected result.** A total of `5.5`, one entry in the Vacation history, and a status line reading **Saved at** with the time.
 
-**What to look for.** The Vacation chip at the top also changes to `5.5` in Vacation blue. The status line turns from amber back to grey when you save.
+**What to look for.** The hours box at the top stays empty, because no hours were set. The status line turns from amber back to grey when you save.
 
 **Common mistake.** Typing `4.65` instead of `4.6`, which gives the one-digit error.
 
@@ -861,7 +917,7 @@ No. Export the file and print it from another program if you need paper.
 **Steps:**
 
 1. In Vacation, type `7.5 + 7.5` and press **Enter**.
-2. Click the **SLS** chip. The SLS card scrolls into view and the cursor lands in its box.
+2. Click the **SLS** name in the summary bar. The SLS card scrolls into view and the cursor lands in its box.
 3. Type `8 - 8.1` and press **Enter**. The total shows `-0.1` in red.
 4. Click into the SLS note box and type `Doctor appointment, awaiting certificate`.
 5. In CTO, type `4.6 x 3` and press **Enter**.
@@ -869,7 +925,7 @@ No. Export the file and print it from another program if you need paper.
 
 **Expected result.** Three categories with history, one with a note, and one saved file holding all nine categories.
 
-**What to look for.** The negative total is red in both the card and the chip. Untouched categories still read `0.0` and are saved as empty.
+**What to look for.** The negative total is red. Untouched categories still read `0.0` and are saved as empty.
 
 **Common mistake.** Expecting `x 3` to mean *add three hours*. It multiplies: `4.6 x 3` is `13.8`.
 
@@ -881,8 +937,8 @@ No. Export the file and print it from another program if you need paper.
 
 1. **File → Import History**.
 2. The window opens in the autosave folder. Pick yesterday's file by its date and time, and click **Open**.
-3. Read the confirmation, then click **OK**.
-4. Yesterday's history and notes appear; the status line reads **Imported** with the file name.
+3. Read the confirmation, then click **Yes**.
+4. Yesterday's hours, history and notes appear; the status line reads **Imported** with the file name.
 5. Add today's figures, pressing **Enter** after each.
 6. Press **Ctrl+S**. Today's work goes into today's session file; yesterday's file is untouched.
 
@@ -927,7 +983,7 @@ No. Export the file and print it from another program if you need paper.
 | Start | Open the program. Optionally turn on Autosave. | Nine empty cards; status line reads **No changes yet** |
 | Prepare | If carrying on, **File → Import History**, pick the file, confirm | Status line reads **Imported** with the file name |
 | Perform | Type expressions, pressing **Enter** after each | Totals update, entries appear, status line turns amber |
-| Verify | Check the breakdown lines and the chips | The hours and minutes match what you expected |
+| Verify | Check the breakdown lines and the hours at the top | The hours and minutes match what you expected |
 | Save | **Ctrl+S**, and **File → Export History** for a copy elsewhere | Status line reads **Saved at** or **Exported at** |
 | Finish | Close the window | Closes without asking, because nothing is unsaved |
 
@@ -943,7 +999,9 @@ No. Export the file and print it from another program if you need paper.
 | Keep a copy elsewhere | **File → Export History** |
 | Get work back | **File → Import History** |
 | Find the files | **File → Open Autosave Folder** |
-| Jump to a category | Click its chip at the top |
+| Set the hours you have | Type them in the box at the top |
+| Take hours off | Log a sum that starts with the number at the top |
+| Jump to a category | Click its name at the top |
 | See the block table | **Help → Reference table** |
 
 ## The rules that catch people out
@@ -952,6 +1010,7 @@ No. Export the file and print it from another program if you need paper.
 - Plus and minus take **times**; multiply and divide take **plain numbers**
 - Arithmetic runs left to right, with no precedence
 - Totals round **down** to the block
+- Only a logged sum that starts with the number at the top changes that number
 - The program never reloads your work by itself; importing is deliberate
 - Nothing can be undone
 
@@ -965,7 +1024,7 @@ No. Export the file and print it from another program if you need paper.
 
 **Category** — One of the nine leave types, each with its own card, history and note.
 
-**Chip** — One of the nine small panels in the summary bar, showing a category's current total.
+**Chip** — One of the nine small panels in the summary bar, holding the hours you have in a category.
 
 **Decimal time** — Time written as hours and a block count, such as `4.6` for four hours thirty-six minutes.
 
@@ -975,7 +1034,9 @@ No. Export the file and print it from another program if you need paper.
 
 **History** — The list of logged results on a card, holding the ten most recent.
 
-**Import** — Reading history and notes back from a file, replacing what is on screen for the categories in that file.
+**Hours at the top** — The number in a chip: the hours you have in that category. You type it, and a logged sum that starts with it changes it.
+
+**Import** — Reading hours, history and notes back from a file, replacing what is on screen for the categories in that file.
 
 **JSON** — The ordinary text format the program saves in. Readable in Notepad.
 
@@ -995,33 +1056,29 @@ This section records how the manual was produced and which statements rest on di
 
 ## 25.1 Coverage
 
-Documented: the whole window; all four menus and every item in them; all nine cards and each of their five bands; the expression language and all six error messages; history behaviour; notes; saving; autosave; the startup setting; export; import; the file format; closing behaviour; every status and message string; keyboard shortcuts; both Help windows; and the Time Calculator window with all of its buttons, rules and messages.
+Documented: the whole window; all four menus and every item in them; all nine cards and each of their five bands; the expression language and the hours at the top and all seven error messages; history behaviour; notes; saving; autosave; the startup setting; export; import; the file format; closing behaviour; every status and message string; keyboard shortcuts; both Help windows; and the Time Calculator window with all of its buttons, rules and messages.
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.16 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.16`, and the About window in Figure 7 reads `Version 1.16`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.17 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.17`, and the About window in Figure 7 reads `Version 1.17`, which is how to confirm a screenshot matches the program you are running.
 
-Each figure was compared with its version 1.15 predecessor pixel by pixel, which is how the claim that this release changes almost nothing visible was checked rather than asserted. The result, leaving out the title bars, which are explained below:
+Each figure was compared with its version 1.16 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind:
 
-| Figure | Difference from version 1.15 |
+| Figure | Difference from version 1.16 |
 |---|---|
-| Summary bar | Byte for byte identical |
-| Negative and error | Pixel for pixel identical |
 | Reference table | None |
 | Time calculator | None |
 | Time calculator, negative | None |
-| Header | 48 pixels of 154,980 — the `5` of `v1.15` becoming a `6` |
-| About | 64 pixels of 108,852 — the same digit on the version line |
-| Single card | 70 pixels of 100,163 — the top border of the note box, which the word "Note" used to cover for a short stretch |
-| Main window | 608 pixels of 1,389,052 — the header digit, and the same 70 pixels on each of the eight cards in view |
-
-The title bars differ for a reason outside the program. Windows tints them from the desktop behind, and that tint had shifted by two shades between the two captures.
+| About | The version number only |
+| Header | One sentence added to the instructions, and the version number |
+| Summary bar | New: hours boxes instead of totals |
+| Main window, single card, negative and error | The hours boxes, a new example in Vacation, and cards a few pixels narrower, because the right-hand column is no longer partly under the scroll bar |
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.16. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.17, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17.
 
 **Carried forward from version 1.10:**
 
@@ -1114,14 +1171,26 @@ Version 1.15 acts on an adversarial audit. Most of what it changed is invisible,
 Version 1.16 makes the main window resize faster. Each card now paints its own coloured bands and text instead of being built from eighteen small windows. No feature, message or file changed.
 
 - One step of a resize, painting included, timed at 56 milliseconds against 93 for version 1.15, at a window size of 1300 by 800. The steps were made by a program, not by a hand on the mouse.
-- The old and new windows compared pixel by pixel at seven widths, with totals, negatives and errors showing. The only difference is the note box border described in section 25.2.
+- The old and new windows compared pixel by pixel at seven widths, with totals, negatives and errors showing. The only difference is the note box border that the word "Note" used to cover for a short stretch.
 - Clicking a card's coloured bands leaving the cursor where it was.
 - The order **Tab** visits the parts of a card, unchanged.
 - The automated suite, now 1,650 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
 
+**Checked against version 1.17:**
+
+Version 1.17 adds the hours at the top and repairs four faults in the window.
+
+- Both worked examples in section 6, every row of the table in section 7.3, and each point under it.
+- The program used by hand on the screen, with a real mouse and keyboard: typing hours and sums, **Tab**, scrolling, clicking chips, dragging the window edge, **Ctrl+S**, Export, Import, **Clear history**, the Time Calculator, both Help windows, and closing with autosave off and on.
+- The program run by a script from outside, 87 checks, including a real two-minute wait in which the autosave message appeared by itself.
+- The suggested export file name, read in the real Save As window.
+- A file from this version read by version 1.15, and an old style file without hours imported here.
+- The cursor staying at the end of a sum after `=`. It used to jump to the front.
+- The cards staying in line, with no sideways scroll bar, when the window opens and when it is resized from any scroll position.
+- The automated suite, now 1,749 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
+
 ## 25.4 Partly verified
 
-- **The suggested export file name.** The format is set in the program and covered by its automated tests, but the name was not read back out of the Save As window during this documentation pass.
 - **Windows versions older than Windows 10.** Not tested.
 
 ## 25.5 Not verified
@@ -1136,7 +1205,7 @@ Version 1.16 makes the main window resize faster. Each card now paints its own c
 
 - No undo anywhere in the program
 - Work is never reloaded automatically; importing is always deliberate
-- Expressions are not saved, only history and notes
+- Expressions are not saved, only the hours, history and notes
 - Multiplying or dividing *by a time* is not supported; the value after those operators is always a plain number
 - The nine categories are fixed and cannot be renamed, reordered by you, or added to
 - No printing, no search, no sorting and no filtering
@@ -1155,7 +1224,7 @@ Version 1.16 makes the main window resize faster. Each card now paints its own c
 
 ## 25.8 Recommended follow-up
 
-- Watch a real session with autosave on for longer than two minutes. The timer is now tested by making it fire, which proves the saving works, but nobody has yet sat in front of the program and watched the message appear by itself.
+- Try the program with a real screen reader.
 - Stage a folder that stops being writable while the program is running.
 - Reissue this manual alongside each release so the version on the title page always matches the program.
 
