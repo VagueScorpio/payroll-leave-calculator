@@ -9,8 +9,10 @@ where things stand, what was decided, and what is still open.
 
 - Current app version: v1.15, RELEASED 2026-12-07. Tag `v1.15`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.16. The tree is clean; everything is committed.
-- Test suite: 1636 checks, 0 failures on BOTH `build_windows.bat` and
+- Next app version: v1.16. Work for it is on `main` but NOT released: the
+  owner-drawn card (2026-12-15). Version numbers, changelog, manual and
+  figures still say v1.15 and are the release skill's job.
+- Test suite: 1650 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder. It was 1560
   before v1.15 added the window tests.
 - `C-Sharp\tests\WindowTests.cs` is the window coverage added at v1.15. The
@@ -58,17 +60,26 @@ where things stand, what was decided, and what is still open.
 
 ## Decisions (newest first)
 
+- 2026-12-15 (owner-drawn card, for v1.16): `CategoryCard` paints its bands,
+  headings, total and breakdown in `OnPaint`. Only the five things a user acts
+  on are child windows; there were 18 per card. Stephen's choice.
+  - One resize step, painting included, at 1300x800: 93 ms -> 56 ms, about
+    11 -> 18 frames a second. Better, not silky. The rest is 45 real controls
+    being moved. Batching with `DeferWindowPos` gained nothing and pausing
+    redraw on the grid gained ~8 ms at the risk of flicker; neither was kept.
+  - Pixel-compared with v1.15 at seven widths: the only difference is the top
+    border of the note box, which the old "Note" label covered for about
+    35px. The line is whole now, so `fig-card.png` and `fig-main-window.png`
+    will change slightly at release.
+  - The card carries the total in `AccessibleDescription`, because painted text
+    cannot be read by a screen reader. Not tried with a real one.
+
 - 2026-12-07 (adversarial audit, RELEASED AS v1.15): an outsider bug-and-
   stability audit, asked to break the program rather than confirm it worked.
   28 findings: 26 fixed, 1 accepted, 1 REVERTED. Report and fix log in
   `audit/AUDIT_REPORT_v2.0.md`. The decisions that outlive the pass:
-  - V2-008 was REVERTED and the finding's recommended fix does not work.
-    Resizing the main window really does cost ~83 ms a step (~12 fps while
-    dragging), but `SuspendLayout`/`ResumeLayout` changes nothing - tried on
-    the card, on the form, and with the card hidden. The cost is twelve real
-    child windows per card being moved by Windows. Only owner-drawing the
-    card would fix it, which is a bigger change than a release should carry.
-    The measurement is in a comment in `CategoryCard.cs`. Do not retry it.
+  - V2-008 (slow resize) was reverted in v1.15 because `SuspendLayout` does
+    nothing for it. Fixed properly on 2026-12-15, see the entry above.
   - A control character in a note is now a REFUSAL, not a repair. A Win32
     edit control truncates at U+0000, and the truncation was being committed
     to state and then to disk with nothing said. Rules now in CLAUDE.md.
@@ -227,6 +238,10 @@ moving state: a lesson does not stop being true. Nothing was cut.
 
 ## Session log (newest first)
 
+- 2026-12-15 (unreleased): the owner-drawn card, above. 1636 checks -> 1650, 0
+  failures on both build scripts. For the release: the manual's known-limits
+  line about 12 frames a second needs rewording, and figures recapturing.
+
 - 2026-12-07 (v1.15 released): an adversarial bug audit and its repairs, then
   the release. 28 findings, 26 fixed, 1 accepted, 1 reverted. Two of them
   could lose a user's work and both are closed: a note holding a control
@@ -318,8 +333,7 @@ moving state: a lesson does not stop being true. Nothing was cut.
 
 ## Still not done
 
-- Resizing the main window is slow, ~12 fps while an edge is dragged. Cause
-  understood and measured; the fix is owner-drawing the card. See Decisions.
+- Release v1.16 with the owner-drawn card.
 - Nobody has watched the two-minute autosave message appear by itself in a
   real session. The timer IS tested by making it fire (v1.15).
 - Rust and Python editions do not exist.

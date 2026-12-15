@@ -103,6 +103,11 @@ the parity ones and the batch ones will.
   guarded a real past defect and could not have caught its return. Show the
   host off-screen at (-30000, -30000) and assert the focus happened first.
 
+- A focus test must start with focus OUTSIDE the control under test. A click on
+  a UserControl that already contains focus never moves it, so a test that
+  began in the card's own note box passed with the guard deleted. Break the
+  code on purpose once and watch the new test fail. Found 2026-12-15.
+
 - A test that asserts a name rather than a property goes vacuous the moment the
   name changes. A WriteFile test checked for `path + ".tmp"`, and the same
   audit then put the process id into that name. It now sweeps the folder for
@@ -179,6 +184,13 @@ the parity ones and the batch ones will.
   pixels already on screen and invalidating only the newly exposed strip, which
   is right for child controls and can smear owner-drawn content.
   `DoubleBuffered` tends to hide it, which is not the same as fixing it.
+
+- Every child window costs about half a millisecond each time it is moved, and
+  nothing batches that away: not SuspendLayout, not DeferWindowPos. On anything
+  repeated and resized, paint the static parts. What Panels and Labels gave for
+  free then has to be put back by hand: a click that does not steal focus
+  (UserControl.OnMouseDown focuses the first child), the AutoEllipsis tooltip,
+  and text a screen reader can find. Found 2026-12-15.
 
 - Never give a wrapping label a fixed height. Three places have lost text this
   way: the main window subtitle, the card breakdown line, and the About

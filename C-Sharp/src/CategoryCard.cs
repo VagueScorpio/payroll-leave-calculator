@@ -9,6 +9,13 @@
 // what each band gets. Docking would do the same job but the result depends on
 // the order the controls were added, which is easy to break later by accident.
 //
+// Only the five things a user can act on are controls: the expression box,
+// Clear, Clear history, the history list, and the note box. The coloured bands,
+// the headings, the total and the breakdown line are painted by OnPaint. They
+// used to be Panels and Labels, which made eighteen child windows per card, and
+// moving them all made the main window crawl while its edge was dragged. See
+// DoLayout before adding a control here.
+//
 // Section colours follow the reference: the header is the solid category
 // colour, the total sits on the category tint, history is always cool grey, and
 // the note is always cream.
@@ -59,31 +66,39 @@ namespace DecimalTimeCalculator
         private readonly Shades _shades;
         private readonly CategoryState _state = new CategoryState();
 
-        private readonly Panel _headPanel;
-        private readonly Label _titleLabel;
-
-        private readonly Panel _exprPanel;
+        // The children, and the only child windows the card has.
         private readonly PlaceholderTextBox _exprBox;
         private readonly Button _clearButton;
-
-        private readonly Panel _resultPanel;
-        private readonly Label _totalLabel;
-        private readonly Label _resultLabel;
-        private readonly Label _breakdownLabel;
-
-        private readonly Panel _historyPanel;
-        private readonly Label _historyHeadLabel;
         private readonly LinkText _clearHistoryLink;
         private readonly HistoryListPanel _historyList;
-
-        private readonly Panel _noteDivider;
-        private readonly Panel _notePanel;
-        private readonly Label _noteHeadLabel;
-        private readonly BorderPanel _noteBorder;
         private readonly PlaceholderTextBox _noteBox;
 
+        // Where each painted band goes. DoLayout sets these and OnPaint reads
+        // them, so the two can never disagree about where a band is.
+        private Rectangle _headBand;
+        private Rectangle _exprBand;
+        private Rectangle _resultBand;
+        private Rectangle _historyBand;
+        private Rectangle _noteBand;
+        private Rectangle _noteFrame;       // the one-pixel border round the note box
+        private Rectangle _resultBounds;    // the total, or the error message
+        private Rectangle _breakdownBounds;
+
+        // What the painted text says at the moment.
+        private string _resultText = "0.0";
+        private Color _resultColor;
+        private string _breakdownText = string.Empty;
+        private Font _breakdownFont;
+
+        private readonly Font _titleFont;
+        private readonly Font _headingFont;
         private readonly Font _resultFont;
         private readonly Font _errorFont;
+
+        // Shows the whole breakdown line on hover when a very narrow card has
+        // to cut it short. Only says anything while the mouse is on that line.
+        private readonly ToolTip _breakdownTip = new ToolTip();
+        private string _breakdownTipText = string.Empty;
 
         // The breakdown line is the longest thing on a card, and a narrow
         // window makes cards narrow. Rather than let the end of it fall off,
@@ -129,27 +144,30 @@ namespace DecimalTimeCalculator
             // The card background shows through the one-pixel gaps between
             // bands, which is how the reference draws its dividers.
             BackColor = _shades.Line;
+
+            // Painted in one go off screen and then shown, so a resize does not
+            // flicker, and painted whole on a size change, because every band
+            // runs the full width of the card.
+            SetStyle(ControlStyles.AllPaintingInWmPaint
+                     | ControlStyles.OptimizedDoubleBuffer
+                     | ControlStyles.ResizeRedraw, true);
+
+            AccessibleName = name;
+            AccessibleRole = AccessibleRole.Grouping;
+
             Height = TotalHeight;
             Width = MinWidth;
 
+            _titleFont = Theme.SansBold(12.5);
+            _headingFont = Theme.SansBold(11.5);
             _resultFont = Theme.Mono(24);
             _errorFont = Theme.Sans(12);
             _breakdownFonts = new Font[] { Theme.Mono(12), Theme.Mono(11), Theme.Mono(10) };
 
-            // ---- Header ----
-            _headPanel = new Panel { BackColor = _shades.Base };
-            _titleLabel = new Label
-            {
-                Text = name,
-                Font = Theme.SansBold(12.5),
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                AutoSize = true
-            };
-            _headPanel.Controls.Add(_titleLabel);
+            _breakdownFont = _breakdownFonts[0];
+            _resultColor = _shades.Base;
 
             // ---- Expression row ----
-            _exprPanel = new Panel { BackColor = Categories.Panel };
             _exprBox = new PlaceholderTextBox
             {
                 BorderStyle = BorderStyle.None,
@@ -186,52 +204,7 @@ namespace DecimalTimeCalculator
             _clearButton.GotFocus += ClearButtonFocusChanged;
             _clearButton.LostFocus += ClearButtonFocusChanged;
 
-            _exprPanel.Controls.Add(_exprBox);
-            _exprPanel.Controls.Add(_clearButton);
-
-            // ---- Total ----
-            _resultPanel = new Panel { BackColor = _shades.Tint };
-            _totalLabel = new Label
-            {
-                Text = "Total",
-                Font = Theme.SansBold(11.5),
-                ForeColor = _shades.Dark,
-                BackColor = Color.Transparent,
-                AutoSize = true
-            };
-            _resultLabel = new Label
-            {
-                Text = "0.0",
-                Font = _resultFont,
-                ForeColor = _shades.Base,
-                BackColor = Color.Transparent,
-                AutoSize = false
-            };
-            _breakdownLabel = new Label
-            {
-                Text = string.Empty,
-                Font = _breakdownFonts[0],
-                ForeColor = _shades.Dark,
-                BackColor = Color.Transparent,
-                AutoSize = false,
-                // If even the smallest size will not fit, say so with an
-                // ellipsis rather than letting the sentence run off the edge.
-                AutoEllipsis = true
-            };
-            _resultPanel.Controls.Add(_totalLabel);
-            _resultPanel.Controls.Add(_resultLabel);
-            _resultPanel.Controls.Add(_breakdownLabel);
-
             // ---- History ----
-            _historyPanel = new Panel { BackColor = Categories.HistoryBack };
-            _historyHeadLabel = new Label
-            {
-                Text = "History",
-                Font = Theme.SansBold(11.5),
-                ForeColor = Categories.HistoryHead,
-                BackColor = Color.Transparent,
-                AutoSize = true
-            };
             _clearHistoryLink = new LinkText(
                 "Clear history",
                 Categories.HistoryText,
@@ -239,24 +212,13 @@ namespace DecimalTimeCalculator
                 Theme.SansUnderline(11.5));
             _clearHistoryLink.Click += ClearHistoryClicked;
 
+            // The band behind the link is one flat colour. A transparent label
+            // would ask the whole card to paint itself again underneath it.
+            _clearHistoryLink.BackColor = Categories.HistoryBack;
+
             _historyList = new HistoryListPanel(_state.History);
 
-            _historyPanel.Controls.Add(_historyHeadLabel);
-            _historyPanel.Controls.Add(_clearHistoryLink);
-            _historyPanel.Controls.Add(_historyList);
-
             // ---- Note ----
-            _noteDivider = new Panel { BackColor = Categories.NoteLine };
-            _notePanel = new Panel { BackColor = Categories.NoteBack };
-            _noteHeadLabel = new Label
-            {
-                Text = "Note",
-                Font = Theme.SansBold(11.5),
-                ForeColor = Categories.NoteHead,
-                BackColor = Color.Transparent,
-                AutoSize = true
-            };
-            _noteBorder = new BorderPanel(Categories.NoteFieldLine);
             _noteBox = new PlaceholderTextBox
             {
                 Multiline = true,
@@ -267,27 +229,29 @@ namespace DecimalTimeCalculator
                 NormalColor = Categories.Ink,
                 PlaceholderColor = Categories.Placeholder,
                 PlaceholderText = "Add a note for " + name,
-                AccessibleName = name + " note",
-                Dock = DockStyle.Fill
+                AccessibleName = name + " note"
             };
             _noteBox.ValueChanged += NoteChanged;
-            _noteBorder.Controls.Add(_noteBox);
 
-            _notePanel.Controls.Add(_noteHeadLabel);
-            _notePanel.Controls.Add(_noteBorder);
-
-            Controls.Add(_headPanel);
-            Controls.Add(_exprPanel);
-            Controls.Add(_resultPanel);
-            Controls.Add(_historyPanel);
-            Controls.Add(_noteDivider);
-            Controls.Add(_notePanel);
+            // This order is also the tab order within the card.
+            Controls.Add(_exprBox);
+            Controls.Add(_clearButton);
+            Controls.Add(_clearHistoryLink);
+            Controls.Add(_historyList);
+            Controls.Add(_noteBox);
 
             _built = true;
             DoLayout();
 
             Render();
             _historyList.ReloadItems();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            // Not the fonts. Those belong to Theme's cache.
+            if (disposing) _breakdownTip.Dispose();
+            base.Dispose(disposing);
         }
 
         protected override void OnSizeChanged(EventArgs e)
@@ -309,79 +273,163 @@ namespace DecimalTimeCalculator
             int inner = Width - 2;          // one pixel of card background each side
             if (inner < 40) return;
 
-            // On the cost of this method, measured December 2026, so that the
-            // next person does not spend the afternoon again:
+            // On the cost of this method, so that the next person does not spend
+            // the afternoon again: what a resize step costs is the number of
+            // child windows whose bounds change, times nine cards. It is not
+            // the arithmetic, which measures 0.00ms, and SuspendLayout does not
+            // help, because these positions are set outright and there is
+            // nothing for the layout engine to batch.
             //
-            // One resize step of the main window costs about 80ms, which is
-            // twelve frames a second while the window edge is being dragged.
-            // None of it is here. The arithmetic below measures 0.00ms, because
-            // WinForms skips a SetBounds that does not change anything. The
-            // cost is the twelve child windows per card whose bounds DO change,
-            // at 0.4ms each and 1.8ms for the note border, times nine cards.
-            //
-            // Three things were tried and none of them helped: SuspendLayout
-            // and ResumeLayout around this method (7.9ms to 7.5ms per card, in
-            // the noise), the same on the form, and hiding the card for the
-            // duration. SuspendLayout batches the LAYOUT ENGINE, and these
-            // positions are set outright, so there is nothing for it to batch.
-            // Getting this faster means fewer child windows per card - drawing
-            // the bands instead of using Panels - which is a redesign, not a
-            // tidy-up.
+            // So the bands below are only rectangles that OnPaint fills. Adding
+            // a Panel or a Label here for convenience puts the cost back, nine
+            // times over. WindowTests counts the child windows for that reason.
             int y = 1;
 
-            _headPanel.SetBounds(1, y, inner, HeadHeight);
-            _titleLabel.Location = new Point(16, (HeadHeight - _titleLabel.Height) / 2);
+            _headBand = new Rectangle(1, y, inner, HeadHeight);
             y += HeadHeight;
 
-            _exprPanel.SetBounds(1, y, inner, ExprHeight);
+            _exprBand = new Rectangle(1, y, inner, ExprHeight);
             int clearWidth = 56;
-            _clearButton.SetBounds(inner - clearWidth, 0, clearWidth, ExprHeight);
-            _exprBox.SetBounds(12, (ExprHeight - _exprBox.Height) / 2, inner - clearWidth - 18, _exprBox.Height);
+            _clearButton.SetBounds(1 + inner - clearWidth, y, clearWidth, ExprHeight);
+            _exprBox.SetBounds(13, y + (ExprHeight - _exprBox.Height) / 2,
+                               inner - clearWidth - 18, _exprBox.Height);
             y += ExprHeight + 1;
 
-            _resultPanel.SetBounds(1, y, inner, ResultHeight);
-            _totalLabel.Location = new Point(12, 7);
-            LayoutResultLabels(inner);
+            _resultBand = new Rectangle(1, y, inner, ResultHeight);
+            LayoutResultText();
             // The card just changed width, so the breakdown may need a
             // different size to still fit on one line.
             FitBreakdown();
             y += ResultHeight + 1;
 
-            _historyPanel.SetBounds(1, y, inner, HistoryHeight);
-            _historyHeadLabel.Location = new Point(12, 4);
+            _historyBand = new Rectangle(1, y, inner, HistoryHeight);
             _clearHistoryLink.Location =
-                new Point(inner - 12 - _clearHistoryLink.Width, 4);
+                new Point(1 + inner - 12 - _clearHistoryLink.Width, y + 4);
             // Everything left of the band is the scrolling list. The padding is
             // kept tight on purpose: in a half-height card every pixel spent on
             // margin is a pixel not spent showing a logged result.
-            _historyList.SetBounds(12, 20, inner - 24, HistoryHeight - 24);
+            _historyList.SetBounds(13, y + 20, inner - 24, HistoryHeight - 24);
             y += HistoryHeight;
 
-            _noteDivider.SetBounds(1, y, inner, 1);
-            y += 1;
+            y += 1;                         // the divider, painted in NoteLine
 
-            _notePanel.SetBounds(1, y, inner, Height - y - 1);
-            _noteHeadLabel.Location = new Point(12, 3);
-            _noteBorder.SetBounds(12, 17, inner - 24, _notePanel.Height - 21);
+            _noteBand = new Rectangle(1, y, inner, Height - y - 1);
+            _noteFrame = new Rectangle(13, y + 17, inner - 24, _noteBand.Height - 21);
+            _noteBox.SetBounds(_noteFrame.X + 1, _noteFrame.Y + 1,
+                               _noteFrame.Width - 2, _noteFrame.Height - 2);
         }
 
-        private void LayoutResultLabels(int inner)
+        private void LayoutResultText()
         {
-            int textWidth = inner - 24;
+            int x = _resultBand.X + 12;
+            int top = _resultBand.Y;
+            int textWidth = _resultBand.Width - 24;
 
             if (_inErrorState)
             {
                 // An error message needs the room the breakdown line would have
                 // used, because there is no breakdown to show. Two lines of it
                 // fit in the shortened band.
-                _resultLabel.SetBounds(12, 21, textWidth, 46);
-                _breakdownLabel.SetBounds(12, 67, textWidth, 0);
+                _resultBounds = new Rectangle(x, top + 21, textWidth, 46);
+                _breakdownBounds = new Rectangle(x, top + 67, textWidth, 0);
             }
             else
             {
-                _resultLabel.SetBounds(12, 20, textWidth, 30);
-                _breakdownLabel.SetBounds(12, 52, textWidth, 15);
+                _resultBounds = new Rectangle(x, top + 20, textWidth, 30);
+                _breakdownBounds = new Rectangle(x, top + 52, textWidth, 15);
             }
+        }
+
+        // ---- Painting ----
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+
+            // The card's own background is already down, in the divider colour.
+            FillBand(g, _shades.Base, _headBand);
+            FillBand(g, Categories.Panel, _exprBand);
+            FillBand(g, _shades.Tint, _resultBand);
+            FillBand(g, Categories.HistoryBack, _historyBand);
+            FillBand(g, Categories.NoteLine,
+                     new Rectangle(_noteBand.X, _noteBand.Y - 1, _noteBand.Width, 1));
+            FillBand(g, Categories.NoteBack, _noteBand);
+            FillBand(g, Categories.NoteFieldLine, _noteFrame);
+
+            int titleHeight = TextRenderer.MeasureText(_name, _titleFont).Height;
+            DrawHeading(g, _name, _titleFont, Color.White,
+                        _headBand.X + 16, _headBand.Y + (HeadHeight - titleHeight) / 2);
+            DrawHeading(g, "Total", _headingFont, _shades.Dark,
+                        _resultBand.X + 12, _resultBand.Y + 7);
+            DrawHeading(g, "History", _headingFont, Categories.HistoryHead,
+                        _historyBand.X + 12, _historyBand.Y + 4);
+            DrawHeading(g, "Note", _headingFont, Categories.NoteHead,
+                        _noteBand.X + 12, _noteBand.Y + 3);
+
+            // Only an error message is ever long enough to wrap.
+            TextRenderer.DrawText(
+                g, _resultText, _inErrorState ? _errorFont : _resultFont,
+                _resultBounds, _resultColor,
+                _inErrorState
+                    ? TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl
+                    : TextFormatFlags.NoPrefix);
+
+            if (_breakdownText.Length > 0)
+            {
+                // If even the smallest size will not fit, say so with an
+                // ellipsis rather than letting the sentence run off the edge.
+                TextRenderer.DrawText(
+                    g, _breakdownText, _breakdownFont, _breakdownBounds, _shades.Dark,
+                    TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            }
+        }
+
+        private static void FillBand(Graphics g, Color color, Rectangle band)
+        {
+            using (SolidBrush brush = new SolidBrush(color))
+            {
+                g.FillRectangle(brush, band);
+            }
+        }
+
+        private static void DrawHeading(Graphics g, string text, Font font, Color color, int x, int y)
+        {
+            TextRenderer.DrawText(g, text, font, new Point(x, y), color, TextFormatFlags.NoPrefix);
+        }
+
+        // ---- The mouse on the painted parts ----
+
+        /// <summary>
+        /// Deliberately does not call the base class. UserControl's version
+        /// moves focus to the card's first child, so a click on a coloured band
+        /// would pull the cursor out of whatever is being typed in another
+        /// card. The bands were Panels once, and a click on one did nothing.
+        /// </summary>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+
+            string tip = _breakdownBounds.Contains(e.Location) && BreakdownIsCutShort()
+                ? _breakdownText
+                : string.Empty;
+
+            // Only on a change. Setting it on every move restarts the delay and
+            // the tip would never appear.
+            if (tip == _breakdownTipText) return;
+            _breakdownTipText = tip;
+            _breakdownTip.SetToolTip(this, tip);
+        }
+
+        private bool BreakdownIsCutShort()
+        {
+            return _breakdownText.Length > 0
+                   && TextRenderer.MeasureText(_breakdownText, _breakdownFont).Width
+                      > _breakdownBounds.Width;
         }
 
         // ---- Behaviour ----
@@ -517,24 +565,20 @@ namespace DecimalTimeCalculator
             bool wasError = _inErrorState;
             _inErrorState = kind == TotalKind.Error;
 
-            _resultLabel.Text = text;
-            _breakdownLabel.Text = breakdown;
+            _resultText = text;
+            _breakdownText = breakdown;
+            _resultColor = _inErrorState || kind == TotalKind.Negative
+                ? Categories.Negative
+                : _shades.Base;
+
+            if (wasError != _inErrorState) LayoutResultText();
             FitBreakdown();
+            Invalidate(_resultBand);
 
-            if (_inErrorState)
-            {
-                _resultLabel.Font = _errorFont;
-                _resultLabel.ForeColor = Categories.Negative;
-            }
-            else
-            {
-                _resultLabel.Font = _resultFont;
-                _resultLabel.ForeColor = kind == TotalKind.Negative
-                    ? Categories.Negative
-                    : _shades.Base;
-            }
-
-            if (wasError != _inErrorState) LayoutResultLabels(Width - 2);
+            // Painted text is invisible to a screen reader, so the card says it.
+            AccessibleDescription = _breakdownText.Length > 0
+                ? "Total " + _resultText + " " + _breakdownText
+                : "Total " + _resultText;
 
             // The chip in the summary bar shows the same number, or the word
             // Error, which is all that fits there.
@@ -546,7 +590,7 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>
-        /// The text of this label last fitted, and the width it was fitted at.
+        /// The breakdown text last fitted, and the width it was fitted at.
         /// Together they say whether the measuring below can be skipped.
         /// </summary>
         private string _fittedText;
@@ -561,9 +605,9 @@ namespace DecimalTimeCalculator
         /// </summary>
         private void FitBreakdown()
         {
-            if (_breakdownLabel.Text.Length == 0) return;
+            if (_breakdownText.Length == 0) return;
 
-            int available = _breakdownLabel.Width;
+            int available = _breakdownBounds.Width;
             if (available <= 0) return;
 
             // Up to three TextRenderer.MeasureText calls ran on every keystroke
@@ -571,27 +615,24 @@ namespace DecimalTimeCalculator
             // changes. The answer depends only on the text and the width, so
             // when neither has moved the previous answer still stands.
             if (_fittedWidth == available
-                && string.Equals(_fittedText, _breakdownLabel.Text, StringComparison.Ordinal))
+                && string.Equals(_fittedText, _breakdownText, StringComparison.Ordinal))
             {
                 return;
             }
 
-            _fittedText = _breakdownLabel.Text;
+            _fittedText = _breakdownText;
             _fittedWidth = available;
 
             for (int i = 0; i < _breakdownFonts.Length; i++)
             {
                 Size needed = TextRenderer.MeasureText(
-                    _breakdownLabel.Text, _breakdownFonts[i],
-                    new Size(int.MaxValue, _breakdownLabel.Height),
+                    _breakdownText, _breakdownFonts[i],
+                    new Size(int.MaxValue, _breakdownBounds.Height),
                     TextFormatFlags.NoPadding);
 
                 if (needed.Width <= available || i == _breakdownFonts.Length - 1)
                 {
-                    if (_breakdownLabel.Font != _breakdownFonts[i])
-                    {
-                        _breakdownLabel.Font = _breakdownFonts[i];
-                    }
+                    _breakdownFont = _breakdownFonts[i];
                     return;
                 }
             }

@@ -126,11 +126,90 @@ namespace DecimalTimeCalculator.Tests
                     // or too-narrow label, so the line is measured rather than
                     // eyeballed.
                     box.Text = "4.6 - 3.7 + 4.6 x 2 / 3";
-                    Label breakdown = Field<Label>(card, "_breakdownLabel");
-                    Size needed = TextRenderer.MeasureText(breakdown.Text, breakdown.Font);
-                    _check(needed.Width <= breakdown.Width + 1,
-                           "the breakdown line should fit its label: \"" + breakdown.Text
-                           + "\" needs " + needed.Width + "px in " + breakdown.Width + "px");
+                    string breakdown = Field<string>(card, "_breakdownText");
+                    int room = Field<Rectangle>(card, "_breakdownBounds").Width;
+                    Size needed = TextRenderer.MeasureText(
+                        breakdown, Field<Font>(card, "_breakdownFont"));
+                    _check(breakdown.Length > 0, "there should be a breakdown line to measure");
+                    _check(needed.Width <= room + 1,
+                           "the breakdown line should fit its space: \"" + breakdown
+                           + "\" needs " + needed.Width + "px in " + room + "px");
+
+                    host.Hide();
+                }
+            });
+
+            _guard("the painted parts of the card", () =>
+            {
+                using (Form host = Hidden(360, 320))
+                {
+                    CategoryCard card = new CategoryCard("Vacation");
+                    host.Controls.Add(card);
+                    host.Show();
+                    card.SetBounds(0, 0, 330, CategoryCard.TotalHeight);
+
+                    // Every child window is paid for nine times on every step
+                    // of a window resize. There were eighteen, and dragging the
+                    // window edge ran at about eleven frames a second.
+                    int windows = CountControls(card);
+                    _check(windows == 5,
+                           "a card should have 5 child windows, not " + windows
+                           + "; paint it instead, see CategoryCard.DoLayout");
+
+                    // The order Tab visits them in.
+                    string[] order = new string[]
+                    {
+                        "_exprBox", "_clearButton", "_clearHistoryLink", "_historyList", "_noteBox"
+                    };
+                    for (int i = 0; i < order.Length; i++)
+                    {
+                        _check(Field<Control>(card, order[i]).TabIndex == i,
+                               order[i] + " should be number " + i + " in the card's tab order");
+                    }
+
+                    // Clicking a coloured band must leave the cursor alone. The
+                    // cursor has to start OUTSIDE this card: a click on a card
+                    // that already holds focus never moves it, so a test
+                    // starting from this card's own note box passes whatever
+                    // the code does. It did, until it was checked.
+                    TextBox elsewhere = new TextBox();
+                    elsewhere.SetBounds(0, CategoryCard.TotalHeight + 2, 100, 20);
+                    host.Controls.Add(elsewhere);
+                    bool focused = elsewhere.Focus();
+                    _check(focused && elsewhere.Focused, "the other box should take focus for this test");
+                    SendMessage(card.Handle, WmLButtonDown, new IntPtr(1), PointParam(100, 12));
+                    SendMessage(card.Handle, WmLButtonUp, IntPtr.Zero, PointParam(100, 12));
+                    _check(elsewhere.Focused, "clicking a card header should not move the cursor");
+
+                    // Painted text cannot be read by a screen reader, so the
+                    // card has to say the total itself.
+                    PlaceholderTextBox box = Field<PlaceholderTextBox>(card, "_exprBox");
+                    box.Text = "2.0 - 5.5";
+                    _check(card.AccessibleDescription != null
+                           && card.AccessibleDescription.StartsWith("Total -3.5 = ", StringComparison.Ordinal),
+                           "the card should describe its total (says \""
+                           + card.AccessibleDescription + "\")");
+                    _check(Field<Color>(card, "_resultColor") == Categories.Negative,
+                           "a negative total should be red");
+
+                    // Painted for real, and the total is really there: a number
+                    // and an error must both put ink in the result band.
+                    _check(InkIn(card, Field<Rectangle>(card, "_resultBounds"), Categories.Negative),
+                           "the negative total should be painted");
+                    box.Text = "4.6 + 3.75";
+                    _check(InkIn(card, Field<Rectangle>(card, "_resultBounds"), Categories.Negative),
+                           "the error message should be painted");
+
+                    // The longest error has to fit the room it wraps in.
+                    Rectangle space = Field<Rectangle>(card, "_resultBounds");
+                    box.Text = "abc";
+                    Size wrapped = TextRenderer.MeasureText(
+                        Field<string>(card, "_resultText"), Field<Font>(card, "_errorFont"),
+                        new Size(space.Width, int.MaxValue),
+                        TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+                    _check(wrapped.Height <= space.Height,
+                           "the error message should fit: needs " + wrapped.Height
+                           + "px in " + space.Height + "px");
 
                     host.Hide();
                 }
@@ -208,6 +287,50 @@ namespace DecimalTimeCalculator.Tests
                     host.Hide();
                 }
             });
+        }
+
+        private const int WmLButtonDown = 0x0201;
+        private const int WmLButtonUp = 0x0202;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
+        private static IntPtr PointParam(int x, int y)
+        {
+            return new IntPtr((y << 16) | x);
+        }
+
+        private static int CountControls(Control parent)
+        {
+            int count = 0;
+            foreach (Control child in parent.Controls) count += 1 + CountControls(child);
+            return count;
+        }
+
+        /// <summary>
+        /// True when the control, painted for real, has at least one pixel of
+        /// roughly this colour inside the rectangle. Roughly, because text is
+        /// smoothed at its edges.
+        /// </summary>
+        private static bool InkIn(Control control, Rectangle where, Color ink)
+        {
+            using (Bitmap bitmap = new Bitmap(control.Width, control.Height))
+            {
+                control.DrawToBitmap(bitmap, new Rectangle(0, 0, control.Width, control.Height));
+                for (int y = where.Top; y < where.Bottom; y++)
+                {
+                    for (int x = where.Left; x < where.Right; x++)
+                    {
+                        Color at = bitmap.GetPixel(x, y);
+                        if (Math.Abs(at.R - ink.R) + Math.Abs(at.G - ink.G)
+                            + Math.Abs(at.B - ink.B) < 60)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
         // ---- The main window ----
