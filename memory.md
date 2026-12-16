@@ -230,6 +230,9 @@ with a size limit: a lesson does not stop being true.
   build scripts, SDK last, then driven by hand. Hints are painted now, not
   text in the box. Decided here: Escape asks before clearing a Time Calculator
   log. The hints match v1.19 but for faint edge pixels.
+  Driven by hand again after the release, no faults found: the note, menu and
+  Escape repairs, sums, the hints through scrolling and resizing, a real
+  two-minute autosave, and closing and importing it all back.
 
 - 2026-12-15 (v1.19 released): the import message says "Changed hours not saved
   yet." first, so it is no longer cut off. 1828 checks, both build scripts, SDK
