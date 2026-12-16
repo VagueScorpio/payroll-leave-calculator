@@ -114,8 +114,11 @@ namespace DecimalTimeCalculator
         // The last sum that changed the hours at the top, for as long as it is
         // still in the box. "20-3" has done its work once the top says 17: it
         // must not turn into an error for starting with more than 17, and a
-        // second Enter must not take another 3.
+        // second Enter must not take another 3. It holds only while the top
+        // still says what the sum left there, so a different number makes it a
+        // new sum, and Escape in the hours box gives the finished one back.
         private string _settledExpr;
+        private string _settledHours;
 
         /// <summary>Raised when the history, the note or the hours changed, so the window can mark itself dirty.</summary>
         public event EventHandler StateChanged;
@@ -217,12 +220,16 @@ namespace DecimalTimeCalculator
             // would ask the whole card to paint itself again underneath it.
             _clearHistoryLink.BackColor = Categories.HistoryBack;
 
-            _historyList = new HistoryListPanel(_state.History);
+            _historyList = new HistoryListPanel(name, _state.History);
 
             // ---- Note ----
             _noteBox = new PlaceholderTextBox
             {
                 Multiline = true,
+
+                // No limit. The default is 32,767 characters, and a longer
+                // paste was cut there without a word.
+                MaxLength = 0,
                 ScrollBars = ScrollBars.Vertical,
                 BorderStyle = BorderStyle.None,
                 Font = Theme.Sans(12.5),
@@ -449,7 +456,6 @@ namespace DecimalTimeCalculator
             if (string.Equals(_state.Hours, hours, StringComparison.Ordinal)) return;
 
             _state.Hours = hours;
-            _settledExpr = null;
             Render();
             RaiseStateChanged();
         }
@@ -470,7 +476,7 @@ namespace DecimalTimeCalculator
             }
 
             _state.Note = (incoming != null && incoming.Note != null) ? incoming.Note : string.Empty;
-            _noteBox.SetValueQuietly(_state.Note);
+            _noteBox.SetValueQuietly(WithWindowsLineBreaks(_state.Note));
             _historyList.ReloadItems();
 
             if (incoming != null && incoming.Hours != null)
@@ -480,6 +486,17 @@ namespace DecimalTimeCalculator
                 Render();
                 RaiseHoursChanged();
             }
+        }
+
+        /// <summary>
+        /// A note as the box needs it. A web page writes a line break as one
+        /// line feed, and a Windows text box shows that as no break at all, so
+        /// the lines ran together. This is for showing only: the stored note
+        /// stays as the file had it until the user edits it.
+        /// </summary>
+        private static string WithWindowsLineBreaks(string note)
+        {
+            return note.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", "\r\n");
         }
 
         private void ExpressionChanged(object sender, EventArgs e)
@@ -563,7 +580,7 @@ namespace DecimalTimeCalculator
             RaiseStateChanged();
         }
 
-        /// <summary>Recomputes the total, the breakdown line, and the chip text.</summary>
+        /// <summary>Recomputes the total and the breakdown line.</summary>
         private void Render()
         {
             string expr = _exprBox.Value;
@@ -598,7 +615,7 @@ namespace DecimalTimeCalculator
         /// </summary>
         private string HoursError(EvalResult evaluated, string cleaned)
         {
-            if (_state.Hours.Length == 0 || _settledExpr == cleaned) return null;
+            if (_state.Hours.Length == 0 || IsSettled(cleaned)) return null;
 
             int start = TimeMath.CompareStartToHours(evaluated, _state.Hours);
             if (start > 0)
@@ -698,13 +715,16 @@ namespace DecimalTimeCalculator
             if (cleaned.Length == 0) return;
 
             // Already logged and already taken off the hours.
-            if (_settledExpr == cleaned) return;
+            if (IsSettled(cleaned)) return;
 
             EvalResult evaluated = TimeMath.Evaluate(raw);
             if (evaluated.HasError || HoursError(evaluated, cleaned) != null) return;
 
             // Stored without a trailing "=" or spaces at the ends.
-            string exprText = StripTrailingEquals(raw).Trim();
+            string exprText = StripTrailingEquals(raw);
+            int start = 0;
+            while (start < exprText.Length && TimeMath.IsExpressionSpace(exprText[start])) start++;
+            exprText = exprText.Substring(start);
             string value = TimeMath.FormatDecimal(evaluated.Result.DecimalValue);
 
             // Before the repeat check below. Setting the top back to 20 and
@@ -714,6 +734,7 @@ namespace DecimalTimeCalculator
                 && TimeMath.CompareStartToHours(evaluated, _state.Hours) == 0)
             {
                 _settledExpr = cleaned;
+                _settledHours = value;
                 if (_state.Hours != value)
                 {
                     _state.Hours = value;
@@ -740,6 +761,11 @@ namespace DecimalTimeCalculator
             RaiseStateChanged();
         }
 
+        private bool IsSettled(string cleaned)
+        {
+            return _settledExpr == cleaned && _settledHours == _state.Hours;
+        }
+
         private void RaiseHoursChanged()
         {
             EventHandler handler = HoursChanged;
@@ -758,19 +784,21 @@ namespace DecimalTimeCalculator
             if (string.IsNullOrEmpty(text)) return false;
 
             int i = text.Length - 1;
-            while (i >= 0 && char.IsWhiteSpace(text[i])) i--;
+            while (i >= 0 && TimeMath.IsExpressionSpace(text[i])) i--;
             return i >= 0 && text[i] == '=';
         }
 
-        /// <summary>Removes trailing "=" signs and the spaces around them.</summary>
+        /// <summary>
+        /// Removes trailing "=" signs and the spaces around them, however they
+        /// are mixed. A space is what the engine says it is, not what .NET
+        /// says, or the same sum is stored differently by two editions.
+        /// </summary>
         private static string StripTrailingEquals(string text)
         {
             if (string.IsNullOrEmpty(text)) return string.Empty;
 
             int end = text.Length;
-            while (end > 0 && char.IsWhiteSpace(text[end - 1])) end--;
-            while (end > 0 && text[end - 1] == '=') end--;
-            while (end > 0 && char.IsWhiteSpace(text[end - 1])) end--;
+            while (end > 0 && (text[end - 1] == '=' || TimeMath.IsExpressionSpace(text[end - 1]))) end--;
             return text.Substring(0, end);
         }
     }
@@ -797,12 +825,15 @@ namespace DecimalTimeCalculator
         /// </summary>
         private readonly Pen _rowLine;
 
-        public HistoryListPanel(List<HistoryEntry> items)
+        public HistoryListPanel(string category, List<HistoryEntry> items)
         {
             _items = items;
             _rowFont = Theme.Mono(11.5);
             _emptyFont = Theme.Sans(11);
             _rowLine = new Pen(Categories.HistoryLine);
+
+            // The rows are painted, so the panel has to say what they are.
+            AccessibleName = category + " history";
 
             BackColor = Categories.HistoryBack;
             AutoScroll = true;
@@ -822,6 +853,10 @@ namespace DecimalTimeCalculator
         {
             AutoScrollMinSize = new Size(0, _items.Count * RowHeight);
             Invalidate();
+
+            List<string> rows = new List<string>();
+            foreach (HistoryEntry item in _items) rows.Add(item.Expr + " = " + item.Value);
+            AccessibleDescription = rows.Count == 0 ? "No entries yet" : string.Join("; ", rows.ToArray());
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -853,7 +888,7 @@ namespace DecimalTimeCalculator
 
                 Size valueSize = TextRenderer.MeasureText(
                     e.Graphics, valueText, _rowFont, new Size(int.MaxValue, RowHeight),
-                    TextFormatFlags.NoPadding);
+                    TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 
                 // The value takes what it needs, but never more than half the
                 // row. Without the cap a long value left the expression a
@@ -878,7 +913,8 @@ namespace DecimalTimeCalculator
                     _rowFont,
                     new Rectangle(0, textTop, exprWidth, textHeight),
                     Categories.HistoryText,
-                    TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                    TextFormatFlags.Left | TextFormatFlags.EndEllipsis
+                    | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 
                 TextRenderer.DrawText(
                     e.Graphics,
@@ -886,7 +922,8 @@ namespace DecimalTimeCalculator
                     _rowFont,
                     new Rectangle(ClientSize.Width - valueWidth, textTop, valueWidth, textHeight),
                     Categories.Ink,
-                    TextFormatFlags.Right | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                    TextFormatFlags.Right | TextFormatFlags.EndEllipsis
+                    | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 
                 if (i < _items.Count - 1)
                 {

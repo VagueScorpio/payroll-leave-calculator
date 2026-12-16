@@ -16,9 +16,8 @@ description: Start a new language edition of the Decimal Time Calculator (Rust i
    says (language name, hyphen for symbols, e.g. `F-Sharp`), with: source, build script, tests folder, README
    (how to build, how to run, what the end user needs: nothing).
    The build script must also stage the user manual into the edition's build
-   folder, so the build output is complete on its own. Copy the staging block
-   from the C-Sharp edition's `build_windows.bat` (the step labelled "Staging
-   the user manual"); it finds `DecimalTimeCalculator-Manual-*.docx` at the
+   folder, so the build output is complete on its own. Copy the C-Sharp
+   edition's `stage_manual.bat` and call it from the build script; it finds `DecimalTimeCalculator-Manual-*.docx` at the
    repo root by wildcard, so it needs no edit on a version bump.
    Note the manual is currently C#-specific in two places: the system
    requirements name .NET Framework 4.8, and the screenshots are of the
@@ -42,8 +41,9 @@ description: Start a new language edition of the Decimal Time Calculator (Rust i
 
 - egui/eframe gives one binary and simple layout code. iced and Slint are
   options too. Ask Stephen before picking.
-- Use `serde`/`serde_json` for the file format if dependencies are approved
-  (log the reason).
+- Write the JSON reader and writer by hand. Do not use `serde_json`: it
+  refuses a lone half of a character, which CLAUDE.md requires every edition
+  to accept.
 - Native Save As / Open dialogs: `rfd` crate.
 - Build with static CRT (`-C target-feature=+crt-static`, set in
   `.cargo\config.toml`) so no Visual C++ runtime is needed.

@@ -58,6 +58,8 @@ namespace DecimalTimeCalculator.Tests
             HoursCases();
             LayoutCases();
             MainWindowCases();
+            ClosingCases();
+            SmallRepairCases();
             DialogCases();
             TimeCalculatorCases();
 
@@ -237,8 +239,23 @@ namespace DecimalTimeCalculator.Tests
                     incoming.History.Add(new HistoryEntry("1.1", "1.1"));
                     card.SetState(incoming);
 
-                    _check(Field<PlaceholderTextBox>(card, "_noteBox").Value == incoming.Note,
+                    PlaceholderTextBox noteBox = Field<PlaceholderTextBox>(card, "_noteBox");
+                    _check(noteBox.Value == "a note\r\nover two lines",
                            "the note box should show the imported note");
+                    _check(SendMessage(noteBox.Handle, EmGetLineCount, IntPtr.Zero, IntPtr.Zero).ToInt64() == 2,
+                           "a note written by the web page should show its line breaks");
+                    _check(card.State.Note == "a note\nover two lines",
+                           "showing a note must not change what is stored");
+
+                    // What a paste does. The box used to stop at 32,767
+                    // characters and say nothing.
+                    IntPtr pasted = System.Runtime.InteropServices.Marshal.StringToHGlobalUni(new string('a', 40000));
+                    noteBox.Text = string.Empty;
+                    noteBox.Focus();
+                    SendMessage(noteBox.Handle, EmReplaceSel, new IntPtr(1), pasted);
+                    System.Runtime.InteropServices.Marshal.FreeHGlobal(pasted);
+                    _check(card.State.Note.Length == 40000,
+                           "a long paste should be kept whole (kept " + card.State.Note.Length + ")");
                     _check(card.State.History.Count == 2,
                            "the card should hold both imported entries");
 
@@ -296,10 +313,12 @@ namespace DecimalTimeCalculator.Tests
             });
         }
 
+        private const int EmGetLineCount = 0x00BA;
+        private const int EmReplaceSel = 0x00C2;
         private const int WmLButtonDown = 0x0201;
         private const int WmLButtonUp = 0x0202;
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
 
         private static IntPtr PointParam(int x, int y)
@@ -369,6 +388,11 @@ namespace DecimalTimeCalculator.Tests
                     CheckColumns(form, 1500, 4);
                     CheckColumns(form, 1150, 3);
                     CheckColumns(form, 800, 2);
+                    CheckColumns(form, form.MinimumSize.Width, 2);
+
+                    // Narrower than the window lets anyone go, so the single
+                    // column still works if that limit ever changes.
+                    form.MinimumSize = Size.Empty;
                     CheckColumns(form, 520, 1);
 
                     // And no card loses a control at any of those widths. This
@@ -419,6 +443,9 @@ namespace DecimalTimeCalculator.Tests
                     // note - and for nothing else. The first version of this
                     // test asserted the opposite and would have frozen a
                     // misreading of the file format into the suite.
+                    _check(!status.UseMnemonic && !Field<Label>(form, "_fileMsgLabel").UseMnemonic,
+                           "an & in a file name should show as an &");
+
                     SetField(form, "_dirty", false);
                     Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6";
                     _check(!Field<bool>(form, "_dirty"),
@@ -442,63 +469,51 @@ namespace DecimalTimeCalculator.Tests
             // the handler, and the interval itself is checked above.
             _guard("the autosave timer writing a file", () =>
             {
-                string folder = Path.Combine(Path.GetTempPath(),
-                                             "dtc-timer-" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(folder);
-                try
+                using (MainForm form = new MainForm())
                 {
-                    using (MainForm form = new MainForm())
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                    Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6 =";
+                    SetField(form, "_dirty", true);
+                    SetField(form, "_autosaveOn", true);
+
+                    _check(!File.Exists(SessionStore.SessionFilePath(Field<DateTime>(form, "_openedAt"))),
+                           "nothing should be written before the timer fires");
+                    Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
+
+                    _check(!Field<bool>(form, "_dirty"),
+                           "a tick with changes pending should clear the dirty flag");
+
+                    Label status = Field<Label>(form, "_statusLabel");
+                    _check(status.Text.StartsWith("Autosaved at", StringComparison.Ordinal),
+                           "and should say so (says \"" + status.Text + "\")");
+
+                    string written = SessionStore.SessionFilePath(
+                        Field<DateTime>(form, "_openedAt"));
+                    _check(File.Exists(written),
+                           "the session file should be on disk at " + written);
+
+                    if (File.Exists(written))
                     {
-                        form.StartPosition = FormStartPosition.Manual;
-                        form.Location = OffScreen;
-                        form.ShowInTaskbar = false;
-                        form.Show();
-
-                        List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
-                        Field<PlaceholderTextBox>(cards[0], "_exprBox").Text = "4.6 =";
-                        SetField(form, "_dirty", true);
-                        SetField(form, "_autosaveOn", true);
-
-                        // Nothing written yet.
-                        string before = string.Empty;
-                        Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
-
-                        _check(!Field<bool>(form, "_dirty"),
-                               "a tick with changes pending should clear the dirty flag");
-
-                        Label status = Field<Label>(form, "_statusLabel");
-                        _check(status.Text.StartsWith("Autosaved at", StringComparison.Ordinal),
-                               "and should say so (says \"" + status.Text + "\")");
-
-                        string written = SessionStore.SessionFilePath(
-                            Field<DateTime>(form, "_openedAt"));
-                        _check(File.Exists(written),
-                               "the session file should be on disk at " + written);
-
-                        if (File.Exists(written))
-                        {
-                            ImportResult read = SessionStore.ParseImport(
-                                File.ReadAllText(written));
-                            _check(read.Ok, "and it should read back as a calculator file");
-                            _check(read.Ok && read.Found[Categories.Names[0]].History.Count == 1,
-                                   "with the logged entry in it");
-                            try { File.Delete(written); } catch (Exception) { }
-                        }
-
-                        // A tick with nothing changed must write nothing.
-                        SetField(form, "_dirty", false);
-                        Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
-                        _check(!File.Exists(written),
-                               "a tick with nothing changed should write nothing");
-
-                        _check(before == string.Empty, "no state leaked between the two ticks");
-
-                        form.Hide();
+                        ImportResult read = SessionStore.ParseImport(
+                            File.ReadAllText(written));
+                        _check(read.Ok, "and it should read back as a calculator file");
+                        _check(read.Ok && read.Found[Categories.Names[0]].History.Count == 1,
+                               "with the logged entry in it");
+                        try { File.Delete(written); } catch (Exception) { }
                     }
-                }
-                finally
-                {
-                    try { Directory.Delete(folder, true); } catch (Exception) { }
+
+                    // A tick with nothing changed must write nothing.
+                    SetField(form, "_dirty", false);
+                    Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
+                    _check(!File.Exists(written),
+                           "a tick with nothing changed should write nothing");
+
+                    form.Hide();
                 }
             });
 
@@ -540,8 +555,7 @@ namespace DecimalTimeCalculator.Tests
                            "the tab ring should have 56 stops (walked " + ring.Count + ")");
 
                     int chips = 0;
-                    int exprBoxes = 0;
-                    int noteBoxes = 0;
+                    int boxes = 0;
                     int links = 0;
                     foreach (string stop in ring)
                     {
@@ -549,20 +563,16 @@ namespace DecimalTimeCalculator.Tests
                         if (stop.StartsWith("LinkText", StringComparison.Ordinal)) links++;
                         if (stop.StartsWith("PlaceholderTextBox", StringComparison.Ordinal))
                         {
-                            // Expression boxes carry a hint; note boxes do too,
-                            // so they are told apart by multiline.
-                            exprBoxes++;
+                            boxes++;
                         }
                     }
-                    noteBoxes = 0;
 
                     _check(chips == 9, "all nine chips should be tab stops (found " + chips + ")");
                     _check(links == 9,
                            "all nine Clear history links should be tab stops (found " + links + ")");
-                    _check(exprBoxes == 27,
+                    _check(boxes == 27,
                            "every hours box and both boxes on each card should be tab stops (found "
-                           + exprBoxes + ")");
-                    _check(noteBoxes == 0, "counted together, as above");
+                           + boxes + ")");
 
                     form.Hide();
                 }
@@ -588,6 +598,8 @@ namespace DecimalTimeCalculator.Tests
                            "and should say where it put the file");
                     _check(saved && File.Exists(savedAs),
                            "and the file should be there: " + savedAs);
+                    _check(!Field<bool>(form, "_dirty"),
+                           "with the work in the file, closing should not ask about it again");
 
                     if (saved && File.Exists(savedAs))
                     {
@@ -595,6 +607,269 @@ namespace DecimalTimeCalculator.Tests
                     }
 
                     form.Hide();
+                }
+            });
+        }
+
+        // ---- The audit of v1.17 ----
+
+        private static void SmallRepairCases()
+        {
+            _guard("ampersands in the history list", () =>
+            {
+                // A fixed-width font, so both rows end in the same place unless
+                // the & characters are being eaten.
+                _check(InkRight("&&&&&&&&") == InkRight("MMMMMMMM"),
+                       "every & in a history entry should be drawn");
+            });
+
+            _guard("the history list for a screen reader", () =>
+            {
+                using (CategoryCard card = new CategoryCard("CTO"))
+                {
+                    HistoryListPanel list = Field<HistoryListPanel>(card, "_historyList");
+                    _check(list.AccessibleName == "CTO history", "the history list should have a name");
+                    Field<PlaceholderTextBox>(card, "_exprBox").Text = "4.6 + 1 =";
+                    _check(list.AccessibleDescription == "4.6 + 1 = 5.6",
+                           "and should read out its entries (says \"" + list.AccessibleDescription + "\")");
+                }
+            });
+
+            _guard("spaces and equals signs at the end", () =>
+            {
+                string odd = ((char)0xFEFF).ToString();
+                foreach (string typed in new[] { "4.6 =", "4.6 = =", " 4.6==", "4.6=" + odd, odd + "4.6 = " + odd + "=" })
+                {
+                    using (CategoryCard card = new CategoryCard("CTO"))
+                    {
+                        Field<PlaceholderTextBox>(card, "_exprBox").Text = typed;
+                        _check(card.State.History.Count == 1 && card.State.History[0].Expr == "4.6",
+                               "\"" + typed + "\" should be logged as 4.6");
+                    }
+                }
+            });
+
+            _guard("hours an imported file does not have", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    PlaceholderTextBox note = Field<PlaceholderTextBox>(Field<List<CategoryCard>>(form, "_cards")[0], "_noteBox");
+                    PlaceholderTextBox sum = Field<PlaceholderTextBox>(Field<List<CategoryCard>>(form, "_cards")[0], "_exprBox");
+                    PlaceholderTextBox top = Field<PlaceholderTextBox>(
+                        Field<Dictionary<string, SummaryChip>>(form, "_chips")["Vacation"], "_hoursBox");
+                    Label message = Field<Label>(form, "_fileMsgLabel");
+                    Label status = Field<Label>(form, "_statusLabel");
+
+                    // Stephen's rule: an import replaces what was not saved.
+                    note.Text = "not saved";
+                    Import(form, "Vacation", null);
+                    _check(!Field<bool>(form, "_dirty") && status.Text == "Imported test.json",
+                           "importing over an unsaved note should leave nothing to save");
+
+                    // It does not replace hours it does not have.
+                    top.Text = "20";
+                    Import(form, "Vacation", null);
+                    _check(Field<bool>(form, "_dirty"), "hours the file lacks are still unsaved");
+                    _check(message.Text.Contains("hours"), "and the message should say so (says \"" + message.Text + "\")");
+                    _check(status.Text == "Changes not exported yet", "and the status line");
+
+                    Import(form, "Vacation", "12.0");
+                    _check(!Field<bool>(form, "_dirty"), "a file with hours replaces them");
+
+                    sum.Text = "12-2=";
+                    Import(form, "Vacation", null);
+                    _check(Field<bool>(form, "_dirty"), "hours changed by a sum count too");
+
+                    Import(form, "HIL", "5.0");
+                    _check(Field<bool>(form, "_dirty"), "another category's hours do not cover them");
+
+                    // Once saved, they are saved.
+                    SetField(form, "_autosaveOn", true);
+                    Invoke(form, "AutosaveTick", new object[] { null, EventArgs.Empty });
+                    Import(form, "Vacation", null);
+                    _check(!Field<bool>(form, "_dirty"), "hours already saved should not be asked about again");
+                    try { File.Delete(SessionStore.SessionFilePath(Field<DateTime>(form, "_openedAt"))); }
+                    catch (Exception) { }
+                    form.Hide();
+                }
+            });
+
+            _guard("resizing while reading another row", () =>
+            {
+                using (MainForm form = new MainForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+                    form.MinimumSize = Size.Empty;
+                    form.Size = new Size(700, 700);
+
+                    List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                    Panel grid = (Panel)cards[0].Parent;
+                    cards[0].FocusExpression();
+                    _check(cards[0].ContainsFocus, "the first card should have the cursor");
+
+                    grid.AutoScrollPosition = new Point(0, 900);
+                    int scrolled = grid.AutoScrollPosition.Y;
+                    _check(cards[0].Bottom < 0, "the first card should be scrolled out of sight");
+                    form.Width += 20;
+                    _check(grid.AutoScrollPosition.Y == scrolled,
+                           "the cards should stay where they were scrolled to (" + scrolled
+                           + " became " + grid.AutoScrollPosition.Y + ")");
+
+                    // One that was in sight still has to stay in sight.
+                    grid.AutoScrollPosition = new Point(0, 0);
+                    cards[3].FocusExpression();
+                    grid.ScrollControlIntoView(cards[3]);
+                    form.Width = 560;
+                    _check(cards[3].Top >= 0 && cards[3].Top < grid.ClientSize.Height,
+                           "the card being worked on should stay in view");
+
+                    // Minimising makes the window nothing wide and nothing
+                    // tall. The place may not be lost coming back from it.
+                    // (With the cursor in a card out of sight, Windows goes to
+                    // that card when the window gets the focus back.)
+                    form.Size = new Size(700, 700);
+                    cards[3].FocusExpression();
+                    grid.AutoScrollPosition = new Point(0, 300);
+                    int before = grid.AutoScrollPosition.Y;
+                    form.WindowState = FormWindowState.Minimized;
+                    Application.DoEvents();
+                    form.WindowState = FormWindowState.Normal;
+                    Application.DoEvents();
+                    _check(before < 0 && grid.AutoScrollPosition.Y == before,
+                           "minimising should keep the place (" + before + " became "
+                           + grid.AutoScrollPosition.Y + ")");
+
+                    form.Width = 560;
+                    cards[3].FocusExpression();
+                    grid.ScrollControlIntoView(cards[3]);
+                    form.WindowState = FormWindowState.Minimized;
+                    form.WindowState = FormWindowState.Normal;
+                    form.Width = 700;
+                    form.Width = 560;
+                    _check(cards[3].Top >= 0 && cards[3].Top < grid.ClientSize.Height,
+                           "and the card being worked on should still be followed after it");
+                    form.Hide();
+                }
+            });
+        }
+
+        private static void Import(MainForm form, string category, string hours)
+        {
+            ImportResult file = SessionStore.ParseImport(
+                "{\"data\":{\"" + category + "\":{\"history\":[],\"note\":\"\""
+                + (hours == null ? "" : ",\"hours\":\"" + hours + "\"") + "}}}");
+            Invoke(form, "TakeImport", new object[] { file, "test.json" });
+        }
+
+        /// <summary>The last column with any text in it, for one history entry.</summary>
+        private static int InkRight(string expr)
+        {
+            List<HistoryEntry> entries = new List<HistoryEntry>();
+            entries.Add(new HistoryEntry(expr, string.Empty));
+            using (HistoryListPanel list = new HistoryListPanel("test", entries))
+            using (Bitmap picture = new Bitmap(300, 30))
+            {
+                list.Size = picture.Size;
+                list.DrawToBitmap(picture, new Rectangle(Point.Empty, picture.Size));
+                int back = picture.GetPixel(299, 29).ToArgb();
+                for (int x = 299; x >= 0; x--)
+                {
+                    for (int y = 0; y < 18; y++)
+                    {
+                        if (picture.GetPixel(x, y).ToArgb() != back) return x;
+                    }
+                }
+                return -1;
+            }
+        }
+
+        // ---- Closing the window ----
+
+        /// <summary>
+        /// The code that decides whether unsaved work is kept. Three documents
+        /// said this was tested when no test had ever closed the window.
+        /// </summary>
+        private static void ClosingCases()
+        {
+            // what the user answers, autosave, can save -> closes, saves, questions
+            Close("with nothing unsaved", false, false, true, DialogResult.None, true, false, 0);
+            Close("saving quietly with autosave on", true, true, true, DialogResult.None, true, true, 0);
+            Close("answering Yes", true, false, true, DialogResult.Yes, true, true, 1);
+            Close("answering No", true, false, true, DialogResult.No, true, false, 1);
+            Close("answering Cancel", true, false, true, DialogResult.Cancel, false, false, 1);
+            Close("answering Yes when the save fails", true, false, false, DialogResult.Yes, false, false, 2);
+            Close("giving up on a failed autosave", true, true, false, DialogResult.Yes, true, false, 1);
+            Close("staying after a failed autosave", true, true, false, DialogResult.No, false, false, 1);
+        }
+
+        private static void Close(string what, bool unsaved, bool autosave, bool canSave,
+                                  DialogResult reply, bool shouldClose, bool shouldSave, int questions)
+        {
+            _guard("closing, " + what, () =>
+            {
+                MainForm form = new MainForm();
+                FileStream hold = null;
+                string path = null;
+                try
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+
+                    if (unsaved)
+                    {
+                        Field<PlaceholderTextBox>(Field<List<CategoryCard>>(form, "_cards")[0], "_noteBox").Text = "keep me";
+                    }
+                    SetField(form, "_autosaveOn", autosave);
+
+                    path = SessionStore.SessionFilePath(Field<DateTime>(form, "_openedAt"));
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    if (File.Exists(path)) File.Delete(path);
+                    if (!canSave) hold = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+
+                    int asked = 0;
+                    MessageBoxDefaultButton preset = MessageBoxDefaultButton.Button1;
+                    Func<string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> answer =
+                        delegate(string text, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton first)
+                        {
+                            asked++;
+                            if (text.Contains("lose them")) preset = first;
+                            return reply;
+                        };
+                    SetField(form, "_ask", answer);
+
+                    form.Close();
+
+                    _check(form.IsDisposed == shouldClose,
+                           "closing, " + what + ": the window should " + (shouldClose ? "close" : "stay open"));
+                    _check(asked == questions,
+                           "closing, " + what + ": " + questions + " questions expected (got " + asked + ")");
+
+                    if (hold != null) { hold.Dispose(); hold = null; }
+                    bool saved = File.Exists(path) && File.ReadAllText(path).Contains("keep me");
+                    _check(saved == shouldSave,
+                           "closing, " + what + ": the work should " + (shouldSave ? "" : "not ") + "be in the file");
+
+                    if (autosave && !canSave)
+                    {
+                        _check(preset == MessageBoxDefaultButton.Button2,
+                               "losing work must not be what Enter does");
+                    }
+                }
+                finally
+                {
+                    if (hold != null) hold.Dispose();
+                    form.Dispose();
+                    try { if (path != null) File.Delete(path); } catch (Exception) { }
                 }
             });
         }
@@ -750,6 +1025,20 @@ namespace DecimalTimeCalculator.Tests
                     top.Text = "8";
                     Press(chip, "HoursBoxKeyDown", Keys.Escape);
                     _check(chip.Hours == "24.0", "Escape should put the number back");
+
+                    // Escape also gives back the sum that made the number.
+                    Field<PlaceholderTextBox>(card, "_exprBox").Text = "24.0 - 4.0 =";
+                    _check(chip.Hours == "20.0", "24 less 4 should leave 20");
+                    top.Text = "5";
+                    _check(ResultText(card).StartsWith("Start with 5.0", StringComparison.Ordinal),
+                           "a different number at the top makes it a new sum");
+                    Press(chip, "HoursBoxKeyDown", Keys.Escape);
+                    _check(ResultText(card) == "20.0",
+                           "after Escape the finished sum should show its total (shows "
+                           + ResultText(card) + ")");
+                    Field<PlaceholderTextBox>(card, "_exprBox").Text = string.Empty;
+                    top.Text = "24.0";
+                    Press(chip, "HoursBoxKeyDown", Keys.Enter);
                     top.Text = "8";
                     Press(chip, "HoursBoxKeyDown", Keys.Enter);
                     _check(chip.Hours == "8.0" && top.Text == "8.0", "Enter should accept and tidy it");
@@ -836,6 +1125,8 @@ namespace DecimalTimeCalculator.Tests
                     // while scrolled down. Either used to leave the rows out
                     // of line with each other and a sideways scroll bar.
                     List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                    Size smallest = form.MinimumSize;
+                    form.MinimumSize = Size.Empty;
                     foreach (int start in new int[] { 1476, 1100 })
                     {
                         foreach (int width in new int[] { 980, 700, 560, 1300 })
@@ -853,7 +1144,13 @@ namespace DecimalTimeCalculator.Tests
                         }
                     }
 
-                    form.Size = form.MinimumSize;
+                    form.MinimumSize = smallest;
+                    form.Size = smallest;
+                    int seen = cards[0].Top - grid.AutoScrollPosition.Y
+                               + Field<Rectangle>(cards[0], "_historyBand").Top;
+                    _check(seen <= grid.ClientSize.Height,
+                           "at its smallest the window should show a card down to its history ("
+                           + seen + "px in " + grid.ClientSize.Height + "px)");
                     Label version = Field<Label>(form, "_versionLabel");
                     _check(!version.Visible
                            || version.Right <= Field<CheckBox>(form, "_autosaveSwitch").Left,

@@ -11,6 +11,8 @@ C-Sharp/tests/nosdk-bin/
 Time Calculator Autosaves/
 Time Calculator Settings.json
 *.json.tmp
+*.json.*.tmp
+*.json.*.old
 
 # Release bundle (zip is attached to the GitHub release)
 dist/

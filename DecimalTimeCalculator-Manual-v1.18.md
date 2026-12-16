@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.17 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.18 — C# edition for Windows"
 date: "15 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.17, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.18, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -24,7 +24,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.17 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.18 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -110,7 +110,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.17.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.18.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -171,7 +171,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.17` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.18` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -223,9 +223,9 @@ At the full four-column width that reads as three rows:
 | Second | Misc, SLF, LWOP, Wellness |
 | Third | Bereavement |
 
-The grid reflows to three, two or one column on a narrower window, so the rows only line up this way when four columns fit. The order itself never changes, and the summary bar follows it.
+The grid reflows to three or two columns on a narrower window, so the rows only line up this way when four columns fit. The order itself never changes, and the summary bar follows it.
 
-The cards reflow to fit the window. At full screen width you see four across; narrow the window and they drop to three, then two, then one. Four columns is the maximum, so a very wide screen gives four comfortable columns rather than five thin ones.
+The cards reflow to fit the window. At full screen width you see four across; narrow the window and they drop to three, then two. The window goes no smaller than 700 by 600. Four columns is the maximum, so a very wide screen gives four comfortable columns rather than five thin ones.
 
 Each card has five bands, top to bottom:
 
@@ -251,7 +251,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.17.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.18.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -424,7 +424,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.17",
+  "version": "1.18",
   "autosaveAtStartup": true
 }
 ```
@@ -471,7 +471,7 @@ Export writes a copy of your work to a file you choose and name. Import reads on
 
 **Result.** The status line reads **Imported** with the file name; the message line says how many categories were read.
 
-**Rules.** Only categories present in the file are touched — any category not in the file keeps exactly what it had. No more than ten history entries per category are kept. Damaged or incomplete entries are skipped and the rest of the file is still read. Files from version 1.16 and earlier have no hours in them, and importing one leaves the hours at the top as they are.
+**Rules.** Only categories present in the file are touched — any category not in the file keeps exactly what it had. No more than ten history entries per category are kept. Damaged or incomplete entries are skipped and the rest of the file is still read. Files from version 1.16 and earlier have no hours in them, and importing one leaves the hours at the top as they are. If you had changed those hours and not saved them, the message line says so and the program still asks when you close.
 
 **Accepted files.** Files written by Export History, by Save Now, by autosave, and by older versions of this calculator going back to version 1.4.
 
@@ -630,7 +630,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.17",
+  "version": "1.18",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -646,7 +646,7 @@ History is listed newest first. The expression is stored as you typed it, apart 
 
 ## 13.4 Housekeeping
 
-The program never deletes its own files. Each run leaves one session file behind, so the autosave folder grows slowly. Delete old ones yourself via **File → Open Autosave Folder**.
+The program never deletes a file you saved. It only clears its own temporary leftovers from an interrupted save, at startup, once they are a day old. Each run leaves one session file behind, so the autosave folder grows slowly. Delete old ones yourself via **File → Open Autosave Folder**.
 
 > **Caution — nothing can be undone.** There is no undo command, no recycle bin, and no backup of a previous save. Clearing a history, importing over your work, or overwriting an export is final.
 
@@ -729,7 +729,7 @@ It also says when a number typed in an hours box was not accepted, naming the ca
 
 ## 16.3 Boxes that ask a question
 
-All three of the first confirmations below now answer **No** by default, so pressing Enter out of habit never destroys anything. Two of them used to answer **OK** by default; that was corrected in the December 2026 audit, because the import — the most destructive thing the program does — is reached straight out of a file dialog that you dismiss with Enter.
+The first three confirmations below, and the last one, answer **No** by default, so pressing Enter out of habit never destroys anything. Two of them used to answer **OK** by default; that was corrected in the December 2026 audit, because the import — the most destructive thing the program does — is reached straight out of a file dialog that you dismiss with Enter.
 
 | When | Question | Your choices |
 |------|----------|--------------|
@@ -737,7 +737,7 @@ All three of the first confirmations below now answer **No** by default, so pres
 | Clearing the Time Calculator history | `Clear the time calculator history?` | **Yes** empties it, **No** leaves it. **No** is the default. |
 | Importing a file | `Import <file>? This replaces the history, notes and hours at the top for <n> categories in this window.` For a file without hours it says `history and notes`. | **Yes** imports, **No** stops. **No** is the default. |
 | Closing with unsaved work, autosave off | `Save your changes before closing?` | **Yes** saves and closes, **No** closes without saving, **Cancel** stays open |
-| Closing with autosave on and the save failing | `Autosave could not save your changes: … Close anyway and lose them?` | **Yes** closes and loses them, **No** stays open |
+| Closing with autosave on and the save failing | `Autosave could not save your changes: … Close anyway and lose them?` | **Yes** closes and loses them, **No** stays open. **No** is the default. |
 
 # 17. Closing the Program
 
@@ -832,7 +832,7 @@ All three of the first confirmations below now answer **No** by default, so pres
 - **Export before** importing, before clearing a history, and before anything else you cannot undo.
 - Let the export dialog keep its suggested name — it carries the date, so exports sort in order.
 - Check the breakdown line whenever a total surprises you.
-- Tidy the autosave folder occasionally. The program never deletes anything.
+- Tidy the autosave folder occasionally. The program never deletes your saved files.
 - Keep a copy of an important export somewhere other than the program's own folder.
 
 # 20. Frequently Asked Questions
@@ -1060,25 +1060,15 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.17 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.17`, and the About window in Figure 7 reads `Version 1.17`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.18 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.18`, and the About window in Figure 7 reads `Version 1.18`, which is how to confirm a screenshot matches the program you are running.
 
-Each figure was compared with its version 1.16 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind:
-
-| Figure | Difference from version 1.16 |
-|---|---|
-| Reference table | None |
-| Time calculator | None |
-| Time calculator, negative | None |
-| About | The version number only |
-| Header | One sentence added to the instructions, and the version number |
-| Summary bar | New: hours boxes instead of totals |
-| Main window, single card, negative and error | The hours boxes, a new example in Vacation, and cards a few pixels narrower, because the right-hand column is no longer partly under the scroll bar |
+Each figure was compared with its version 1.17 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind. The only difference is the version number, in the main window, the header and the About window. The repairs in version 1.18 do not change how the window looks at this size.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.17, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.18, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17. The ninth covers version 1.18.
 
 **Carried forward from version 1.10:**
 
@@ -1188,6 +1178,19 @@ Version 1.17 adds the hours at the top and repairs four faults in the window.
 - The cursor staying at the end of a sum after `=`. It used to jump to the front.
 - The cards staying in line, with no sideways scroll bar, when the window opens and when it is resized from any scroll position.
 - The automated suite, now 1,749 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
+
+**Checked against version 1.18:**
+
+Version 1.18 repairs the 23 faults found by an independent audit of version 1.17. These were confirmed by automated checks on the real windows. The program was not used by hand this time.
+
+- The startup clean-up leaving files alone that belong to other programs, and still removing its own leftovers.
+- A note from the web edition showing its line breaks, and a paste of 40,000 characters kept whole.
+- Eight ways of closing the window, with autosave on and off, saving and failing to save, and each answer to the question.
+- **Escape** in an hours box bringing back the number and the finished sum.
+- The cards staying where you scrolled them when the window is resized, with the cursor in a card that is out of sight.
+- A card showing down to its history in the smallest window, 700 by 600.
+- Files in UTF-16 and UTF-32 refused, and changed hours kept as unsaved after importing a file that does not have them.
+- The automated suite, now 1,827 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
 
 ## 25.4 Partly verified
 

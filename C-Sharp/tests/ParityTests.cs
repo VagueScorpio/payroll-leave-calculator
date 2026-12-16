@@ -457,6 +457,13 @@ namespace DecimalTimeCalculator.Tests
             Check(TimeMath.DecimalTimeToMinutes("0.9") == 54, "0.9 should be 54 minutes");
             Check(TimeMath.DecimalTimeToMinutes("4.6") == 276, "4.6 should be 276 minutes");
 
+            // Spaces are the ones JavaScript's \s matches, not the ones .NET
+            // thinks of. The two disagree about exactly these characters.
+            Check(TimeMath.Evaluate("4" + (char)0x0085 + "6").HasError,
+                  "U+0085 is not a space, so 4 and 6 must not join into 46");
+            Check(!TimeMath.Evaluate("4.6" + (char)0xFEFF).HasError,
+                  "U+FEFF is a space and should be ignored");
+
             // The tenth never exceeds 9, even at 59 minutes past the hour.
             Check(TimeMath.MinutesToDecimalTime(59.999).Tenth == 9,
                   "59.999 minutes should bucket to tenth 9");
@@ -837,7 +844,52 @@ namespace DecimalTimeCalculator.Tests
                 "{ \"data\": { \"Misc\": { \"history\": [], \"note\": \"\" } }, \"n\": "
                 + new string('9', 400) + " }");
 
+            // The nesting limit itself, read directly. The refusals above are
+            // for holding no category, so they would pass at any depth.
+            CheckDepth(200, true);
+            CheckDepth(201, false);
+
+            // Not UTF-8: refused, never read with the odd letters replaced.
+            string file = Path.Combine(Path.GetTempPath(),
+                                       "dtc-encoding-test-" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                File.WriteAllBytes(file, new byte[] { (byte)'"', (byte)'f', 0xE9, (byte)'"' });
+                bool refused = false;
+                try { SessionStore.ReadImportText(file); }
+                catch (DecoderFallbackException) { refused = true; }
+                Check(refused, "a file that is not UTF-8 should be refused");
+
+                // UTF-16 and UTF-32 announce themselves in the first bytes, and
+                // .NET's own file reader would follow that and accept them.
+                foreach (Encoding other in new Encoding[] { Encoding.Unicode, Encoding.BigEndianUnicode, Encoding.UTF32 })
+                {
+                    File.WriteAllText(file, "{\"data\":{\"HIL\":{}}}", other);
+                    refused = false;
+                    try { SessionStore.ReadImportText(file); }
+                    catch (DecoderFallbackException) { refused = true; }
+                    Check(refused, other.WebName + " should be refused");
+                }
+
+                File.WriteAllText(file, "caf\u00e9", new UTF8Encoding(true));
+                Check(SessionStore.ReadImportText(file) == "caf\u00e9",
+                      "a UTF-8 file with a byte order mark should read cleanly");
+            }
+            finally
+            {
+                try { File.Delete(file); } catch (Exception) { }
+            }
+
             Console.WriteLine("Import cases: checked");
+        }
+
+        private static void CheckDepth(int depth, bool accepted)
+        {
+            bool read = true;
+            try { SimpleJson.Read(new string('[', depth) + new string(']', depth)); }
+            catch (JsonException) { read = false; }
+            Check(read == accepted,
+                  "JSON " + depth + " levels deep should be " + (accepted ? "accepted" : "refused"));
         }
 
         /// <summary>Builds JSON nested to the given depth, to probe the reader.</summary>
@@ -931,6 +983,7 @@ namespace DecimalTimeCalculator.Tests
             }
 
             RunWriteFileCases();
+            RunSweepCases();
 
             // The session file name is stamped once, so the whole session shares it.
             DateTime opened = new DateTime(2026, 10, 4, 9, 7, 5);
@@ -1026,6 +1079,59 @@ namespace DecimalTimeCalculator.Tests
             {
                 try { Directory.Delete(folder, true); } catch (Exception) { }
             }
+        }
+
+        /// <summary>
+        /// The startup clean-up. The folder beside the program is an ordinary
+        /// folder, so it may hold files that only look like this program's
+        /// leftovers. It used to delete any day-old .old file it found there.
+        /// </summary>
+        private static void RunSweepCases()
+        {
+            string folder = Path.Combine(Path.GetTempPath(),
+                                         "dtc-sweep-test-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try
+            {
+                string[] keep =
+                {
+                    "work.json",
+                    "My tax return.old", "report.2024.old", "report", "report.2024.tmp",
+                    "notes.tmp", "~RF12ab.TMP",
+                    "gone.json.77.old", "gone.json.77.tmp"
+                };
+                string[] remove = { "work.json.77.old", "work.json.77.tmp" };
+
+                foreach (string name in keep) WriteAged(folder, name, 5);
+                foreach (string name in remove) WriteAged(folder, name, 5);
+                WriteAged(folder, "work.json.88.old", 0);
+
+                SessionStore.SweepFolder(folder);
+
+                foreach (string name in keep)
+                {
+                    Check(File.Exists(Path.Combine(folder, name)),
+                          "the startup clean-up must leave " + name + " alone");
+                }
+                foreach (string name in remove)
+                {
+                    Check(!File.Exists(Path.Combine(folder, name)),
+                          "the startup clean-up should remove its own " + name);
+                }
+                Check(File.Exists(Path.Combine(folder, "work.json.88.old")),
+                      "a leftover less than a day old may belong to a running copy");
+            }
+            finally
+            {
+                try { Directory.Delete(folder, true); } catch (Exception) { }
+            }
+        }
+
+        private static void WriteAged(string folder, string name, int days)
+        {
+            string path = Path.Combine(folder, name);
+            File.WriteAllText(path, name);
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-days));
         }
 
         /// <summary>

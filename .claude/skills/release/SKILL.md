@@ -26,7 +26,10 @@ description: Ship a new version of the Decimal Time Calculator. Bumps the shared
 4. Search the repo (excluding `reference/` and the changelog) for the old version
    string. Fix anything left.
 5. Changelog (`DecimalTimeCalculator-CHANGELOG.txt`):
-   - New entry at the top, numbered 1. Renumber all older entries.
+   - New entry at the top, numbered 1. Renumber all older entries. Change the
+     headings and the table of contents only, never a number in the text. A
+     blanket replace once turned the v1.4 example `4.5 x 2 = 9.0` into
+     `6.5 x 2 = 9.0`, and it shipped that way from v1.12 to v1.17.
    - Update the table of contents to match.
    - Sections: What changed / Why / How, and Known limits when relevant.
    - Say which editions each change affects.

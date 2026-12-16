@@ -198,13 +198,10 @@ namespace DecimalTimeCalculator
                 // Reachable by Tab even though it is read-only, so the history
                 // can be selected and copied from the keyboard. It is read-only
                 // rather than disabled, so focus cannot change what it holds.
-                TabStop = true,
+                TabStop = true
 
-                // No Bounds here. The box is docked to fill its border panel a
-                // few lines down, which discards whatever bounds it had, and
-                // setting them anyway read as though this line placed the box.
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom
-                         | AnchorStyles.Left | AnchorStyles.Right
+                // No Bounds or Anchor here. The box is docked to fill its
+                // border panel a few lines down, which discards both.
             };
             BorderPanel historyBorder = new BorderPanel(Categories.HistoryLine)
             {

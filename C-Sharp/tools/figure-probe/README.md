@@ -73,13 +73,13 @@ A DPI-aware process gets physical pixels back from `GetWindowRect` while this
 DPI-unaware app still draws at logical size, and every bitmap comes out with
 black slack down one side.
 
-**Do not change the demo values** — Vacation `4.6 + 3.7 + 4.6`, HIL
-`2.0 - 5.5`, SLS `4.6 + 3.75` — unless the manual's text changes with them.
+**Do not change the demo values** — Vacation hours `20.0` with `20.0 - 6.5`
+logged, CTO hours `40.0`, HIL `2.0 - 5.5`, SLS `4.6 + 3.75` — unless the manual's text changes with them.
 They are what makes the figures show the program doing something: a logged
 history entry, a negative total, and an error message.
 
 ## Not part of the program
 
 Nothing here ships. The app project compiles `src\**\*.cs` only, and
-`build_windows_nosdk.bat` names its sources one at a time, so neither build
+`build_windows_nosdk.bat` takes `src\*.cs`, so neither build
 picks this up. `bin\` is gitignored.

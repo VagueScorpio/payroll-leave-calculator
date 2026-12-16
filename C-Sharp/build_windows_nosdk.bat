@@ -1,16 +1,16 @@
 @echo off
 rem ---------------------------------------------------------------------------
 rem Decimal Time Calculator - C# edition (Windows, WinForms)
-rem Version: 1.17
+rem Version: 1.18
 rem File: build_windows_nosdk.bat
 rem
 rem FALLBACK BUILD. Use build_windows.bat instead when the .NET SDK is
 rem installed. That one is the real build and matches the .csproj.
 rem
-rem This script exists because the .NET SDK is not on this machine yet, and
-rem without it build_windows.bat cannot run at all. It compiles the same source
-rem files with csc.exe, the C# compiler that ships inside Windows itself, so
-rem the edition can be built and tested today with nothing installed.
+rem This script is for a machine without the .NET SDK, where build_windows.bat
+rem cannot run at all. It compiles the same source files with csc.exe, the C#
+rem compiler that ships inside Windows itself, so the edition can be built and
+rem tested there with nothing installed.
 rem
 rem It works only because the source deliberately avoids any syntax newer than
 rem C# 5. If someone adds string interpolation, ?. or a tuple, this script will
@@ -99,7 +99,7 @@ if not defined TESTSOURCES goto notestsources
 
 echo [1/4] Building the app...
 "%CSC%" -nologo -target:winexe -optimize+ ^
-  -out:"%OUT%\DecimalTimeCalculator-v1.17.exe" ^
+  -out:"%OUT%\DecimalTimeCalculator-v1.18.exe" ^
   -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" ^
   -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Windows.Forms.dll" ^
   %APPSOURCES%
@@ -129,7 +129,7 @@ if errorlevel 1 goto failed
 echo.
 echo [4/4] Done.
 echo.
-echo   Program: "%OUT%\DecimalTimeCalculator-v1.17.exe"
+echo   Program: "%OUT%\DecimalTimeCalculator-v1.18.exe"
 echo.
 echo   Copy that one file anywhere. It needs nothing installed.
 echo.

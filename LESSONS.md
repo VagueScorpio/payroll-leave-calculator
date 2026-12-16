@@ -156,6 +156,16 @@ the parity ones and the batch ones will.
   the reference engine is on before deciding which one is wrong. Found
   2026-12-07.
 
+- A probe built outside the program must call `Application.EnableVisualStyles()`
+  and `SetCompatibleTextRenderingDefault(false)` first, as Program.cs does.
+  Without them it runs different Windows controls, and it reported two faults,
+  Ctrl+A and a lost scroll position, that the real program does not have. Found
+  2026-12-15.
+
+- Undo a rule on purpose to prove its test. The nesting tests were refusing files
+  for having no category in them, at any depth, so the 200-level limit could have
+  been removed and nothing would have failed. Found 2026-12-15.
+
 - The v1.7 C# code was never compiled in the chat environment. Treat it as
   unverified until it builds here.
 
@@ -234,6 +244,10 @@ the parity ones and the batch ones will.
   ScrollToControl to stop it while placing. Test a resize with the cursor in a
   right-hand card and with the grid scrolled; a fresh window hides both faults.
   Found 2026-12-15.
+
+- A Form scrolls to the focused control every time it lays itself out, which is
+  several times in one resize, before any layout code of ours runs. Hold the
+  panel still inside the form's own OnLayout too. Found 2026-12-15.
 
 - Every child window costs about half a millisecond each time it is moved, and
   nothing batches that away: not SuspendLayout, not DeferWindowPos. On anything
@@ -315,6 +329,10 @@ the parity ones and the batch ones will.
 - Write files to a temp name then `File.Replace`, never delete-then-move, and
   delete the temp in a catch. Verified: a locked destination leaves the
   previous good file completely intact.
+
+- Renumber the changelog by matching whole heading lines. A blanket replace of
+  "4." with "6." turned `4.5 x 2 = 9.0` into `6.5 x 2 = 9.0`, and it shipped
+  wrong in six releases. Found 2026-12-15.
 
 - Never open a file with mode 'w' and then build its content, in any script.
   The open truncates immediately, so a failure while writing destroys the file.

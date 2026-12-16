@@ -21,7 +21,7 @@
 // Anything malformed throws JsonException, which the caller turns into a
 // friendly message.
 //
-// Two choices the JSON specification leaves open, written down here so every
+// Choices the JSON specification leaves open, written down here so every
 // edition makes the SAME one. A file has to mean the same thing to all three.
 //
 //  - A REPEATED KEY in one object: the last occurrence wins. So

@@ -7,7 +7,7 @@
 //
 // This is a development tool. It is not part of the program, it ships with
 // nothing, and neither build script compiles it: the app project takes
-// src\**\*.cs only, and the fallback script names its sources one at a time.
+// src\**\*.cs only, and the fallback script takes src\*.cs.
 //
 // WHY THIS EXISTS, rather than someone pressing Print Screen
 //

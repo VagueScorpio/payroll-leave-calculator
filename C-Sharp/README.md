@@ -1,6 +1,6 @@
 # Decimal Time Calculator - C# edition
 
-Version 1.17. Windows. WinForms.
+Version 1.18. Windows. WinForms.
 
 This folder is the C# edition of the Decimal Time Calculator. It is a port of
 `reference/time_calculator-v1.5.html` plus the desktop features added in v1.6
@@ -9,7 +9,7 @@ its own build, its own tests.
 
 ## What end users need
 
-Nothing. One file, `DecimalTimeCalculator-v1.17.exe`. Copy it anywhere and run
+Nothing. One file, `DecimalTimeCalculator-v1.18.exe`. Copy it anywhere and run
 it.
 
 The program targets .NET Framework 4.8, which is already installed on every
@@ -29,8 +29,8 @@ build_windows.bat
 That builds the .exe into `build\` and then runs the parity tests. It stops
 with a clear message if the SDK is missing.
 
-`build\` ends up with two files: `DecimalTimeCalculator-v1.17.exe` and a small
-`.exe.config`. Only the .exe ships. It was tested on its own in an empty
+`build\` ends up with three files: `DecimalTimeCalculator-v1.18.exe`, a small
+`.exe.config` and the Word manual. Only the .exe is needed to run the program. It was tested on its own in an empty
 folder and runs without the config. Release builds produce no `.pdb`.
 
 The `obj\` folders are scratch space the SDK uses while compiling. They can be
@@ -167,7 +167,7 @@ was not compiled into the suite at all. The form files are compiled in now, and
 these tests build the real main window, both dialogs and the Time Calculator,
 show them off-screen, and check the things this project has broken before: that
 no control sits outside its parent at four different widths, that no
-fixed-height label clips its own text, that the tab ring is the full 47 stops
+fixed-height label clips its own text, that the tab ring is the full 56 stops
 and that Enter and Space work on the ones that are not real buttons, that the
 two-minute autosave timer writes a readable file when it fires, that both close
 paths behave, and that the crash handler's last-chance save works.
@@ -197,8 +197,8 @@ screen at once. Asked for by Stephen on 2026-10-05.
 | History | 150 px, scrolls | 60 px, scrolls (exactly 3 entries visible) |
 | Note | 56 px, resizable | 35 px, scrolls |
 
-The grid still reflows: a narrower window drops to three columns, then two,
-then one. The cap only stops a very wide screen from going to five thin
+The grid still reflows: a narrower window drops to three columns, then
+two. The cap only stops a very wide screen from going to five thin
 columns instead of four comfortable ones.
 
 Everything above the history still shows in full at any card width. That is

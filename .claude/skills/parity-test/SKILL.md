@@ -45,11 +45,11 @@ v1.5 reference engine itself (2026-10-04).
 | `1 x 100001` | That number looks too large. |
 
 To add cases, extract the script from `reference/time_calculator-v1.5.html`
-(from `const ROUND_SCALE` to just before `function escapeHtml`), run it with
-`node`, and record the output here. Never write expected values by hand.
+(from `const ROUND_SCALE` to just before `function escapeHtml`), run it in the
+browser pane (node is not installed on this machine), and record the output here. Never write expected values by hand.
 
 For a deeper check, generate a few thousand random expressions, run them
-through the reference with node, save input/expected pairs to a file inside
+through the reference in the browser, save input/expected pairs to a file inside
 each edition's test folder, and have each edition's test read that file.
 
 ### Hours at the top

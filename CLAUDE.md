@@ -136,10 +136,10 @@ defaults to banker's rounding and Rust/Python differ too. Use
 
 ### Categories, order, and colors
 
-Vacation `#2b6cb0`, HIL `#6b46c1`, SLS `#b4501b`, SLF `#b02e75`,
-CTO `#2f6b4f`, LWOP `#4a5568`, Wellness `#0b7a7c`, Bereavement `#7b5a3c`,
-Misc `#5f7a14`. Red is never a category color; red means a negative total
-(`#9a3b3b`).
+Vacation `#2b6cb0`, HIL `#6b46c1`, CTO `#2f6b4f`, SLS `#b4501b`,
+Misc `#5f7a14`, SLF `#b02e75`, LWOP `#4a5568`, Wellness `#0b7a7c`,
+Bereavement `#7b5a3c`. This is the order of the cards and chips since v1.11.
+Red is never a category color; red means a negative total (`#9a3b3b`).
 
 Shades from each base color: dark = blend 30% toward black; tint = 86% toward
 white; soft = 90%; mid = 78%; line = 55%.
@@ -153,7 +153,11 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
 
 ### Layout and behavior
 
-- Nine cards, all visible, in a grid that reflows with window width.
+- Nine cards, all visible, in a grid that reflows with window width, from four
+  columns at most. The window goes no smaller than 700 by 600, where two fit
+  and a card shows down to its history.
+- Tab goes through 56 stops: Autosave, Save Now, each chip followed by its
+  hours box, then each card as expression box, Clear, Clear history, note box.
 - Each card: expression box with Clear, live Total, breakdown line, its own
   history (last 10, newest first, "Clear history" with confirm), note box.
 - Summary bar of chips, one per category, each with a box holding the hours
@@ -162,6 +166,8 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
 - Enter or typing `=` commits the expression to that card's history. An entry
   identical to the newest one is skipped. Expressions themselves are not saved.
 - Help menu has the minute-to-decimal reference table and About.
+- Tools menu has the Time Calculator (v1.11), a second window that works out
+  the difference between two times of day. Its history is never saved.
 
 ### Hours at the top (added 2026-12-15, replaces the live total on the chips)
 
@@ -182,7 +188,8 @@ unchanged; this sits on top of it.
   `20`, `20.` and `20.0` are the same.
 - A sum that changed the hours stays settled while it is still in the box: it
   keeps showing its total and pressing Enter again does nothing. Any edit to
-  it, or typing a new number at the top, makes it a new sum.
+  it, or a different number at the top, makes it a new sum. Escape in the
+  hours box puts the number back and the finished sum with it.
 - The hours move even when the history skips the entry as a repeat.
 - A result too large to start from again (over 10000) is refused with "That
   result is too large."
@@ -215,6 +222,7 @@ unchanged; this sits on top of it.
   Yes / No / Cancel.
 - Menu bar: File (Save Now, Export History, Import History, Open Autosave
   Folder, Exit), Settings (Autosave this session, Autosave at startup ON/OFF),
+  Tools (Time Calculator),
   Help (Reference table, About).
 - Export History uses the native Save As dialog. Suggested name
   `decimal-time-calculator-YYYY-MM-DD.json`. Cancel saves nothing and says
@@ -223,7 +231,8 @@ unchanged; this sits on top of it.
   autosave files, including files from v1.4 and v1.5. Validates, keeps only
   well-formed history entries (max 10 per category), asks to confirm, then
   REPLACES history and note for each category in the file. Other categories
-  are untouched. No merging.
+  are untouched. No merging. Unsaved work is overwritten and counts as settled,
+  except hours at the top that the file did not replace: those stay unsaved.
 - Status line: "No changes yet" / "Changes not exported yet" /
   "Exported at h:mm" / "Imported <file name>" (match the v1.7 reference for
   autosave-related status text).
@@ -278,6 +287,12 @@ Text encoding rules, so a note survives a round trip exactly (added 2026-10-05):
   the file is the only honest answer (added 2026-12-07, audit v2.0 V2-001).
 - Import must also strip what the note box cannot hold and TELL THE USER it
   did, rather than changing their text silently.
+- A line break in a note may be `\n` (the HTML edition) or `\r\n` (Windows). An
+  edition whose text box needs one kind converts for DISPLAY only, and keeps
+  the stored note as it was until the user edits it. A note box has no length
+  limit; a Windows text box stops at 32,767 characters unless told otherwise.
+- Files in UTF-16 or UTF-32 are refused, byte order mark or not. Some libraries
+  switch to them without saying so, .NET's `File.ReadAllText` among them.
 - Decode the file with a UTF-8 decoder that THROWS on invalid bytes, not one
   that substitutes U+FFFD. A substituting decoder reports success on a file
   that is not UTF-8 at all and mangles the note on the way in (V2-005).
@@ -298,7 +313,8 @@ Import rules that are a contract between editions, not a local choice
   `src[name] && typeof src[name] === 'object'`, and in JavaScript
   `typeof [] === "object"`, so an array passes the test and then reads an
   absent history and an absent note. Skipping it instead would make one file
-  mean two different things in two editions (V2-020).
+  mean two different things in two editions (V2-020). The hours stay as they
+  are, because an array holds none.
 - A category whose value is a string, a number, a boolean or null is skipped,
   which matches the same reference test.
 

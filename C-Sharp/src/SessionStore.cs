@@ -429,12 +429,12 @@ namespace DecimalTimeCalculator
         /// beside the program. Called once at startup; every failure is
         /// ignored, because tidying up must never stop the program opening.
         ///
-        /// Three kinds of litter, none of which anything else ever removed:
+        /// Two kinds of litter, neither of which anything else ever removed:
         /// a .tmp from a write that failed after the temp was created and
-        /// could not then be deleted; a .old from a rename fallback that did
-        /// not finish; and a ~RF......TMP, which is the backup File.Replace
-        /// makes and deletes again - one interrupted by a second copy of the
-        /// program leaves it behind for good.
+        /// could not then be deleted, and a .old from a rename fallback that
+        /// did not finish. A ~RF......TMP, which File.Replace can leave behind
+        /// in the autosave folder, is removed there only. Its name does not
+        /// say which program made it, and that folder holds nothing but ours.
         ///
         /// Only files a day old or more are touched, so nothing another copy
         /// of the program is using right now is taken away from it.
@@ -443,9 +443,10 @@ namespace DecimalTimeCalculator
         {
             SweepFolder(ProgramFolder);
             SweepFolder(AutosaveFolder);
+            SweepReplaceBackups(AutosaveFolder);
         }
 
-        private static void SweepFolder(string folder)
+        internal static void SweepFolder(string folder)
         {
             try
             {
@@ -453,43 +454,15 @@ namespace DecimalTimeCalculator
 
                 DateTime cutoff = DateTime.UtcNow.AddDays(-1);
 
-                foreach (string file in Directory.GetFiles(folder, "*.tmp"))
-                {
-                    string destination = DestinationOfTemp(file);
-
-                    // A .tmp this program did not make is none of our
-                    // business. DestinationOfTemp returns null for one, and
-                    // its own documentation says such a file is left alone -
-                    // but the test below used to read "destination != null
-                    // && ...", so a null destination fell straight through to
-                    // the delete. The folder beside the .exe is an ordinary
-                    // folder someone may keep other things in, and this swept
-                    // a day-old .tmp belonging to anything else that had
-                    // written one there.
-                    if (destination == null) continue;
-
-                    // A temp whose real file is missing is the only copy of
-                    // that save. WriteFile keeps it on purpose; leave it.
-                    if (!File.Exists(destination)) continue;
-                    DeleteIfOlderThan(file, cutoff);
-                }
+                SweepOwnLeftovers(folder, ".tmp", cutoff);
+                SweepOwnLeftovers(folder, ".old", cutoff);
 
                 // The startup write test, if one was left behind by a crash
                 // between creating it and deleting it. Named explicitly
                 // because it deliberately does not carry the .<pid>.tmp shape
-                // that DestinationOfTemp recognises - it belongs to no real
+                // that DestinationOfLeftover recognises - it belongs to no real
                 // file, and the loop above would have had to keep it.
                 foreach (string file in Directory.GetFiles(folder, WriteTestPrefix + "*.tmp"))
-                {
-                    DeleteIfOlderThan(file, cutoff);
-                }
-
-                foreach (string file in Directory.GetFiles(folder, "*.old"))
-                {
-                    DeleteIfOlderThan(file, cutoff);
-                }
-
-                foreach (string file in Directory.GetFiles(folder, "~RF*.TMP"))
                 {
                     DeleteIfOlderThan(file, cutoff);
                 }
@@ -497,27 +470,60 @@ namespace DecimalTimeCalculator
             catch (Exception) { }
         }
 
-        /// <summary>
-        /// The real file a temporary name belongs to, for a name this program
-        /// made: "whatever.json.12345.tmp" gives "whatever.json". Null for any
-        /// other .tmp file, which is then left alone - a temp some other
-        /// program put in the folder is none of our business.
-        /// </summary>
-        public static string DestinationOfTemp(string file)
+        private static void SweepReplaceBackups(string folder)
         {
-            if (file == null) return null;
-            if (!file.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) return null;
-
-            string withoutTmp = file.Substring(0, file.Length - 4);
-            int dot = withoutTmp.LastIndexOf('.');
-            if (dot < 0 || dot + 1 >= withoutTmp.Length) return null;
-
-            for (int i = dot + 1; i < withoutTmp.Length; i++)
+            try
             {
-                if (withoutTmp[i] < '0' || withoutTmp[i] > '9') return null;
+                if (!Directory.Exists(folder)) return;
+                foreach (string file in Directory.GetFiles(folder, "~RF*.TMP"))
+                {
+                    DeleteIfOlderThan(file, DateTime.UtcNow.AddDays(-1));
+                }
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>
+        /// Removes old leftovers with the given extension, and only ones this
+        /// program made. The folder beside the .exe is an ordinary folder
+        /// someone may keep other things in. This once deleted any day-old
+        /// .tmp there, and after that was repaired, still any day-old .old.
+        ///
+        /// A leftover whose real file is missing is kept as well. It may be the
+        /// only copy of that save, and WriteFile keeps it on purpose.
+        /// </summary>
+        private static void SweepOwnLeftovers(string folder, string extension, DateTime cutoff)
+        {
+            foreach (string file in Directory.GetFiles(folder, "*" + extension))
+            {
+                string destination = DestinationOfLeftover(file, extension);
+                if (destination == null || !File.Exists(destination)) continue;
+                DeleteIfOlderThan(file, cutoff);
+            }
+        }
+
+        /// <summary>
+        /// The real file a leftover belongs to, for a name this program made:
+        /// "whatever.json.12345.tmp" gives "whatever.json". Null for any other
+        /// file, which is then left alone.
+        /// </summary>
+        private static string DestinationOfLeftover(string file, string extension)
+        {
+            if (!file.EndsWith(extension, StringComparison.OrdinalIgnoreCase)) return null;
+
+            string rest = file.Substring(0, file.Length - extension.Length);
+            int dot = rest.LastIndexOf('.');
+            if (dot < 0 || dot + 1 >= rest.Length) return null;
+
+            for (int i = dot + 1; i < rest.Length; i++)
+            {
+                if (rest[i] < '0' || rest[i] > '9') return null;
             }
 
-            return withoutTmp.Substring(0, dot);
+            string destination = rest.Substring(0, dot);
+            return destination.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+                ? destination
+                : null;
         }
 
         private static void DeleteIfOlderThan(string file, DateTime cutoff)
@@ -531,6 +537,30 @@ namespace DecimalTimeCalculator
         }
 
         // ---- Reading ----
+
+        /// <summary>
+        /// The text of a file to import. Throws DecoderFallbackException when
+        /// the file is not UTF-8.
+        ///
+        /// A THROWING decoder, not Encoding.UTF8, which never fails: every byte
+        /// it cannot make sense of becomes U+FFFD, the replacement character. A
+        /// note written in Windows-1252, which an older Notepad still produces,
+        /// was imported as "caf? ? na?ve" and reported as a success. The user's
+        /// text was changed and nobody was told. Refusing the file is the
+        /// honest answer.
+        ///
+        /// The bytes are decoded here and not by File.ReadAllText, which looks
+        /// at the first few and quietly switches to UTF-16 or UTF-32. No other
+        /// edition would read such a file.
+        /// </summary>
+        public static string ReadImportText(string path)
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            bool marked = bytes.Length >= 3
+                          && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+            int start = marked ? 3 : 0;
+            return new UTF8Encoding(false, true).GetString(bytes, start, bytes.Length - start);
+        }
 
         /// <summary>
         /// Reads an export, a Save Now file, or an autosave file, including ones

@@ -111,6 +111,21 @@ namespace DecimalTimeCalculator
 
         private bool _dirty;
         private bool _autosaveOn;
+
+        // The categories whose hours changed since the last save.
+        private readonly HashSet<string> _unsavedHours = new HashSet<string>(StringComparer.Ordinal);
+
+        // How tall the card area was when the cards were last placed.
+        private int _gridHeight;
+
+        // How the closing questions are put to the user. A field, so a test
+        // can answer them without a box appearing on the screen.
+        private Func<string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> _ask =
+            delegate(string text, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton preset)
+            {
+                return MessageBox.Show(text, AppInfo.AppName, buttons, icon, preset);
+            };
+
         private bool _suppressSwitchEvents;
 
         // Setting ClientSize in the constructor raises OnClientSizeChanged
@@ -126,7 +141,12 @@ namespace DecimalTimeCalculator
             // reference stylesheet, so WinForms must not rescale them itself.
             AutoScaleMode = AutoScaleMode.None;
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(420, 520);
+
+            // Room for a card's sum, total and the top of its history under
+            // the header and the hours. At 420 by 520 those two filled the
+            // window and no card showed at all. Any taller would not fit a
+            // small laptop screen.
+            MinimumSize = new Size(700, 600);
 
             // Open wide enough for four columns, but never bigger than the
             // screen it is opening on.
@@ -190,6 +210,7 @@ namespace DecimalTimeCalculator
             _statusLabel = new Label
             {
                 Text = "No changes yet",
+                UseMnemonic = false,
                 Font = Theme.Sans(12.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
@@ -199,6 +220,10 @@ namespace DecimalTimeCalculator
             _fileMsgLabel = new Label
             {
                 Text = string.Empty,
+
+                // A file name may hold an &, which a label takes as "underline
+                // the next letter" and does not show.
+                UseMnemonic = false,
                 Font = Theme.Sans(12.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
@@ -352,6 +377,25 @@ namespace DecimalTimeCalculator
 
         // ---- Layout ----
 
+        /// <summary>
+        /// A form scrolls to whatever has the cursor each time it lays itself
+        /// out, which is several times in every resize. LayoutGrid decides
+        /// whether that is wanted, so the cards hold still until it has.
+        /// </summary>
+        protected override void OnLayout(LayoutEventArgs levent)
+        {
+            if (_gridHost == null)
+            {
+                base.OnLayout(levent);
+                return;
+            }
+
+            bool held = _gridHost.HoldStill;
+            _gridHost.HoldStill = true;
+            try { base.OnLayout(levent); }
+            finally { _gridHost.HoldStill = held; }
+        }
+
         protected override void OnClientSizeChanged(EventArgs e)
         {
             base.OnClientSizeChanged(e);
@@ -404,7 +448,7 @@ namespace DecimalTimeCalculator
             // makes the header shorter and leaves more of the window for cards.
             int subtitleWidth = Math.Min(820, Math.Max(MinSubtitleWidth, sheet.Width - statusWidth - 24));
 
-            // The subtitle is five sentences of explanation and its height
+            // The subtitle is a paragraph of explanation and its height
             // depends on how wide the window is, so it is measured rather than
             // guessed. Guessing is what clipped it mid-sentence before.
             int subtitleHeight = MeasuredHeight(_subtitleLabel, subtitleWidth);
@@ -467,6 +511,15 @@ namespace DecimalTimeCalculator
         private void LayoutGrid()
         {
             int width = _gridHost.ClientSize.Width;
+
+            // Asked before anything moves, against the height the user was
+            // last looking at.
+            CategoryCard inUse = null;
+            foreach (CategoryCard card in _cards)
+            {
+                if (card.ContainsFocus && card.Bottom > 0 && card.Top < _gridHeight) inUse = card;
+            }
+
             PlaceCards();
 
             // Placing the cards can make the scroll bar appear or go away,
@@ -475,11 +528,11 @@ namespace DecimalTimeCalculator
             // sideways one appeared. That is how the window used to open.
             if (_gridHost.ClientSize.Width != width) PlaceCards();
 
-            // The card being worked on may have moved to another row.
-            foreach (CategoryCard card in _cards)
-            {
-                if (card.ContainsFocus) _gridHost.ScrollControlIntoView(card);
-            }
+            // The card being worked on may have moved to another row. Only if
+            // it was in sight: someone who left the cursor in one card and
+            // scrolled away to read another does not want to be taken back.
+            if (inUse != null) _gridHost.ScrollControlIntoView(inUse);
+            _gridHeight = _gridHost.ClientSize.Height;
         }
 
         /// <summary>
@@ -547,11 +600,13 @@ namespace DecimalTimeCalculator
             if (!_chips.TryGetValue(card.CategoryName, out chip)) return;
 
             chip.SetHours(card.State.Hours);
+            _unsavedHours.Add(card.CategoryName);
         }
 
         private void ChipHoursChanged(object sender, EventArgs e)
         {
             SummaryChip chip = (SummaryChip)sender;
+            _unsavedHours.Add(chip.Text);
             ((CategoryCard)chip.Tag).SetHours(chip.Hours);
         }
 
@@ -589,6 +644,12 @@ namespace DecimalTimeCalculator
         {
             _dirty = true;
             SetStatus("Changes not exported yet", true);
+        }
+
+        private void MarkSaved()
+        {
+            _dirty = false;
+            _unsavedHours.Clear();
         }
 
         /// <summary>
@@ -664,6 +725,10 @@ namespace DecimalTimeCalculator
                 if (!form.WriteSessionFile(out error)) return false;
 
                 savedAs = SessionStore.SessionFilePath(form._openedAt);
+
+                // It is in the file now. Left set, closing would ask about
+                // saving work the program has just said it saved.
+                form.MarkSaved();
                 return true;
             }
             catch (Exception)
@@ -717,7 +782,7 @@ namespace DecimalTimeCalculator
                 return;
             }
 
-            _dirty = false;
+            MarkSaved();
             SetStatus("Saved at " + ShortTime(DateTime.Now), false);
             ShowFileMessage("Saved to " + SessionStore.SessionFileName(_openedAt), false);
 
@@ -737,7 +802,7 @@ namespace DecimalTimeCalculator
                 return;
             }
 
-            _dirty = false;
+            MarkSaved();
             SetStatus("Autosaved at " + ShortTime(DateTime.Now), false);
             ShowFileMessage("Autosaved to " + SessionStore.SessionFileName(_openedAt), false);
         }
@@ -835,7 +900,7 @@ namespace DecimalTimeCalculator
                     return;
                 }
 
-                _dirty = false;
+                MarkSaved();
                 SetStatus("Exported at " + ShortTime(DateTime.Now), false);
                 ShowFileMessage("Exported to " + Path.GetFileName(dialog.FileName) + ".", false);
             }
@@ -884,17 +949,7 @@ namespace DecimalTimeCalculator
                 string text;
                 try
                 {
-                    // A THROWING decoder, not Encoding.UTF8.
-                    //
-                    // Encoding.UTF8 never fails: every byte it cannot make
-                    // sense of becomes U+FFFD, the replacement character. A
-                    // note written in Windows-1252 - which is still what
-                    // Notepad produces on an older default - therefore
-                    // imported as "caf? ? na?ve" and the status line reported
-                    // it as a success. The user's text was changed and nobody
-                    // was told, which is the one thing a file operation here
-                    // must never do. Refusing the file is the honest answer.
-                    text = File.ReadAllText(dialog.FileName, new UTF8Encoding(false, true));
+                    text = SessionStore.ReadImportText(dialog.FileName);
                 }
                 catch (DecoderFallbackException)
                 {
@@ -949,32 +1004,55 @@ namespace DecimalTimeCalculator
                     return;
                 }
 
-                // Categories missing from the file are left exactly as they are.
-                foreach (CategoryCard card in _cards)
-                {
-                    CategoryState incoming;
-                    if (result.Found.TryGetValue(card.CategoryName, out incoming))
-                    {
-                        card.SetState(incoming);
-                    }
-                }
+                TakeImport(result, fileName);
+            }
+        }
 
-                // The window now matches the file that was just read.
+        /// <summary>Puts an imported file on the cards, once the user has agreed to it.</summary>
+        private void TakeImport(ImportResult result, string fileName)
+        {
+            // Categories missing from the file are left exactly as they are.
+            foreach (CategoryCard card in _cards)
+            {
+                CategoryState incoming;
+                if (result.Found.TryGetValue(card.CategoryName, out incoming))
+                {
+                    card.SetState(incoming);
+                    if (incoming.Hours != null) _unsavedHours.Remove(card.CategoryName);
+                }
+            }
+
+            // An import overwrites what was not saved, so there is nothing
+            // left to ask about, except hours the file did not have. Those are
+            // still on the screen and still not saved.
+            bool hoursLeft = _unsavedHours.Count > 0;
+            if (hoursLeft)
+            {
+                MarkDirty();
+            }
+            else
+            {
                 _dirty = false;
                 SetStatus("Imported " + fileName, false);
-
-                string message = "Imported " + count + categoryWord + " from " + fileName + ".";
-                if (result.TextWasChanged)
-                {
-                    // Said out loud on purpose. A character the note box cannot
-                    // hold had to be dropped, and the user is better off
-                    // knowing their file and this window no longer match than
-                    // finding out when the text disappears.
-                    message += " Some text in that file held a character a note box"
-                               + " cannot store, and it was left out.";
-                }
-                ShowFileMessage(message, false);
             }
+
+            int count = result.Found.Count;
+            string message = "Imported " + count + (count == 1 ? " category" : " categories")
+                             + " from " + fileName + ".";
+            if (hoursLeft)
+            {
+                message += " The hours you changed are not in that file and are not saved yet.";
+            }
+            if (result.TextWasChanged)
+            {
+                // Said out loud on purpose. A character the note box cannot
+                // hold had to be dropped, and the user is better off
+                // knowing their file and this window no longer match than
+                // finding out when the text disappears.
+                message += " Some text in that file held a character a note box"
+                           + " cannot store, and it was left out.";
+            }
+            ShowFileMessage(message, false);
         }
 
         /// <summary>
@@ -1094,23 +1172,24 @@ namespace DecimalTimeCalculator
                 string error;
                 if (!WriteSessionFile(out error))
                 {
-                    DialogResult closeAnyway = MessageBox.Show(
+                    DialogResult closeAnyway = _ask(
                         "Autosave could not save your changes:\n\n" + error
                         + "\n\nClose anyway and lose them?",
-                        AppInfo.AppName,
                         MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Warning);
+                        MessageBoxIcon.Warning,
+                        // No, so that Enter never loses the work.
+                        MessageBoxDefaultButton.Button2);
 
                     if (closeAnyway != DialogResult.Yes) e.Cancel = true;
                 }
                 return;
             }
 
-            DialogResult answer = MessageBox.Show(
+            DialogResult answer = _ask(
                 "Save your changes before closing?",
-                AppInfo.AppName,
                 MessageBoxButtons.YesNoCancel,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1);
 
             if (answer == DialogResult.Cancel)
             {
@@ -1123,11 +1202,10 @@ namespace DecimalTimeCalculator
                 string error;
                 if (!WriteSessionFile(out error))
                 {
-                    MessageBox.Show(
-                        "The file could not be saved:\n\n" + error,
-                        AppInfo.AppName,
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    _ask("The file could not be saved:\n\n" + error,
+                         MessageBoxButtons.OK,
+                         MessageBoxIcon.Warning,
+                         MessageBoxDefaultButton.Button1);
                     e.Cancel = true;
                 }
             }
