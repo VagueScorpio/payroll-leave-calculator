@@ -415,8 +415,11 @@ the parity ones and the batch ones will.
     the comparing.
   - A HALF-REDRAWN window. PrintWindow reads from the compositor, which can lag:
     one figure had its first box updated and the rest still showing the old
-    answer. The probe now redraws and calls DwmFlush first. Fixed 2026-12-15;
-    four runs were then identical.
+    answer. The probe now redraws and calls DwmFlush first. That made it
+    rarer, not impossible: later the same day, 4 runs in 6 still had a
+    half-drawn figure, a different one each time. Run the probe again until
+    the only differences are ones you can explain, and LOOK at any figure that
+    moved before building the manual.
 
 - Producing a .docx on this machine: node is not installed, so the docx skill's
   docx-js route fails at the first require. Pandoc (C:/Program Files/Pandoc)
