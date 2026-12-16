@@ -69,9 +69,9 @@ dark pixels inside a text box, that is what it is.
 
 **Do not build this with the .NET SDK.** `csc.exe` writes no application
 manifest, which leaves the probe DPI-unaware, and it has to stay that way.
-A DPI-aware process gets physical pixels back from `GetWindowRect` while this
-DPI-unaware app still draws at logical size, and every bitmap comes out with
-black slack down one side.
+The program itself calls `Theme.TakeOverScaling` at startup and draws for the
+display's scaling. The probe does not, so its figures come out at 100% on any
+machine and can be compared from one release to the next.
 
 **Do not change the demo values** — Vacation hours `20.0` with `20.0 - 6.5`
 logged, CTO hours `40.0`, HIL `2.0 - 5.5`, SLS `4.6 + 3.75` — unless the manual's text changes with them.

@@ -1,6 +1,6 @@
 # Decimal Time Calculator - C# edition
 
-Version 1.20. Windows. WinForms.
+Version 1.21. Windows. WinForms.
 
 This folder is the C# edition of the Decimal Time Calculator. It is a port of
 `reference/time_calculator-v1.5.html` plus the desktop features added in v1.6
@@ -9,7 +9,7 @@ its own build, its own tests.
 
 ## What end users need
 
-Nothing. One file, `DecimalTimeCalculator-v1.20.exe`. Copy it anywhere and run
+Nothing. One file, `DecimalTimeCalculator-v1.21.exe`. Copy it anywhere and run
 it.
 
 The program targets .NET Framework 4.8, which is already installed on every
@@ -29,7 +29,7 @@ build_windows.bat
 That builds the .exe into `build\` and then runs the parity tests. It stops
 with a clear message if the SDK is missing.
 
-`build\` ends up with three files: `DecimalTimeCalculator-v1.20.exe`, a small
+`build\` ends up with three files: `DecimalTimeCalculator-v1.21.exe`, a small
 `.exe.config` and the Word manual. Only the .exe is needed to run the program. It was tested on its own in an empty
 folder and runs without the config. Release builds produce no `.pdb`.
 
@@ -206,8 +206,8 @@ deliberate — a total you have to scroll to find would be useless. Only the two
 sections that can afford it, history and the note, gave up their space.
 
 Two numbers to turn if the balance is wrong, both in `src\CategoryCard.cs`.
-`HistoryHeight` is written as `3 * 20 + 24`, which reads as "three rows of
-20px plus the heading" — change the 3 to show more or fewer entries before
+`HistoryHeight` is written as three rows of `RowHeight` plus 24 for the
+heading — change the 3 to show more or fewer entries before
 scrolling. `NoteHeight` is the note band, and 58 is about its floor: a
 Windows scrollbar needs roughly 34px to draw both arrows, and anything
 shorter looks broken. The card height follows from the band heights, so
@@ -222,11 +222,11 @@ changing either changes the card. `MaxColumns` and `PageMaxWidth` in
   because written raw it is not valid UTF-8 and would be silently replaced.
   Every edition's reader has to accept those escapes - see CLAUDE.md.
 
-- **Display scaling.** Every position in the UI is a literal pixel taken from
-  the reference stylesheet, and the program is DPI-unaware, so Windows scales
-  the whole window above 100%. Sizes stay correct; text is slightly soft at
-  125% and 150%. Laying the UI out in scaled units would fix it and is the
-  obvious next improvement if it bothers anyone.
+- **Display scaling.** Sizes are written as they are at 100% and go through
+  `Theme.Px`, which scales them to the display. The scaling is read once, when
+  the program opens. On a second screen with a different scaling, or after the
+  scaling is changed, Windows stretches the window until the program is opened
+  again.
 - **Long history rows.** The browser gives an over-long expression its own
   sideways scrollbar inside the row. Here the expression is clipped with an
   ellipsis and the value is always shown in full.

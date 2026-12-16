@@ -43,11 +43,14 @@ namespace DecimalTimeCalculator
         // The reference caps its content at 1120px because a web page that
         // wide is hard to read. A four-column grid is not prose, so the cap
         // here is just wide enough to keep four cards a sensible width.
-        private const int PageMaxWidth = MaxColumns * 380 + (MaxColumns - 1) * 16;
+        private static int PageMaxWidth
+        {
+            get { return MaxColumns * Theme.Px(380) + (MaxColumns - 1) * CardGap; }
+        }
 
-        private const int SidePadding = 16;
-        private const int CardGap = 16;
-        private const int ChipGap = 8;
+        private static int SidePadding { get { return Theme.Px(16); } }
+        private static int CardGap { get { return Theme.Px(16); } }
+        private static int ChipGap { get { return Theme.Px(8); } }
         private const int AutosaveMinutes = 2;
 
         // One filter, used by both the export and the import dialog. It was
@@ -78,7 +81,7 @@ namespace DecimalTimeCalculator
             new Dictionary<string, SummaryChip>(StringComparer.Ordinal);
 
         // The least room the header explanation is given beside the messages.
-        private const int MinSubtitleWidth = 180;
+        private static int MinSubtitleWidth { get { return Theme.Px(180); } }
 
         private readonly Panel _headerPanel;
         private readonly Label _titleLabel;
@@ -137,8 +140,9 @@ namespace DecimalTimeCalculator
         {
             Text = AppInfo.WindowTitle;
             BackColor = Categories.Paper;
-            // Every position in this file is a literal pixel taken from the
-            // reference stylesheet, so WinForms must not rescale them itself.
+            // Every position in this file is a pixel taken from the reference
+            // stylesheet and scaled by Theme.Px, so WinForms must not rescale
+            // them a second time.
             AutoScaleMode = AutoScaleMode.None;
             StartPosition = FormStartPosition.CenterScreen;
 
@@ -146,7 +150,7 @@ namespace DecimalTimeCalculator
             // the header and the hours. At 420 by 520 those two filled the
             // window and no card showed at all. Any taller would not fit a
             // small laptop screen.
-            MinimumSize = new Size(700, 600);
+            MinimumSize = new Size(Theme.Px(700), Theme.Px(600));
 
             // Open wide enough for four columns, but never bigger than the
             // screen it is opening on.
@@ -162,12 +166,12 @@ namespace DecimalTimeCalculator
                 : new Rectangle(0, 0, 1280, 800);
 
             ClientSize = new Size(
-                Math.Min(1480, Math.Max(640, work.Width - 60)),
-                Math.Min(900, Math.Max(480, work.Height - 60)));
+                Math.Min(Theme.Px(1480), Math.Max(Theme.Px(640), work.Width - Theme.Px(60))),
+                Math.Min(Theme.Px(900), Math.Max(Theme.Px(480), work.Height - Theme.Px(60))));
             Font = Theme.Sans(12.5);
 
-            _headerPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = 96 };
-            _summaryPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = 70 };
+            _headerPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = Theme.Px(96) };
+            _summaryPanel = new Panel { Dock = DockStyle.Top, BackColor = Categories.Paper, Height = Theme.Px(70) };
             _gridHost = new CardGrid { Dock = DockStyle.Fill, BackColor = Categories.Paper, AutoScroll = true };
 
             // ---- Header ----
@@ -251,7 +255,7 @@ namespace DecimalTimeCalculator
                 BackColor = Categories.Accent,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Size = new Size(88, 28)
+                Size = new Size(Theme.Px(88), Theme.Px(28))
             };
             _saveNowButton.FlatAppearance.BorderColor = Categories.Accent;
             _saveNowButton.Click += SaveNowClicked;
@@ -409,7 +413,7 @@ namespace DecimalTimeCalculator
         /// <summary>The content area, capped and centred the way the CSS sheet is.</summary>
         private Rectangle SheetArea(int hostWidth)
         {
-            int usable = Math.Max(300, hostWidth - SidePadding * 2);
+            int usable = Math.Max(Theme.Px(300), hostWidth - SidePadding * 2);
             int width = Math.Min(PageMaxWidth, usable);
             int left = SidePadding + Math.Max(0, (usable - width) / 2);
             return new Rectangle(left, 0, width, 0);
@@ -420,16 +424,16 @@ namespace DecimalTimeCalculator
             Rectangle sheet = SheetArea(_headerPanel.ClientSize.Width);
             if (sheet.Width <= 0) return;
 
-            _titleLabel.Location = new Point(sheet.Left, 14);
-            _versionLabel.Location = new Point(sheet.Left + _titleLabel.Width + 6, 18);
+            _titleLabel.Location = new Point(sheet.Left, Theme.Px(14));
+            _versionLabel.Location = new Point(sheet.Left + _titleLabel.Width + Theme.Px(6), Theme.Px(18));
 
             // The right-hand controls are placed first, because the subtitle has
             // to wrap inside whatever width is left over.
             int rightEdge = sheet.Right;
-            _saveNowButton.Location = new Point(rightEdge - _saveNowButton.Width, 12);
+            _saveNowButton.Location = new Point(rightEdge - _saveNowButton.Width, Theme.Px(12));
             _autosaveSwitch.Location = new Point(
-                _saveNowButton.Left - _autosaveSwitch.Width - 12,
-                16);
+                _saveNowButton.Left - _autosaveSwitch.Width - Theme.Px(12),
+                Theme.Px(16));
 
             // In the narrowest window the version runs into the Autosave box
             // and covers the tick. The title bar says the version as well.
@@ -437,28 +441,29 @@ namespace DecimalTimeCalculator
 
             // The status line carries a whole file name, so it gets a generous
             // share. The subtitle then wraps into whatever is left.
-            int statusWidth = Math.Min(460, Math.Max(200, sheet.Width / 2));
+            int statusWidth = Math.Min(Theme.Px(460), Math.Max(Theme.Px(200), sheet.Width / 2));
 
             // Never over the subtitle: that cut the first letters off a message.
-            statusWidth = Math.Min(statusWidth, sheet.Width - MinSubtitleWidth - 24);
-            _statusLabel.SetBounds(rightEdge - statusWidth, 46, statusWidth, 18);
-            _fileMsgLabel.SetBounds(rightEdge - statusWidth, 64, statusWidth, 18);
+            statusWidth = Math.Min(statusWidth, sheet.Width - MinSubtitleWidth - Theme.Px(24));
+            _statusLabel.SetBounds(rightEdge - statusWidth, Theme.Px(46), statusWidth, Theme.Px(18));
+            _fileMsgLabel.SetBounds(rightEdge - statusWidth, Theme.Px(64), statusWidth, Theme.Px(18));
 
             // Letting the subtitle run wider puts it on fewer lines, which
             // makes the header shorter and leaves more of the window for cards.
-            int subtitleWidth = Math.Min(820, Math.Max(MinSubtitleWidth, sheet.Width - statusWidth - 24));
+            int subtitleWidth = Math.Min(
+                Theme.Px(820), Math.Max(MinSubtitleWidth, sheet.Width - statusWidth - Theme.Px(24)));
 
             // The subtitle is a paragraph of explanation and its height
             // depends on how wide the window is, so it is measured rather than
             // guessed. Guessing is what clipped it mid-sentence before.
             int subtitleHeight = MeasuredHeight(_subtitleLabel, subtitleWidth);
-            _subtitleLabel.SetBounds(sheet.Left, 40, subtitleWidth, subtitleHeight);
+            _subtitleLabel.SetBounds(sheet.Left, Theme.Px(40), subtitleWidth, subtitleHeight);
 
             // The header has to clear whichever column is taller: the subtitle
             // on the left, or the two status lines on the right.
-            int subtitleBottom = 40 + subtitleHeight;
-            int statusBottom = 64 + 18;
-            _headerPanel.Height = Math.Max(subtitleBottom, statusBottom) + 10;
+            int subtitleBottom = Theme.Px(40) + subtitleHeight;
+            int statusBottom = Theme.Px(64) + Theme.Px(18);
+            _headerPanel.Height = Math.Max(subtitleBottom, statusBottom) + Theme.Px(10);
         }
 
         /// <summary>
@@ -472,7 +477,7 @@ namespace DecimalTimeCalculator
                 new Size(width, int.MaxValue),
                 TextFormatFlags.WordBreak);
 
-            return measured.Height + 4;
+            return measured.Height + Theme.Px(4);
         }
 
         private void LayoutSummary()
@@ -481,7 +486,7 @@ namespace DecimalTimeCalculator
             if (sheet.Width <= 0) return;
 
             int x = sheet.Left;
-            int y = 10;
+            int y = Theme.Px(10);
             int rowHeight = SummaryChip.ChipHeight;
 
             foreach (string name in Categories.Names)
@@ -498,13 +503,13 @@ namespace DecimalTimeCalculator
                 x += chip.Width + ChipGap;
             }
 
-            _summaryPanel.Height = y + rowHeight + 14;
+            _summaryPanel.Height = y + rowHeight + Theme.Px(14);
         }
 
         /// <summary>
         /// Works out how many columns fit, then shares the leftover space
         /// between them, which is what the CSS auto-fill rule does. The column
-        /// width is CategoryCard.MinWidth, which is 260 - read it from there
+        /// width is CategoryCard.MinWidth - read it from there
         /// rather than repeating the number here, which is how this comment
         /// came to claim 320 for a while.
         /// </summary>
@@ -1126,8 +1131,8 @@ namespace DecimalTimeCalculator
             // Placed just inside the top-right of this window, so it does not
             // land on top of the expression boxes.
             _timeCalculator.Location = new Point(
-                Bounds.Right - _timeCalculator.Width - 40,
-                Bounds.Top + 70);
+                Bounds.Right - _timeCalculator.Width - Theme.Px(40),
+                Bounds.Top + Theme.Px(70));
 
             _timeCalculator.Show(this);
         }

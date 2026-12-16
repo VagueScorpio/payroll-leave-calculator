@@ -18,6 +18,9 @@ namespace DecimalTimeCalculator
         [STAThread]
         private static void Main()
         {
+            // Before anything that could make a window.
+            Theme.TakeOverScaling();
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 

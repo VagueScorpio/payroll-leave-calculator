@@ -27,9 +27,9 @@
 //
 //   The process must stay DPI-UNAWARE. csc.exe writes no application
 //   manifest, so an .exe built by capture_figures.bat is unaware by default.
-//   Do not add one. A DPI-aware process gets physical pixels back from
-//   GetWindowRect while this DPI-unaware app still draws at logical size,
-//   which leaves black slack down the side of every bitmap.
+//   Do not add one. The program calls Theme.TakeOverScaling at startup and
+//   draws for the display's scaling. The probe does not, so the figures come
+//   out at 100% on any machine and can be compared between releases.
 //
 //   PrintWindow leaves anything it did not draw as pure black, so every
 //   capture is trimmed of black edges afterwards. That also removes the

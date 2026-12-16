@@ -13,8 +13,8 @@ rem with "git diff --stat manual-figures" before committing: a figure that
 rem has not changed will not show up there at all.
 rem
 rem Do NOT replace csc.exe with the .NET SDK here. csc.exe writes no
-rem application manifest, which leaves the probe DPI-unaware, and it has to
-rem stay that way to match the app. See the header of FigProbe.cs.
+rem application manifest, which leaves the probe DPI-unaware, so the figures
+rem come out at 100% on any machine. See the header of FigProbe.cs.
 
 setlocal
 

@@ -7,10 +7,10 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Current app version: v1.20, RELEASED 2026-12-15. Tag `v1.20`, GitHub release
+- Current app version: v1.21, RELEASED 2026-12-16. Tag `v1.21`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.21. Nothing is waiting.
-- Test suite: 1847 checks, 0 failures on BOTH `build_windows.bat` and
+- Next app version: v1.22. Nothing is waiting.
+- Test suite: 1929 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
   off-screen; the five form files are compiled into the suite now and before
@@ -28,7 +28,8 @@ where things stand, what was decided, and what is still open.
   by three explicit `TabIndex` lines in MainForm, NOT by `Controls.Add` order.
   Rust and Python must copy the order, not the mechanism.
 - Releases: v1.10 (first in this repo), v1.11, v1.12, v1.13, all 2026-12-06;
-  v1.14 and v1.15 on 2026-12-07; v1.16 to v1.20 on 2026-12-15.
+  v1.14 and v1.15 on 2026-12-07; v1.16 to v1.20 on 2026-12-15; v1.21 on
+  2026-12-16.
   v1.7 was the last version built outside this repo, in claude.ai chats; its
   sources are still not in `reference/`.
   https://github.com/VagueScorpio/payroll-leave-calculator/releases
@@ -40,7 +41,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | released | 1.20 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | released | 1.21 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -56,6 +57,13 @@ where things stand, what was decided, and what is still open.
 | v1.7 Python source (.py, build_linux.sh) | still missing - ask Stephen |
 
 ## Decisions (newest first)
+
+- 2026-12-16 (own display scaling, RELEASED AS v1.21): the program tells Windows
+  it scales itself, and every size and font goes through `Theme.Px`. Read once
+  at startup, for the main screen. Following a second screen with another
+  scaling was left out: it needs a config file beside the .exe, and the .exe
+  must work alone. 100% is pixel-identical to v1.20. The figure probe and the
+  tests stay at 100%; `ScalingCases` sets `Theme.Scale` for the rest.
 
 - 2026-12-15 (independent audit v2.1, RELEASED AS v1.18): 23 findings, all
   repaired. Report and fix log in
@@ -224,6 +232,12 @@ with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
 
+- 2026-12-16 (v1.21 released): "Fix the Narrator blue box". The fault measured
+  first: v1.20 reported a box at 59,303 that was at 74,379. Now 235 positions
+  in four windows match at 125%. 1847 checks -> 1929, both build scripts, SDK
+  last. NOT watched with Narrator running: Stephen was on another device and
+  the screen permission can only be given at the PC.
+
 - 2026-12-15 (v1.20 released): v1.19 used by hand for a working
   day, then "fix everything". Tab into a note, menus needing two clicks, Escape
   in the Time Calculator, and the screen reader names. 1828 checks -> 1847, both
@@ -234,30 +248,10 @@ with a size limit: a lesson does not stop being true.
   Escape repairs, sums, the hints through scrolling and resizing, a real
   two-minute autosave, and closing and importing it all back.
 
-- 2026-12-15 (v1.19 released): the import message says "Changed hours not saved
-  yet." first, so it is no longer cut off. 1828 checks, both build scripts, SDK
-  last. Nothing else in the program changed. A figure came back half drawn and
-  was caught by the comparison with v1.18; see LESSONS.md.
-  Driven by hand after the release with no faults found: the new message at the
-  smallest window, imports, sums, a 51,212-character note exported and brought
-  back whole, Export, Settings, Help, and both ways of closing.
-
-- 2026-12-15 (v1.18 released: audit v2.1 and its repairs): whole project read line by
-  line, then "Auto-fix everything". 1749 checks -> 1827, both build scripts, SDK
-  last. The worst was the startup clean-up deleting other programs' `.old` files.
-  Driven by hand after the release, with the mouse and keyboard: the startup
-  clean-up, Escape in an hours box, three imports, resizing, the smallest window,
-  and closing with the save file locked. All worked. One fault, repaired
-  the same day for v1.19: after importing a file without hours, the message line was cut off before it
-  says the changed hours are not saved. That part comes first now.
-
-- 2026-12-15 (v1.17 released): hours at the top, above, and six repairs found
-  by using it. 1650 checks -> 1749, both build scripts, SDK last. The real .exe
-  was driven from outside (87 checks, with a real two-minute autosave) and then
-  by hand with the mouse and keyboard. Each way found faults the one before had
-  passed: typing `=` put the cursor at the front of the sum, and the cards fell
-  out of line on a resize. Manual rewritten, 45 pages, all figures retaken with
-  new demo values. Resize speed measured again, unchanged.
+- 2026-12-15 (v1.17, v1.18 and v1.19 released): hours at the top; audit v2.1
+  and its 23 repairs; the import message says "Changed hours not saved yet."
+  first. Each was driven by hand after release. Using it found faults the
+  automated ways had passed every time.
 
 - 2026-10-04 to 2026-12-15 (rolled-up summary): the project went from nothing
   to seven published releases, v1.10 through v1.16. Decisions above,
@@ -320,9 +314,10 @@ with a size limit: a lesson does not stop being true.
 
 ## Still not done
 
-- Narrator draws its blue box in the wrong place at 125%, because the program
-  is DPI-unaware and Windows stretches it. Putting it right means making every
-  hand-placed size scale. What Narrator says aloud was not checked.
+- Narrator's blue box has not been watched on v1.21, only the positions it is
+  drawn from. What Narrator says aloud was not checked.
+- At 200% on a short screen the Time Calculator is taller than the screen. It
+  was the same before v1.21.
 - Resizing is ~18 frames a second, better but not smooth. The rest is the cost
   of real controls; see Decisions before spending more on it.
 - The card's screen reader description has not been tried with a real one.

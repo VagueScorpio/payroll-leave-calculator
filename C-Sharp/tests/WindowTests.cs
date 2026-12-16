@@ -62,6 +62,7 @@ namespace DecimalTimeCalculator.Tests
             SmallRepairCases();
             DialogCases();
             TimeCalculatorCases();
+            ScalingCases();
 
             Console.WriteLine("Windows, cards and dialogs: checked");
         }
@@ -1482,6 +1483,125 @@ namespace DecimalTimeCalculator.Tests
                     form.Hide();
                 }
             });
+        }
+
+        // ---- Display scaling ----
+
+        /// <summary>
+        /// Every window at the scalings Windows offers. The suite runs at 100%,
+        /// so without this a size that skipped Theme.Px would pass everything
+        /// above and be wrong on most laptops.
+        /// </summary>
+        private static void ScalingCases()
+        {
+            double before = Theme.Scale;
+
+            foreach (double scale in new double[] { 1.25, 1.5, 1.75, 2.0 })
+            {
+                _guard("the windows at " + (scale * 100) + "%", () =>
+                {
+                    Theme.Scale = scale;
+                    try { OneScaling(scale); }
+                    finally { Theme.Scale = before; }
+                });
+            }
+        }
+
+        private static void OneScaling(double scale)
+        {
+            string at = "at " + (scale * 100) + "% ";
+
+            using (MainForm form = new MainForm())
+            {
+                form.StartPosition = FormStartPosition.Manual;
+                form.Location = OffScreen;
+                form.ShowInTaskbar = false;
+                form.Show();
+                SetField(form, "_autosaveOn", false);
+
+                List<CategoryCard> cards = Field<List<CategoryCard>>(form, "_cards");
+                foreach (int width in new int[] { 1480, 1000, 700 })
+                {
+                    form.ClientSize = new Size((int)(width * scale), (int)(600 * scale));
+                    NothingLost(form, at + width + " wide, ");
+
+                    // Windows will not make a window much wider than the
+                    // screen, so the widest sizes cannot all be reached.
+                    if (Field<Panel>(form, "_headerPanel").Width < (int)(width * scale)) continue;
+
+                    // Written down rather than worked out with Px, or this
+                    // would only compare Px with itself.
+                    int columns = 0;
+                    foreach (CategoryCard card in cards) if (card.Top == cards[0].Top) columns++;
+                    int wanted = width == 1480 ? 4 : width == 1000 ? 3 : 2;
+                    _check(columns == wanted,
+                           at + width + " wide should fit " + wanted + " columns (fits " + columns + ")");
+                }
+
+                // The painted text has no label to measure, so its rooms are
+                // checked against the fonts.
+                CategoryCard first = cards[0];
+                Field<PlaceholderTextBox>(first, "_exprBox").Text = "4.7 + 3.2 + 4.5";
+                Fits(first, "_headBand", Field<Font>(first, "_titleFont"), at);
+                Fits(first, "_resultBounds", Field<Font>(first, "_resultFont"), at);
+                Fits(first, "_breakdownBounds", Field<Font>(first, "_breakdownFont"), at);
+
+                HistoryListPanel list = Field<HistoryListPanel>(first, "_historyList");
+                _check(list.ClientSize.Height / HistoryListPanel.RowHeight == 3,
+                       at + "the history should show three rows (" + list.ClientSize.Height + " high)");
+                _check(Near(first.Height, 287 * scale), at + "a card should be 287 high, scaled (is "
+                       + first.Height + ")");
+                _check(Near(Field<Button>(form, "_saveNowButton").Width, 88 * scale),
+                       at + "Save Now should be 88 wide, scaled");
+
+                form.Hide();
+            }
+
+            using (TimeCalculatorForm form = new TimeCalculatorForm())
+            {
+                ShowAndCheck(form, at + "the time calculator: ");
+                _check(Near(form.ClientSize.Width, 332 * scale),
+                       at + "the time calculator should be 332 wide, scaled");
+            }
+            using (ReferenceTableForm form = new ReferenceTableForm())
+            {
+                ShowAndCheck(form, at + "the reference table: ");
+            }
+            using (AboutForm form = new AboutForm())
+            {
+                ShowAndCheck(form, at + "About: ");
+            }
+        }
+
+        private static void ShowAndCheck(Form form, string where)
+        {
+            form.StartPosition = FormStartPosition.Manual;
+            form.Location = OffScreen;
+            form.ShowInTaskbar = false;
+            form.Show();
+            NothingLost(form, where);
+            form.Hide();
+        }
+
+        private static void NothingLost(Form form, string where)
+        {
+            string outside = FirstControlOutsideItsParent(form);
+            _check(outside == null, where + "every control should be inside (" + outside + ")");
+            string clipped = FirstClippedLabel(form);
+            _check(clipped == null, where + "every label should show all its text (" + clipped + ")");
+        }
+
+        private static void Fits(CategoryCard card, string room, Font font, string at)
+        {
+            int have = Field<Rectangle>(card, room).Height;
+            int need = TextRenderer.MeasureText("0.0", font).Height;
+            _check(need <= have + 1, at + room + " is " + have + " high and its text needs " + need);
+        }
+
+        /// <summary>Within the rounding of the handful of sizes it is made of.</summary>
+        private static bool Near(int actual, double wanted)
+        {
+            return Math.Abs(actual - wanted) <= 8;
         }
 
         // ---- Helpers ----

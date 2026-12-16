@@ -19,12 +19,12 @@ namespace DecimalTimeCalculator
 {
     internal sealed class SummaryChip : Control
     {
-        public const int ChipHeight = 52;
-        private const int EdgeWidth = 4;
-        private const int PadLeft = 12;
-        private const int FieldTop = 24;
-        private const int FieldHeight = 23;
-        private const int MinChipWidth = 92;
+        public static int ChipHeight { get { return Theme.Px(52); } }
+        private static int EdgeWidth { get { return Theme.Px(4); } }
+        private static int PadLeft { get { return Theme.Px(12); } }
+        private static int FieldTop { get { return Theme.Px(24); } }
+        private static int FieldHeight { get { return Theme.Px(23); } }
+        private static int MinChipWidth { get { return Theme.Px(92); } }
 
         private readonly Shades _shades;
         private readonly Font _nameFont;
@@ -77,7 +77,7 @@ namespace DecimalTimeCalculator
             // Room for the longest number the box takes. The width does not
             // follow the number, so the row never shifts while someone types.
             Font hoursFont = Theme.Mono(16);
-            _fieldWidth = TextRenderer.MeasureText("-10000.0", hoursFont).Width + 12;
+            _fieldWidth = TextRenderer.MeasureText("-10000.0", hoursFont).Width + Theme.Px(12);
             int nameWidth = TextRenderer.MeasureText(name, _nameFont).Width;
             Width = Math.Max(MinChipWidth,
                              EdgeWidth + PadLeft + Math.Max(nameWidth, _fieldWidth) + PadLeft);
@@ -92,9 +92,9 @@ namespace DecimalTimeCalculator
                 PlaceholderText = "hours",
                 AccessibleName = name + " hours to start with"
             };
-            _hoursBox.SetBounds(EdgeWidth + PadLeft + 3,
+            _hoursBox.SetBounds(EdgeWidth + PadLeft + Theme.Px(3),
                                 FieldTop + (FieldHeight - _hoursBox.Height) / 2,
-                                _fieldWidth - 6, _hoursBox.Height);
+                                _fieldWidth - 2 * Theme.Px(3), _hoursBox.Height);
             _hoursBox.ValueChanged += HoursTyped;
             _hoursBox.GotFocus += HoursBoxEntered;
             _hoursBox.LostFocus += HoursBoxLeft;
@@ -270,7 +270,7 @@ namespace DecimalTimeCalculator
 
             TextRenderer.DrawText(
                 e.Graphics, Text, _nameFont,
-                new Rectangle(textLeft, 5, Width - textLeft - PadLeft, 16),
+                new Rectangle(textLeft, Theme.Px(5), Width - textLeft - PadLeft, Theme.Px(16)),
                 _shades.Dark,
                 TextFormatFlags.Left | TextFormatFlags.NoPadding);
 

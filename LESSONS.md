@@ -275,6 +275,13 @@ the parity ones and the batch ones will.
   after Text is set in code. In a note the next letter then replaces everything.
   Put the selection back after base.OnGotFocus. Found 2026-12-15.
 
+- A program that leaves display scaling to Windows gives MSAA (accLocation)
+  positions from before the stretching, so a screen reader's highlight lands up
+  and to the left. UI Automation's BoundingRectangle is corrected, and looked
+  right on the faulty version: check accLocation. Put every size through
+  Theme.Px. Keep fonts in points: in pixels, 12.5 and 13.5 round the other way
+  and the text changes shape. Found 2026-12-16.
+
 - A MenuStrip throws away the click that brings its window forward. It answers
   WM_MOUSEACTIVATE with MA_ACTIVATEANDEAT; change that to MA_ACTIVATE. Found
   2026-12-15.

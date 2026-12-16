@@ -41,26 +41,29 @@ namespace DecimalTimeCalculator
         // at once. The space came out of the two sections that can scroll:
         // history and the note. Everything above them still shows in full,
         // because a total you have to scroll to find is no use.
-        private const int HeadHeight = 28;
-        private const int ExprHeight = 40;
-        private const int ResultHeight = 72;
+        private static int HeadHeight { get { return Theme.Px(28); } }
+        private static int ExprHeight { get { return Theme.Px(40); } }
+        private static int ResultHeight { get { return Theme.Px(72); } }
         // Sized to show exactly three logged results before scrolling starts:
-        // three rows of HistoryListPanel.RowHeight (20px), plus 24px for the
+        // three rows of HistoryListPanel.RowHeight, plus 24px for the
         // section heading and padding. Change the 3 to show more or fewer.
-        private const int HistoryHeight = 3 * 20 + 24;
+        private static int HistoryHeight { get { return 3 * HistoryListPanel.RowHeight + Theme.Px(24); } }
 
         // The note band is the one place that cannot be squeezed further. A
         // Windows scrollbar needs about 34px to draw both arrows, so a shorter
         // note box gets a squashed, hard-to-click scrollbar.
-        private const int NoteHeight = 58;
+        private static int NoteHeight { get { return Theme.Px(58); } }
 
-        public const int TotalHeight = HeadHeight + ExprHeight + ResultHeight
-                                       + HistoryHeight + NoteHeight + 5; // 5 = the divider lines
+        // The 5 is the divider lines, which stay one real pixel at any scaling.
+        public static int TotalHeight
+        {
+            get { return HeadHeight + ExprHeight + ResultHeight + HistoryHeight + NoteHeight + 5; }
+        }
 
         // Narrow enough that four columns fit a normal window. The grid also
         // caps the column count, so a very wide screen gives four wide cards
         // rather than five thin ones.
-        public const int MinWidth = 260;
+        public static int MinWidth { get { return Theme.Px(260); } }
 
         private readonly string _name;
         private readonly Shades _shades;
@@ -281,7 +284,7 @@ namespace DecimalTimeCalculator
             if (!_built) return;
 
             int inner = Width - 2;          // one pixel of card background each side
-            if (inner < 40) return;
+            if (inner < Theme.Px(40)) return;
 
             // On the cost of this method, so that the next person does not spend
             // the afternoon again: what a resize step costs is the number of
@@ -299,10 +302,10 @@ namespace DecimalTimeCalculator
             y += HeadHeight;
 
             _exprBand = new Rectangle(1, y, inner, ExprHeight);
-            int clearWidth = 56;
+            int clearWidth = Theme.Px(56);
             _clearButton.SetBounds(1 + inner - clearWidth, y, clearWidth, ExprHeight);
-            _exprBox.SetBounds(13, y + (ExprHeight - _exprBox.Height) / 2,
-                               inner - clearWidth - 18, _exprBox.Height);
+            _exprBox.SetBounds(1 + Theme.Px(12), y + (ExprHeight - _exprBox.Height) / 2,
+                               inner - clearWidth - Theme.Px(18), _exprBox.Height);
             y += ExprHeight + 1;
 
             _resultBand = new Rectangle(1, y, inner, ResultHeight);
@@ -314,39 +317,41 @@ namespace DecimalTimeCalculator
 
             _historyBand = new Rectangle(1, y, inner, HistoryHeight);
             _clearHistoryLink.Location =
-                new Point(1 + inner - 12 - _clearHistoryLink.Width, y + 4);
+                new Point(1 + inner - Theme.Px(12) - _clearHistoryLink.Width, y + Theme.Px(4));
             // Everything left of the band is the scrolling list. The padding is
             // kept tight on purpose: in a half-height card every pixel spent on
             // margin is a pixel not spent showing a logged result.
-            _historyList.SetBounds(13, y + 20, inner - 24, HistoryHeight - 24);
+            _historyList.SetBounds(1 + Theme.Px(12), y + Theme.Px(20),
+                                   inner - 2 * Theme.Px(12), HistoryHeight - Theme.Px(24));
             y += HistoryHeight;
 
             y += 1;                         // the divider, painted in NoteLine
 
             _noteBand = new Rectangle(1, y, inner, Height - y - 1);
-            _noteFrame = new Rectangle(13, y + 17, inner - 24, _noteBand.Height - 21);
+            _noteFrame = new Rectangle(1 + Theme.Px(12), y + Theme.Px(17),
+                                       inner - 2 * Theme.Px(12), _noteBand.Height - Theme.Px(21));
             _noteBox.SetBounds(_noteFrame.X + 1, _noteFrame.Y + 1,
                                _noteFrame.Width - 2, _noteFrame.Height - 2);
         }
 
         private void LayoutResultText()
         {
-            int x = _resultBand.X + 12;
+            int x = _resultBand.X + Theme.Px(12);
             int top = _resultBand.Y;
-            int textWidth = _resultBand.Width - 24;
+            int textWidth = _resultBand.Width - 2 * Theme.Px(12);
 
             if (_inErrorState)
             {
                 // An error message needs the room the breakdown line would have
                 // used, because there is no breakdown to show. Two lines of it
                 // fit in the shortened band.
-                _resultBounds = new Rectangle(x, top + 21, textWidth, 46);
-                _breakdownBounds = new Rectangle(x, top + 67, textWidth, 0);
+                _resultBounds = new Rectangle(x, top + Theme.Px(21), textWidth, Theme.Px(46));
+                _breakdownBounds = new Rectangle(x, top + Theme.Px(67), textWidth, 0);
             }
             else
             {
-                _resultBounds = new Rectangle(x, top + 20, textWidth, 30);
-                _breakdownBounds = new Rectangle(x, top + 52, textWidth, 15);
+                _resultBounds = new Rectangle(x, top + Theme.Px(20), textWidth, Theme.Px(30));
+                _breakdownBounds = new Rectangle(x, top + Theme.Px(52), textWidth, Theme.Px(15));
             }
         }
 
@@ -369,13 +374,13 @@ namespace DecimalTimeCalculator
 
             int titleHeight = TextRenderer.MeasureText(_name, _titleFont).Height;
             DrawHeading(g, _name, _titleFont, Color.White,
-                        _headBand.X + 16, _headBand.Y + (HeadHeight - titleHeight) / 2);
+                        _headBand.X + Theme.Px(16), _headBand.Y + (HeadHeight - titleHeight) / 2);
             DrawHeading(g, "Total", _headingFont, _shades.Dark,
-                        _resultBand.X + 12, _resultBand.Y + 7);
+                        _resultBand.X + Theme.Px(12), _resultBand.Y + Theme.Px(7));
             DrawHeading(g, "History", _headingFont, Categories.HistoryHead,
-                        _historyBand.X + 12, _historyBand.Y + 4);
+                        _historyBand.X + Theme.Px(12), _historyBand.Y + Theme.Px(4));
             DrawHeading(g, "Note", _headingFont, Categories.NoteHead,
-                        _noteBand.X + 12, _noteBand.Y + 3);
+                        _noteBand.X + Theme.Px(12), _noteBand.Y + Theme.Px(3));
 
             // Only an error message is ever long enough to wrap.
             TextRenderer.DrawText(
@@ -814,7 +819,7 @@ namespace DecimalTimeCalculator
     /// </summary>
     internal sealed class HistoryListPanel : Panel
     {
-        private const int RowHeight = 20;
+        internal static int RowHeight { get { return Theme.Px(20); } }
 
         private readonly List<HistoryEntry> _items;
         private readonly Font _rowFont;
@@ -871,7 +876,7 @@ namespace DecimalTimeCalculator
                     e.Graphics,
                     "No entries yet. Press Enter or type = to log a result.",
                     _emptyFont,
-                    new Rectangle(0, 2, ClientSize.Width, ClientSize.Height - 2),
+                    new Rectangle(0, Theme.Px(2), ClientSize.Width, ClientSize.Height - Theme.Px(2)),
                     Categories.HistoryEmpty,
                     TextFormatFlags.WordBreak);
                 return;
@@ -900,10 +905,10 @@ namespace DecimalTimeCalculator
                 // imported file, where nothing bounds its length, and one row
                 // of a card is not the place to find that out.
                 int halfRow = Math.Max(1, ClientSize.Width / 2);
-                int valueWidth = Math.Min(valueSize.Width + 10, halfRow);
+                int valueWidth = Math.Min(valueSize.Width + Theme.Px(10), halfRow);
                 int exprWidth = Math.Max(0, ClientSize.Width - valueWidth);
-                int textTop = top + 3;
-                int textHeight = RowHeight - 5;
+                int textTop = top + Theme.Px(3);
+                int textHeight = RowHeight - Theme.Px(5);
 
                 // Both halves are clipped with an ellipsis when they are too
                 // long. The browser gives that row its own sideways scrollbar,

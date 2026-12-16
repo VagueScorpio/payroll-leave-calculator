@@ -3,10 +3,15 @@
 //
 // Fonts and sizes.
 //
-// The reference is a web page, so every size in it is a CSS pixel. WinForms
-// fonts are measured in points, and at the standard 96 dots per inch one point
-// is 1 and one third pixels. So every size below is the reference pixel size
-// multiplied by 0.75, which keeps the C# window looking like the web page.
+// The reference is a web page, so every size in it is a CSS pixel: a pixel at
+// 100% display scaling. Windows is often set to 125% or more, so every size in
+// this program, fonts and positions alike, is written as a CSS pixel and goes
+// through this file to become a real one. A size that skips Px looks right at
+// 100% and is too small everywhere else.
+//
+// The program used to draw at 100% and let Windows stretch the picture. The
+// text was soft, and a screen reader put its highlight where a control would
+// have been without the stretching.
 //
 // The reference asks for IBM Plex Mono and IBM Plex Sans and then falls back to
 // what the machine has. Nothing can be installed here, so Pick() walks the same
@@ -17,11 +22,23 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace DecimalTimeCalculator
 {
     internal static class Theme
     {
+        /// <summary>
+        /// The height of a one-line label: the CSS size, or the font's own
+        /// height where that is more. Windows rounds a font's height its own
+        /// way, and at 175% it comes out taller than the size scaled up.
+        /// </summary>
+        public static int LineHeight(int cssPixels, Font font)
+        {
+            return Math.Max(Px(cssPixels), TextRenderer.MeasureText("Ag", font).Height);
+        }
+
         private static string _sansName;
         private static string _monoName;
 
@@ -29,10 +46,56 @@ namespace DecimalTimeCalculator
             new Dictionary<string, Font>(StringComparer.Ordinal);
         private static readonly object _cacheLock = new object();
 
-        /// <summary>Converts a reference CSS pixel size into a WinForms point size.</summary>
-        public static float Pt(double cssPixels)
+        private static double _scale;
+        private static double _screenDpi;
+
+        /// <summary>The dots per inch Windows tells this process the screen has.</summary>
+        private static double ScreenDpi
         {
-            return (float)(cssPixels * 0.75);
+            get
+            {
+                if (_screenDpi <= 0)
+                {
+                    using (Graphics screen = Graphics.FromHwnd(IntPtr.Zero))
+                    {
+                        _screenDpi = screen.DpiX;
+                    }
+                }
+                return _screenDpi;
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDPIAware();
+
+        /// <summary>
+        /// Tells Windows this program does its own scaling. It only counts
+        /// before the first window is made, so Program.Main calls it first.
+        /// </summary>
+        public static void TakeOverScaling()
+        {
+            SetProcessDPIAware();
+        }
+
+        /// <summary>
+        /// The display scaling this process has to draw for: 1.25 at 125%. It
+        /// is 1 in a process that left the scaling to Windows, which the tests
+        /// and the figure probe both do. A test may set it.
+        /// </summary>
+        internal static double Scale
+        {
+            get
+            {
+                if (_scale <= 0) _scale = ScreenDpi / 96.0;
+                return _scale;
+            }
+            set { _scale = value; }
+        }
+
+        /// <summary>A CSS pixel length in real pixels. Half rounds up.</summary>
+        public static int Px(int cssPixels)
+        {
+            return (int)Math.Floor(cssPixels * Scale + 0.5);
         }
 
         public static string SansName
@@ -108,10 +171,13 @@ namespace DecimalTimeCalculator
         /// </summary>
         private static Font Get(string family, double cssPixels, FontStyle style)
         {
-            // Keyed on the three things that identify the font. The size goes
-            // in as its exact point value rather than the CSS pixels, so two
-            // different pixel sizes that land on the same point size share.
-            float points = Pt(cssPixels);
+            // Keyed on the three things that identify the font.
+            //
+            // Points, because a font given in pixels rounds the half sizes
+            // used here the other way and some of the text changes shape.
+            // Windows scales points by itself, so unless a test has set Scale
+            // this comes to 0.75 of the CSS size at any scaling.
+            float points = (float)(cssPixels * 0.75 * Scale * 96.0 / ScreenDpi);
             string key = family + "|"
                          + points.ToString("R", CultureInfo.InvariantCulture) + "|"
                          + ((int)style).ToString(CultureInfo.InvariantCulture);

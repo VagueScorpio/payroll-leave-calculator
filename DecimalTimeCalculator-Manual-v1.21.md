@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.20 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.21 — C# edition for Windows"
 date: "15 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.20, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.21, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -24,7 +24,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.20 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.21 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -110,7 +110,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.20.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.21.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -171,7 +171,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.20` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.21` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -225,7 +225,7 @@ At the full four-column width that reads as three rows:
 
 The grid reflows to three or two columns on a narrower window, so the rows only line up this way when four columns fit. The order itself never changes, and the summary bar follows it.
 
-The cards reflow to fit the window. At full screen width you see four across; narrow the window and they drop to three, then two. The window goes no smaller than 700 by 600. Four columns is the maximum, so a very wide screen gives four comfortable columns rather than five thin ones.
+The cards reflow to fit the window. At full screen width you see four across; narrow the window and they drop to three, then two. The window goes no smaller than 700 by 600, measured at 100% display scaling. Four columns is the maximum, so a very wide screen gives four comfortable columns rather than five thin ones.
 
 Each card has five bands, top to bottom:
 
@@ -251,7 +251,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.20.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.21.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -425,7 +425,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.20",
+  "version": "1.21",
   "autosaveAtStartup": true
 }
 ```
@@ -631,7 +631,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.20",
+  "version": "1.21",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -1063,15 +1063,15 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.20 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.20`, and the About window in Figure 7 reads `Version 1.20`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.21 program on 16 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.21`, and the About window in Figure 7 reads `Version 1.21`, which is how to confirm a screenshot matches the program you are running.
 
-Each figure was compared with its version 1.19 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind. The differences are the version number, in the main window, the header and the About window, and a few faint pixels at the edges of the grey hints, which are now drawn another way.
+Each figure was compared with its version 1.20 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind. The only difference is the version number, in the main window, the header and the About window. The figures are drawn at 100% display scaling, so on a screen set higher the program looks the same but larger and sharper.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.20, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17. The ninth covers version 1.18. The tenth covers version 1.19. The eleventh covers version 1.20.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.21, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17. The ninth covers version 1.18. The tenth covers version 1.19. The eleventh covers version 1.20. The twelfth covers version 1.21.
 
 **Carried forward from version 1.10:**
 
@@ -1212,8 +1212,18 @@ Version 1.20 repairs what a day of using version 1.19 showed. Each repair has an
 - What a screen reader is given: an empty box reported as empty, and each **Clear history** named for its category. This was read from the program, not heard.
 - The automated suite, now 1,847 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
 
+**Checked against version 1.21:**
+
+Version 1.21 draws itself for the screen's scaling instead of leaving Windows to stretch it.
+
+- The position of every control in the four windows, as given to a screen reader, matching where it really is at 125%. Version 1.20 gave positions that were too far up and to the left.
+- Every window built at 125, 150, 175 and 200%, with nothing cut off.
+- Nothing inside the windows looking any different at 100%.
+- The automated suite, now 1,929 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
+
 ## 25.4 Partly verified
 
+- **Narrator's blue box.** The positions it is drawn from were checked. The box itself was not watched on the screen with version 1.21.
 - **Windows versions older than Windows 10.** Not tested.
 
 ## 25.5 Not verified
@@ -1227,7 +1237,7 @@ Version 1.20 repairs what a day of using version 1.19 showed. Each repair has an
 ## 25.6 Known limitations
 
 - No undo for logged results, cleared history or an import. **Ctrl+Z** undoes only typing in the box you are in
-- On a screen scaled above 100%, Narrator draws its blue box in the wrong place
+- The screen's scaling is read when the program opens. On a second screen with a different scaling, or after you change it, the window looks slightly soft and Narrator's blue box may be out of place until you close the program and open it again
 - Work is never reloaded automatically; importing is always deliberate
 - Expressions are not saved, only the hours, history and notes
 - Multiplying or dividing *by a time* is not supported; the value after those operators is always a plain number

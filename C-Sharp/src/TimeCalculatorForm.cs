@@ -66,7 +66,7 @@ namespace DecimalTimeCalculator
         public TimeCalculatorForm()
         {
             Text = "Time Calculator";
-            // Every size in this file is a real pixel count, the same way
+            // Every size in this file is scaled by Theme.Px, the same way
             // MainForm and CategoryCard work. Without this the framework is
             // free to rescale the children out from under the hand-built
             // layout below.
@@ -80,27 +80,27 @@ namespace DecimalTimeCalculator
             StartPosition = FormStartPosition.Manual;
             BackColor = Categories.Panel;
 
-            const int Pad = 14;
-            const int Width = 332;
+            int Pad = Theme.Px(14);
+            int Width = Theme.Px(332);
             int inner = Width - Pad * 2;
             int y = Pad;
 
             y += AddSectionLabel("Clock times", Pad, y, inner);
-            y += 2;
+            y += Theme.Px(2);
 
             y += AddFieldLabel("First time", Pad, y, inner);
             _firstBox = MakeTimeBox("First time", "10:47 am");
             Hold(Wrap(_firstBox, Pad, y, inner));
-            y += 26 + 8;
+            y += Theme.Px(26) + Theme.Px(8);
 
             y += AddFieldLabel("Second time", Pad, y, inner);
             _secondBox = MakeTimeBox("Second time", "2:24 pm  or  14:13");
             Hold(Wrap(_secondBox, Pad, y, inner));
-            y += 26 + 8;
+            y += Theme.Px(26) + Theme.Px(8);
 
-            AddButton("S&wap the two times", new Rectangle(Pad, y, 150, 26),
+            AddButton("S&wap the two times", new Rectangle(Pad, y, Theme.Px(150), Theme.Px(26)),
                       AnchorStyles.Top | AnchorStyles.Left, SwapClicked);
-            y += 26 + 10;
+            y += Theme.Px(26) + Theme.Px(10);
 
             // MEASURED, not given a fixed height. The comment here used to say
             // exactly that and the code below it then hard-coded 32 pixels,
@@ -123,24 +123,24 @@ namespace DecimalTimeCalculator
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             Hold(_message);
-            y += _message.Height + 4;
+            y += _message.Height + Theme.Px(4);
 
             y += AddSectionLabel("Difference", Pad, y, inner);
-            y += 2;
+            y += Theme.Px(2);
 
             y += AddFieldLabel("Hours and minutes", Pad, y, inner);
             _gapBox = MakeReadOnlyBox("Difference in hours and minutes");
             Hold(Wrap(_gapBox, Pad, y, inner));
-            y += 26 + 8;
+            y += Theme.Px(26) + Theme.Px(8);
 
             y += AddFieldLabel("Decimal time", Pad, y, inner);
-            int copyWidth = 64;
+            int copyWidth = Theme.Px(64);
             _decimalBox = MakeReadOnlyBox("Difference in decimal time");
-            Hold(Wrap(_decimalBox, Pad, y, inner - copyWidth - 6));
+            Hold(Wrap(_decimalBox, Pad, y, inner - copyWidth - Theme.Px(6)));
             _copyDecimal = AddButton("&Copy",
-                      new Rectangle(Pad + inner - copyWidth, y, copyWidth, 26),
+                      new Rectangle(Pad + inner - copyWidth, y, copyWidth, Theme.Px(26)),
                       AnchorStyles.Top | AnchorStyles.Right, CopyDecimalClicked);
-            y += 26 + 12;
+            y += Theme.Px(26) + Theme.Px(12);
 
             y += AddSectionLabel("History", Pad, y, inner);
 
@@ -150,11 +150,11 @@ namespace DecimalTimeCalculator
                 Font = Theme.Sans(11.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
-                Bounds = new Rectangle(Pad, y, inner, 18),
+                Bounds = new Rectangle(Pad, y, inner, Theme.LineHeight(18, Theme.Sans(11.5))),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             Hold(hint);
-            y += 20;
+            y += Theme.Px(20);
 
             // Says plainly that this log is not kept. It is the only text in
             // the program that is thrown away without being offered to the
@@ -178,11 +178,11 @@ namespace DecimalTimeCalculator
                 Font = Theme.Sans(11.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
-                Bounds = new Rectangle(Pad, y, inner, 18),
+                Bounds = new Rectangle(Pad, y, inner, Theme.LineHeight(18, Theme.Sans(11.5))),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             Hold(scratchNote);
-            y += 20;
+            y += Theme.Px(20);
 
             _historyBox = new TextBox
             {
@@ -206,25 +206,25 @@ namespace DecimalTimeCalculator
             };
             BorderPanel historyBorder = new BorderPanel(Categories.HistoryLine)
             {
-                Bounds = new Rectangle(Pad, y, inner, 120),
+                Bounds = new Rectangle(Pad, y, inner, Theme.Px(120)),
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom
                          | AnchorStyles.Left | AnchorStyles.Right
             };
             historyBorder.Controls.Add(_historyBox);
             _historyBox.Dock = DockStyle.Fill;
             Hold(historyBorder);
-            y += 120 + 8;
+            y += Theme.Px(120) + Theme.Px(8);
 
-            _copyHistory = AddButton("Copy &history", new Rectangle(Pad, y, 104, 26),
+            _copyHistory = AddButton("Copy &history", new Rectangle(Pad, y, Theme.Px(104), Theme.Px(26)),
                       AnchorStyles.Bottom | AnchorStyles.Left, CopyHistoryClicked);
 
-            _clearHistory = AddButton("C&lear history", new Rectangle(Pad + 110, y, 104, 26),
+            _clearHistory = AddButton("C&lear history", new Rectangle(Pad + Theme.Px(110), y, Theme.Px(104), Theme.Px(26)),
                       AnchorStyles.Bottom | AnchorStyles.Left, ClearHistoryClicked);
 
-            AddButton("Close", new Rectangle(Pad + inner - 72, y, 72, 26),
+            AddButton("Close", new Rectangle(Pad + inner - Theme.Px(72), y, Theme.Px(72), Theme.Px(26)),
                       AnchorStyles.Bottom | AnchorStyles.Right, CloseClicked);
 
-            y += 26 + Pad;
+            y += Theme.Px(26) + Pad;
 
             ClientSize = new Size(Width, y);
 
@@ -275,10 +275,10 @@ namespace DecimalTimeCalculator
                 Font = Theme.SansBold(12.5),
                 ForeColor = Categories.Accent,
                 AutoSize = false,
-                Bounds = new Rectangle(x, y, width, 18),
+                Bounds = new Rectangle(x, y, width, Theme.LineHeight(18, Theme.SansBold(12.5))),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             });
-            return 20;
+            return Theme.Px(20);
         }
 
         private int AddFieldLabel(string text, int x, int y, int width)
@@ -289,10 +289,10 @@ namespace DecimalTimeCalculator
                 Font = Theme.Sans(11.5),
                 ForeColor = Categories.InkSoft,
                 AutoSize = false,
-                Bounds = new Rectangle(x, y, width, 16),
+                Bounds = new Rectangle(x, y, width, Theme.LineHeight(16, Theme.Sans(11.5))),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             });
-            return 18;
+            return Theme.Px(18);
         }
 
         /// <summary>
@@ -363,8 +363,8 @@ namespace DecimalTimeCalculator
         /// cards in the main window do.</summary>
         private static BorderPanel Wrap(Control box, int x, int y, int width)
         {
-            const int Height = 26;
-            const int Inset = 5;
+            int Height = Theme.Px(26);
+            int Inset = Theme.Px(5);
 
             BorderPanel border = new BorderPanel(Categories.Line)
             {
@@ -613,7 +613,7 @@ namespace DecimalTimeCalculator
                 if (measured.Height > tallest) tallest = measured.Height;
             }
 
-            return tallest + 4;
+            return tallest + Theme.Px(4);
         }
 
         /// <summary>

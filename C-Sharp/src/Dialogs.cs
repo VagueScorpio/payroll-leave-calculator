@@ -33,7 +33,7 @@ namespace DecimalTimeCalculator
             Size measured = TextRenderer.MeasureText(
                 text, font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak);
 
-            int height = measured.Height + 2;
+            int height = measured.Height + Theme.Px(2);
 
             host.Controls.Add(new Label
             {
@@ -60,25 +60,28 @@ namespace DecimalTimeCalculator
             StartPosition = FormStartPosition.CenterParent;
             BackColor = Categories.Panel;
             ShowIcon = false;
+            AutoScaleMode = AutoScaleMode.None;     // Theme.Px does the scaling
 
-            const int Left = 16;
-            const int TextWidth = 268;
+            int Left = Theme.Px(16);
+            int TextWidth = Theme.Px(268);
 
             // Measured, not fixed at 40 pixels. Everything below flows from the
             // height this comes out at, so a wider fallback font pushes the
             // table down instead of cutting the sentence off. The window's own
             // ClientSize is set at the end from the same running total.
-            int introTop = 14;
+            int introTop = Theme.Px(14);
             int introHeight = DialogLayout.AddLine(
                 this,
                 "A tenth stands for a 6-minute block. Minutes always round down to the block.",
                 Theme.Sans(12.5), Categories.InkSoft, Left, introTop, TextWidth);
 
-            int headerTop = introTop + introHeight + 4;
+            int lineHeight = Math.Max(Theme.LineHeight(16, Theme.SansBold(11.5)),
+                                      Theme.LineHeight(16, Theme.Mono(12.5)));
+            int headerTop = introTop + introHeight + Theme.Px(4);
 
             Panel header = new Panel
             {
-                Bounds = new Rectangle(Left, headerTop, TextWidth, 26),
+                Bounds = new Rectangle(Left, headerTop, TextWidth, Theme.Px(26)),
                 BackColor = Categories.AccentSoft
             };
             header.Controls.Add(new Label
@@ -86,19 +89,19 @@ namespace DecimalTimeCalculator
                 Text = "Minutes",
                 Font = Theme.SansBold(11.5),
                 ForeColor = Categories.Accent,
-                Bounds = new Rectangle(8, 6, 140, 16)
+                Bounds = new Rectangle(Theme.Px(8), Theme.Px(6), Theme.Px(140), lineHeight)
             });
             header.Controls.Add(new Label
             {
                 Text = "Decimal",
                 Font = Theme.SansBold(11.5),
                 ForeColor = Categories.Accent,
-                Bounds = new Rectangle(170, 6, 90, 16),
+                Bounds = new Rectangle(Theme.Px(170), Theme.Px(6), Theme.Px(90), lineHeight),
                 TextAlign = ContentAlignment.TopRight
             });
             Controls.Add(header);
 
-            int y = headerTop + 26;
+            int y = headerTop + Theme.Px(26);
             for (int tenth = 0; tenth <= 9; tenth++)
             {
                 int startMin = tenth * 6;
@@ -106,7 +109,7 @@ namespace DecimalTimeCalculator
 
                 Panel row = new Panel
                 {
-                    Bounds = new Rectangle(Left, y, TextWidth, 24),
+                    Bounds = new Rectangle(Left, y, TextWidth, Theme.Px(24)),
                     BackColor = tenth % 2 == 0 ? Categories.Panel : Categories.Paper
                 };
                 row.Controls.Add(new Label
@@ -115,18 +118,18 @@ namespace DecimalTimeCalculator
                            + "–" + endMin.ToString(CultureInfo.InvariantCulture) + " min",
                     Font = Theme.Mono(12.5),
                     ForeColor = Categories.Ink,
-                    Bounds = new Rectangle(8, 4, 140, 16)
+                    Bounds = new Rectangle(Theme.Px(8), Theme.Px(4), Theme.Px(140), lineHeight)
                 });
                 row.Controls.Add(new Label
                 {
                     Text = "." + tenth.ToString(CultureInfo.InvariantCulture),
                     Font = Theme.MonoBold(12.5),
                     ForeColor = Categories.Accent,
-                    Bounds = new Rectangle(170, 4, 90, 16),
+                    Bounds = new Rectangle(Theme.Px(170), Theme.Px(4), Theme.Px(90), lineHeight),
                     TextAlign = ContentAlignment.TopRight
                 });
                 Controls.Add(row);
-                y += 24;
+                y += Theme.Px(24);
             }
 
             Button close = new Button
@@ -134,13 +137,14 @@ namespace DecimalTimeCalculator
                 Text = "Close",
                 Font = Theme.Sans(12.5),
                 DialogResult = DialogResult.OK,
-                Bounds = new Rectangle(Left + TextWidth - 72, y + 10, 72, 26)
+                Bounds = new Rectangle(Left + TextWidth - Theme.Px(72), y + Theme.Px(10),
+                                       Theme.Px(72), Theme.Px(26))
             };
             Controls.Add(close);
             AcceptButton = close;
             CancelButton = close;
 
-            ClientSize = new Size(Left * 2 + TextWidth, y + 10 + 26 + Left);
+            ClientSize = new Size(Left * 2 + TextWidth, y + Theme.Px(10) + Theme.Px(26) + Left);
         }
     }
 
@@ -155,24 +159,25 @@ namespace DecimalTimeCalculator
             StartPosition = FormStartPosition.CenterParent;
             BackColor = Categories.Panel;
             ShowIcon = false;
+            AutoScaleMode = AutoScaleMode.None;     // Theme.Px does the scaling
 
             // The paragraphs below are measured rather than given a fixed
             // height, and the window is then sized to hold them. A fixed height
             // was used here before and the description lost its last line,
             // ending at "the maths runs left to right, with no". Measuring also
             // means the dialog still fits if the text or the font ever changes.
-            const int Pad = 16;
-            const int TextWidth = 348;
+            int Pad = Theme.Px(16);
+            int TextWidth = Theme.Px(348);
             int y = Pad;
 
             y += DialogLayout.AddLine(
                 this, AppInfo.AppName,
                 Theme.SansBold(15), Categories.Ink, Pad, y, TextWidth);
-            y += 2;
+            y += Theme.Px(2);
             y += DialogLayout.AddLine(
                 this, "Version " + AppInfo.AppVersion + "  ·  " + AppInfo.Edition,
                 Theme.Mono(12.5), Categories.InkSoft, Pad, y, TextWidth);
-            y += 10;
+            y += Theme.Px(10);
 
             y += DialogLayout.AddLine(
                 this,
@@ -181,27 +186,27 @@ namespace DecimalTimeCalculator
                 + "+ and −. A plain number after × or ÷ multiplies or divides. The "
                 + "maths runs left to right, with no operator precedence.",
                 Theme.Sans(12.5), Categories.Ink, Pad, y, TextWidth);
-            y += 10;
+            y += Theme.Px(10);
 
             y += DialogLayout.AddLine(
                 this,
                 "Files are saved next to the program, in the folder\n"
                 + "Time Calculator Autosaves.",
                 Theme.Sans(12.5), Categories.InkSoft, Pad, y, TextWidth);
-            y += 14;
+            y += Theme.Px(14);
 
             Button close = new Button
             {
                 Text = "Close",
                 Font = Theme.Sans(12.5),
                 DialogResult = DialogResult.OK,
-                Bounds = new Rectangle(Pad + TextWidth - 72, y, 72, 26)
+                Bounds = new Rectangle(Pad + TextWidth - Theme.Px(72), y, Theme.Px(72), Theme.Px(26))
             };
             Controls.Add(close);
             AcceptButton = close;
             CancelButton = close;
 
-            ClientSize = new Size(Pad * 2 + TextWidth, y + 26 + Pad);
+            ClientSize = new Size(Pad * 2 + TextWidth, y + Theme.Px(26) + Pad);
         }
     }
 }

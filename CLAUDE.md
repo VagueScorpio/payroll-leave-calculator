@@ -156,6 +156,9 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
 - Nine cards, all visible, in a grid that reflows with window width, from four
   columns at most. The window goes no smaller than 700 by 600, where two fit
   and a card shows down to its history.
+- Every size in this spec is at 100% display scaling. Each edition tells Windows
+  it scales itself and scales every size and font, or a screen reader is given
+  positions from before Windows stretched the window (v1.21).
 - Tab goes through 56 stops: Autosave, Save Now, each chip followed by its
   hours box, then each card as expression box, Clear, Clear history, note box.
 - Each card: expression box with Clear, live Total, breakdown line, its own
