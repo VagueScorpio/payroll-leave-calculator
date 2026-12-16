@@ -227,7 +227,12 @@ with a size limit: a lesson does not stop being true.
 - 2026-12-15 (v1.18 released: audit v2.1 and its repairs): whole project read line by
   line, then "Auto-fix everything". 1749 checks -> 1827, both build scripts, SDK
   last. The worst was the startup clean-up deleting other programs' `.old` files.
-  Not driven by hand.
+  Driven by hand after the release, with the mouse and keyboard: the startup
+  clean-up, Escape in an hours box, three imports, resizing, the smallest window,
+  and closing with the save file locked. All worked. One thing to fix in v1.19:
+  after importing a file without hours, the message line is cut off before it
+  says the changed hours are not saved. The hover text has all of it. Put the
+  hours first.
 
 - 2026-12-15 (v1.17 released): hours at the top, above, and six repairs found
   by using it. 1650 checks -> 1749, both build scripts, SDK last. The real .exe
@@ -298,6 +303,7 @@ with a size limit: a lesson does not stop being true.
 
 ## Still not done
 
+- The import message about unsaved hours is cut off; see the v1.18 log entry.
 - Resizing is ~18 frames a second, better but not smooth. The rest is the cost
   of real controls; see Decisions before spending more on it.
 - The card's screen reader description has not been tried with a real one.
