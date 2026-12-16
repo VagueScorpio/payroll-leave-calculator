@@ -1,12 +1,12 @@
 ---
 title: "Decimal Time Calculator"
-subtitle: "User Manual — Software version 1.19 — C# edition for Windows"
+subtitle: "User Manual — Software version 1.20 — C# edition for Windows"
 date: "15 December 2026"
 ---
 
 # 1. Document Purpose
 
-This manual covers the Decimal Time Calculator, C# edition, version 1.19, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
+This manual covers the Decimal Time Calculator, C# edition, version 1.20, running on Windows. It explains what the program does, how to start it, what every part of the window is for, how each function behaves, what it writes to disk, and how to recover when something goes wrong.
 
 It is written for the person using the program to track leave. No programming knowledge is assumed. Technical terms are explained the first time they appear.
 
@@ -24,7 +24,7 @@ It is written for the person using the program to track leave. No programming kn
 
 This manual describes the C# edition only. Rust and Python editions are planned but do not exist at the time of writing.
 
-Statements here are based on the program's source code and on testing performed against the running version 1.19 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
+Statements here are based on the program's source code and on testing performed against the running version 1.20 program. Where a behaviour could not be directly observed, the manual says so rather than presenting it as fact. The Documentation Audit at the end lists exactly what was and was not verified.
 
 # 2. Software Overview
 
@@ -110,7 +110,7 @@ You do not need to install a runtime, a framework, a database, or any supporting
 
 There is no installer. The program is one file.
 
-1. Copy `DecimalTimeCalculator-v1.19.exe` to any folder you can write to. A folder in your Documents area is a good choice.
+1. Copy `DecimalTimeCalculator-v1.20.exe` to any folder you can write to. A folder in your Documents area is a good choice.
 2. Double-click the file to run it.
 
 > **Caution — choose the folder deliberately.** The program saves its files *beside itself*, in the same folder as the executable. If you run it from a read-only location, or from inside a zip file, saving will fail. Avoid running it directly from Program Files, or from a downloads folder you regularly empty.
@@ -171,7 +171,7 @@ Four menus: **File**, **Settings**, **Tools** and **Help**. Each is described in
 
 | Element | Position | What it is for |
 |---------|----------|----------------|
-| Title and version | Left | The program name and the version you are running, e.g. `v1.19` |
+| Title and version | Left | The program name and the version you are running, e.g. `v1.20` |
 | Instruction paragraph | Left, under the title | A short reminder of the format and the operators. Wraps to fit the window. |
 | Autosave tick box | Right | Turns automatic saving on or off **for this session only**. Clear at start, unless you changed the startup setting. |
 | Save Now button | Right | Writes this session's file immediately, whether autosave is on or off |
@@ -251,7 +251,7 @@ Two windows are available from the **Help** menu.
 
 **About** shows which version you are running and where the program saves its files. Quote the version number here if you ever need to report a problem.
 
-![**Figure 7.** Help → About, showing version 1.19.](manual-figures/fig-about.png){width=3.4in}
+![**Figure 7.** Help → About, showing version 1.20.](manual-figures/fig-about.png){width=3.4in}
 
 Both windows have a single **Close** button. Neither changes anything.
 
@@ -266,6 +266,7 @@ Both windows have a single **Close** button. Neither changes anything.
 | Open a menu by keyboard | **Alt+F** File, **Alt+S** Settings, **Alt+T** Tools, **Alt+H** Help |
 | Choose a menu item | With the menu open, press the underlined letter |
 | Close a menu | **Escape** |
+| Close the Time Calculator or a Help window | **Escape** |
 | See more cards at once | Widen the window, up to four columns, or maximise it |
 
 # 9. Features and Functions
@@ -424,7 +425,7 @@ The number after the `p` is there so that two copies of the program opened at th
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.19",
+  "version": "1.20",
   "autosaveAtStartup": true
 }
 ```
@@ -583,7 +584,7 @@ Newest is at the top. The box holds up to 50 lines and scrolls. Logging the same
 
 **Clear history**, or **Alt+L**, empties it. It asks `Clear the time calculator history?` first, and **No** is the default, so pressing Enter by mistake does not lose anything.
 
-**This log is not kept.** Closing the window throws it away without asking, and the window says so under the History heading: `This log is cleared when the window closes.` It is a scratch pad, and it is the only text in the program that behaves this way — the nine cards' histories and notes are saved, autosaved, exported and imported, and closing the main window with unsaved work in it asks first. Use **Copy history** on anything worth keeping.
+**This log is not kept.** Closing the window with **Close** or the X throws it away without asking. **Escape** also closes the window, but asks first when there is anything in the log: `Close the time calculator? Its history will be cleared.` **No** is the default. The window says the log is not kept under the History heading: `This log is cleared when the window closes.` It is a scratch pad, and it is the only text in the program that behaves this way — the nine cards' histories and notes are saved, autosaved, exported and imported, and closing the main window with unsaved work in it asks first. Use **Copy history** on anything worth keeping.
 
 ## 12.7 Messages in this window
 
@@ -630,7 +631,7 @@ All three kinds of file share one format, so any of them can be imported. It is 
 ```json
 {
   "app": "Decimal Time Calculator",
-  "version": "1.19",
+  "version": "1.20",
   "exportedAt": "2026-10-06T07:09:18.123Z",
   "data": {
     "Vacation": {
@@ -679,6 +680,8 @@ The program never deletes a file you saved. It only clears its own temporary lef
 | **Alt+H** | Main window | Opens the Help menu |
 | **Escape** | An open menu | Closes it without choosing |
 | **Enter** | A time box in the Time Calculator | Logs that calculation to its history |
+| **Escape** | Time Calculator | Closes it, asking first if its history has anything in it |
+| **Escape** | Reference table, About | Closes the window |
 | **Alt+W** | Time Calculator | Swap the two times |
 | **Alt+C** | Time Calculator | Copy the decimal value |
 | **Alt+H** | Time Calculator | Copy history |
@@ -704,7 +707,7 @@ In the Time Calculator, Tab reaches the two time boxes, **Swap**, the two answer
 
 **Alt+H** does two different things depending on which window is in front: the Help menu in the main window, Copy history in the Time Calculator. The two windows never have focus at the same time, so there is no clash in practice.
 
-> **Note.** There is no right-click menu anywhere in the program, no drag and drop, and no undo or redo. These were checked and are genuinely absent.
+> **Note.** There is no right-click menu anywhere in the program, no drag and drop, and no undo or redo of logged results or cleared history. **Ctrl+Z** undoes typing inside the box you are in, which Windows provides.
 
 # 16. Every Message, Explained
 
@@ -1060,15 +1063,15 @@ Documented: the whole window; all four menus and every item in them; all nine ca
 
 ## 25.2 About the screenshots
 
-All nine figures were captured from the running version 1.19 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.19`, and the About window in Figure 7 reads `Version 1.19`, which is how to confirm a screenshot matches the program you are running.
+All nine figures were captured from the running version 1.20 program on 15 December 2026, on Windows 11. Nothing in them is mocked up or redrawn. The window title bar in Figure 1 reads `Decimal Time Calculator v1.20`, and the About window in Figure 7 reads `Version 1.20`, which is how to confirm a screenshot matches the program you are running.
 
-Each figure was compared with its version 1.18 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind. The only difference is the version number, in the main window, the header and the About window. Version 1.19 changes one message and nothing else you can see.
+Each figure was compared with its version 1.19 predecessor pixel by pixel, leaving out the title bars, which Windows tints from the desktop behind. The differences are the version number, in the main window, the header and the About window, and a few faint pixels at the edges of the grey hints, which are now drawn another way.
 
 They were taken with `PrintWindow`, which asks each window to draw itself, so no other window can obscure one and the images are of the program alone.
 
 ## 25.3 Verified by running the program
 
-The first list was checked against version 1.10 and the code behind it is unchanged in version 1.19, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17. The ninth covers version 1.18. The tenth covers version 1.19.
+The first list was checked against version 1.10 and the code behind it is unchanged in version 1.20, apart from the chips, which no longer show totals. The second was checked against version 1.11. The third covers what version 1.12 changed. The fourth covers what version 1.13 changed. The fifth covers version 1.14, which changed no behaviour at all. The sixth covers version 1.15. The seventh covers version 1.16. The eighth covers version 1.17. The ninth covers version 1.18. The tenth covers version 1.19. The eleventh covers version 1.20.
 
 **Carried forward from version 1.10:**
 
@@ -1199,13 +1202,23 @@ Version 1.19 changes one message. After importing a file that does not replace h
 - The warning fitting the message line in the smallest window, measured and seen in a picture.
 - The automated suite, now 1,828 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
 
+**Checked against version 1.20:**
+
+Version 1.20 repairs what a day of using version 1.19 showed. Each repair has an automated check that failed before it. The repaired program was then used on the screen, with a real mouse and keyboard, before its version number was changed.
+
+- **Tab** into a note that came from an import, and a letter typed there added to the note. It used to replace the whole note.
+- The File menu opening on the first click with the Time Calculator in front. It used to take two.
+- **Escape** closing the Time Calculator, asking first when its history has anything in it.
+- What a screen reader is given: an empty box reported as empty, and each **Clear history** named for its category. This was read from the program, not heard.
+- The automated suite, now 1,847 checks, passing with no failures on both build scripts, run from a folder that is not the project folder.
+
 ## 25.4 Partly verified
 
 - **Windows versions older than Windows 10.** Not tested.
 
 ## 25.5 Not verified
 
-- **The description each card gives a screen reader.** The card announces its total and breakdown, and the automated suite checks the wording, but no real screen reader was used.
+- **The description each card gives a screen reader.** The card announces its total and breakdown, and the automated suite checks the wording. Windows Narrator was run with version 1.19, but what it said aloud was not checked.
 - **Disk-full conditions, and network or removable drives.**
 - **A folder that becomes unwritable while the program is running.** The check happens at startup, and a save that fails later is reported, but the sequence was not staged.
 
@@ -1213,7 +1226,8 @@ Version 1.19 changes one message. After importing a file that does not replace h
 
 ## 25.6 Known limitations
 
-- No undo anywhere in the program
+- No undo for logged results, cleared history or an import. **Ctrl+Z** undoes only typing in the box you are in
+- On a screen scaled above 100%, Narrator draws its blue box in the wrong place
 - Work is never reloaded automatically; importing is always deliberate
 - Expressions are not saved, only the hours, history and notes
 - Multiplying or dividing *by a time* is not supported; the value after those operators is always a plain number
@@ -1234,7 +1248,7 @@ Version 1.19 changes one message. After importing a file that does not replace h
 
 ## 25.8 Recommended follow-up
 
-- Try the program with a real screen reader.
+- Listen to the program with a real screen reader.
 - Stage a folder that stops being writable while the program is running.
 - Reissue this manual alongside each release so the version on the title page always matches the program.
 

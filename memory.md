@@ -7,11 +7,9 @@ where things stand, what was decided, and what is still open.
 
 ## Current state
 
-- Current app version: v1.19, RELEASED 2026-12-15. Tag `v1.19`, GitHub release
+- Current app version: v1.20, RELEASED 2026-12-15. Tag `v1.20`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.20. The repairs are done, tested and in the changelog,
-  NOT released. At release: bump the version, retake the figures, and tell the
-  manual about Escape in the Time Calculator and menus opening on one click.
+- Next app version: v1.21. Nothing is waiting.
 - Test suite: 1847 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
@@ -30,7 +28,7 @@ where things stand, what was decided, and what is still open.
   by three explicit `TabIndex` lines in MainForm, NOT by `Controls.Add` order.
   Rust and Python must copy the order, not the mechanism.
 - Releases: v1.10 (first in this repo), v1.11, v1.12, v1.13, all 2026-12-06;
-  v1.14 and v1.15 on 2026-12-07; v1.16 to v1.19 on 2026-12-15.
+  v1.14 and v1.15 on 2026-12-07; v1.16 to v1.20 on 2026-12-15.
   v1.7 was the last version built outside this repo, in claude.ai chats; its
   sources are still not in `reference/`.
   https://github.com/VagueScorpio/payroll-leave-calculator/releases
@@ -42,7 +40,7 @@ where things stand, what was decided, and what is still open.
 
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
-| C# | C-Sharp\ | released | 1.19 | net48 WinForms, SDK-style project, zero dependencies |
+| C# | C-Sharp\ | released | 1.20 | net48 WinForms, SDK-style project, zero dependencies |
 | Rust | Rust\ | not started | - | new edition |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
@@ -226,7 +224,7 @@ with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
 
-- 2026-12-15 (v1.20 repairs, not released): v1.19 used by hand for a working
+- 2026-12-15 (v1.20 released): v1.19 used by hand for a working
   day, then "fix everything". Tab into a note, menus needing two clicks, Escape
   in the Time Calculator, and the screen reader names. 1828 checks -> 1847, both
   build scripts, SDK last, then driven by hand. Hints are painted now, not
