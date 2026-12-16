@@ -649,6 +649,105 @@ namespace DecimalTimeCalculator.Tests
                 }
             });
 
+            _guard("arriving in a note with Tab", () =>
+            {
+                using (Form host = Hidden(360, 320))
+                {
+                    CategoryCard card = new CategoryCard("CTO");
+                    host.Controls.Add(card);
+                    host.Show();
+                    PlaceholderTextBox note = Field<PlaceholderTextBox>(card, "_noteBox");
+                    CategoryState state = new CategoryState();
+                    state.Note = "Dentist Tuesday";
+                    card.SetState(state);
+
+                    // All of it used to be selected, so the next letter
+                    // replaced the whole note.
+                    card.FocusExpression();
+                    _check(note.Focus() && note.Focused, "the note must take focus, or this proves nothing");
+                    _check(note.SelectionLength == 0,
+                           "arriving in a note must not select it (" + note.SelectionLength + " selected)");
+
+                    note.SelectionStart = 7;
+                    card.FocusExpression();
+                    note.Focus();
+                    _check(note.SelectionStart == 7 && note.SelectionLength == 0,
+                           "and the cursor should be where it was left");
+                }
+            });
+
+            _guard("a menu click from another window", () =>
+            {
+                using (MainForm form = new MainForm())
+                using (Form other = Hidden(200, 100))
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.ShowInTaskbar = false;
+                    form.Show();
+                    other.Show();
+                    other.Activate();
+
+                    // 2 and 4 are the answers that throw the click away.
+                    long answer = SendMessage(form.MainMenuStrip.Handle, 0x0021, form.Handle,
+                                              new IntPtr((0x0201 << 16) | 1)).ToInt64();
+                    _check(answer == 1 || answer == 3,
+                           "the click that brings the window forward should also open the menu (" + answer + ")");
+                }
+            });
+
+            _guard("what a screen reader is told", () =>
+            {
+                using (Form host = Hidden(360, 320))
+                {
+                    CategoryCard card = new CategoryCard("HIL");
+                    host.Controls.Add(card);
+                    host.Show();
+                    card.SetBounds(0, 0, 330, CategoryCard.TotalHeight);
+
+                    string link = Field<LinkText>(card, "_clearHistoryLink").AccessibleName;
+                    _check(link == "Clear HIL history", "Clear history should say whose (says \"" + link + "\")");
+
+                    foreach (string name in new[] { "_exprBox", "_noteBox" })
+                    {
+                        PlaceholderTextBox box = Field<PlaceholderTextBox>(card, name);
+                        Field<Button>(card, "_clearButton").Focus();
+                        _check(box.Text.Length == 0, name + ": the hint must not be the box's contents (\"" + box.Text + "\")");
+                        _check(Ink(box) > 0, name + ": but the hint should still be drawn");
+
+                        box.Text = " ";
+                        _check(Ink(box) == 0, name + ": and not once something is typed");
+                        box.Text = string.Empty;
+                        box.Focus();
+                        _check(Ink(box) == 0, name + ": nor while the cursor is in it");
+                    }
+                }
+
+                using (TimeCalculatorForm form = new TimeCalculatorForm())
+                {
+                    foreach (string name in new[] { "_firstBox", "_secondBox", "_gapBox", "_decimalBox", "_historyBox" })
+                    {
+                        _check(!string.IsNullOrEmpty(Field<TextBox>(form, name).AccessibleName),
+                               name + " should have a name");
+                    }
+                }
+            });
+
+            _guard("Escape in the time calculator", () =>
+            {
+                using (TimeCalculatorForm form = new TimeCalculatorForm())
+                {
+                    form.StartPosition = FormStartPosition.Manual;
+                    form.Location = OffScreen;
+                    form.Show();
+                    bool closed = false;
+                    form.FormClosed += delegate { closed = true; };
+                    Message press = Message.Create(form.Handle, 0x0100, new IntPtr((int)Keys.Escape), IntPtr.Zero);
+                    Field<PlaceholderTextBox>(form, "_firstBox").PreProcessMessage(ref press);
+                    _check(closed, "Escape should close it, as it does the other two windows");
+                }
+            });
+
             _guard("hours an imported file does not have", () =>
             {
                 using (MainForm form = new MainForm())
@@ -767,6 +866,22 @@ namespace DecimalTimeCalculator.Tests
                     form.Hide();
                 }
             });
+        }
+
+        private static int Ink(Control box)
+        {
+            using (Bitmap picture = new Bitmap(box.Width, box.Height))
+            {
+                box.DrawToBitmap(picture, new Rectangle(Point.Empty, picture.Size));
+                int back = box.BackColor.ToArgb();
+                int ink = 0;
+
+                // The scroll bar is not part of the text.
+                for (int x = 0; x < picture.Width - 24; x++)
+                    for (int y = 0; y < picture.Height; y++)
+                        if (picture.GetPixel(x, y).ToArgb() != back) ink++;
+                return ink;
+            }
         }
 
         private static void Import(MainForm form, string category, string hours)

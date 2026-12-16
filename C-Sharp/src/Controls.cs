@@ -5,10 +5,12 @@
 // behaviour two of them need.
 //
 // PlaceholderTextBox: a web input shows grey hint text when it is empty.
-//   WinForms has no such thing, so this puts the hint in the box itself and
-//   takes it straight back out again when the user arrives. Everything outside
-//   this class reads Value, never Text, so the hint can never be mistaken for
-//   something the user typed.
+//   WinForms has no such thing, so this paints the hint over the empty box.
+//   The hint is never the box's text, so nothing can mistake it for something
+//   the user typed, a screen reader included.
+//
+// MenuBar: a menu whose first click counts even when another window is in
+//   front.
 //
 // BorderPanel: a web element can have any border colour. A WinForms TextBox
 //   border is drawn by Windows and cannot be recoloured, so a one-pixel panel
@@ -22,6 +24,7 @@
 
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace DecimalTimeCalculator
@@ -58,24 +61,46 @@ namespace DecimalTimeCalculator
         }
     }
 
+    /// <summary>
+    /// WinForms throws away the click that brings a window forward when it
+    /// lands on a menu, so opening one from another window took two clicks.
+    /// </summary>
+    internal sealed class MenuBar : MenuStrip
+    {
+        private const int WmMouseActivate = 0x0021;
+        private const int MaActivate = 1;
+        private const int MaActivateAndEat = 2;
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == WmMouseActivate && m.Result.ToInt64() == MaActivateAndEat)
+            {
+                m.Result = new IntPtr(MaActivate);
+            }
+        }
+    }
+
     internal class PlaceholderTextBox : TextBox
     {
-        private bool _showingPlaceholder;
+        private const int WmPaint = 0x000F;
+        private const int WmPrintClient = 0x0318;
+        private const int EmGetRect = 0x00B2;
+        private const int WmGetFont = 0x0031;
+
         private bool _suppressEvents;
 
         public string PlaceholderText = string.Empty;
         public Color PlaceholderColor = Color.Gray;
         public Color NormalColor = Color.Black;
 
-        /// <summary>Fires only for changes the user made, never for the hint.</summary>
+        /// <summary>Fires only for changes the user made.</summary>
         public event EventHandler ValueChanged;
 
-        /// <summary>
-        /// The real content of the box. Empty while the hint is on screen.
-        /// </summary>
+        /// <summary>What the box holds. Setting it does not raise ValueChanged.</summary>
         public string Value
         {
-            get { return _showingPlaceholder ? string.Empty : Text; }
+            get { return Text; }
             set { SetValueQuietly(value); }
         }
 
@@ -83,12 +108,9 @@ namespace DecimalTimeCalculator
         public void SetValueQuietly(string value)
         {
             _suppressEvents = true;
-            _showingPlaceholder = false;
             ForeColor = NormalColor;
             Text = Storable(value);
             _suppressEvents = false;
-
-            ShowPlaceholderIfEmpty();
         }
 
         /// <summary>
@@ -115,73 +137,119 @@ namespace DecimalTimeCalculator
         {
             base.OnCreateControl();
             ForeColor = NormalColor;
-            ShowPlaceholderIfEmpty();
         }
 
         protected override void OnGotFocus(EventArgs e)
         {
-            HidePlaceholder();
+            int start = SelectionStart;
+            int length = SelectionLength;
             base.OnGotFocus(e);
+
+            // The framework selects all of a box the first time Tab reaches it.
+            // That suits one line meant to be typed over. In a note it meant
+            // the next letter replaced everything there.
+            if (Multiline) Select(start, length);
+
+            Invalidate();
         }
 
         protected override void OnLostFocus(EventArgs e)
         {
             base.OnLostFocus(e);
-            ShowPlaceholderIfEmpty();
+            Invalidate();
         }
 
         protected override void OnTextChanged(EventArgs e)
         {
             base.OnTextChanged(e);
+
+            // A screen reader or other automation can set the text without
+            // focusing the box, so the hint may be on screen at this moment.
+            if (!Focused) Invalidate();
             if (_suppressEvents) return;
-
-            if (_showingPlaceholder)
-            {
-                // The text changed while the hint was on screen, and not
-                // because this class put the hint there - that path sets
-                // _suppressEvents first. So something outside set a real value
-                // without focusing the box, which screen readers and other
-                // automation do.
-                //
-                // Taking it as real content matters for more than the total.
-                // Left as a hint, Value would keep reporting empty while the
-                // box visibly held an expression, and the next click into the
-                // box would clear the text as though it were the hint.
-                if (Text == PlaceholderText) return;
-
-                _showingPlaceholder = false;
-                ForeColor = NormalColor;
-            }
 
             EventHandler handler = ValueChanged;
             if (handler != null) handler(this, EventArgs.Empty);
         }
 
-        private void ShowPlaceholderIfEmpty()
+        // ---- The hint ----
+
+        protected override void WndProc(ref Message m)
         {
-            if (Focused) return;
-            if (PlaceholderText.Length == 0) return;
-            if (Text.Length != 0) return;
+            base.WndProc(ref m);
 
-            _suppressEvents = true;
-            Text = PlaceholderText;
-            _suppressEvents = false;
+            if (m.Msg != WmPaint && m.Msg != WmPrintClient) return;
+            if (Focused || PlaceholderText.Length == 0 || TextLength != 0) return;
 
-            _showingPlaceholder = true;
-            ForeColor = PlaceholderColor;
+            // Windows draws the box itself, and OnPaint never runs for it.
+            if (m.Msg == WmPrintClient)
+            {
+                DrawHint(m.WParam);
+                return;
+            }
+
+            IntPtr dc = GetDC(Handle);
+            if (dc == IntPtr.Zero) return;
+            try { DrawHint(dc); }
+            finally { ReleaseDC(Handle, dc); }
         }
 
-        private void HidePlaceholder()
+        /// <summary>
+        /// Draws with the box's own font handle, in the place Windows would put
+        /// the text. TextRenderer makes a handle of its own with different
+        /// smoothing, and the hint came out wider than typed text.
+        /// </summary>
+        private void DrawHint(IntPtr dc)
         {
-            if (!_showingPlaceholder) return;
+            NativeRect area = new NativeRect();
+            SendMessage(Handle, EmGetRect, IntPtr.Zero, ref area);
 
-            _suppressEvents = true;
-            Text = string.Empty;
-            _suppressEvents = false;
+            TextFormatFlags flags = TextFormatFlags.NoPrefix;
+            if (Multiline) flags |= TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
 
-            _showingPlaceholder = false;
-            ForeColor = NormalColor;
+            int saved = SaveDC(dc);
+            SelectObject(dc, SendMessage(Handle, WmGetFont, IntPtr.Zero, IntPtr.Zero));
+            SetTextColor(dc, ColorTranslator.ToWin32(PlaceholderColor));
+            SetBkMode(dc, 1);
+            DrawText(dc, PlaceholderText, PlaceholderText.Length, ref area, (int)flags);
+            RestoreDC(dc, saved);
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativeRect
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, ref NativeRect rect);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int DrawText(IntPtr dc, string text, int length, ref NativeRect rect, int format);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetDC(IntPtr window);
+
+        [DllImport("user32.dll")]
+        private static extern int ReleaseDC(IntPtr window, IntPtr dc);
+
+        [DllImport("gdi32.dll")]
+        private static extern int SaveDC(IntPtr dc);
+
+        [DllImport("gdi32.dll")]
+        private static extern bool RestoreDC(IntPtr dc, int saved);
+
+        [DllImport("gdi32.dll")]
+        private static extern IntPtr SelectObject(IntPtr dc, IntPtr item);
+
+        [DllImport("gdi32.dll")]
+        private static extern int SetTextColor(IntPtr dc, int color);
+
+        [DllImport("gdi32.dll")]
+        private static extern int SetBkMode(IntPtr dc, int mode);
     }
 
     /// <summary>

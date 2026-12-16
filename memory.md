@@ -9,9 +9,10 @@ where things stand, what was decided, and what is still open.
 
 - Current app version: v1.19, RELEASED 2026-12-15. Tag `v1.19`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.20. Three small faults found by hand are waiting; see
-  "Still not done".
-- Test suite: 1828 checks, 0 failures on BOTH `build_windows.bat` and
+- Next app version: v1.20. The repairs are done, tested and in the changelog,
+  NOT released. At release: bump the version, retake the figures, and tell the
+  manual about Escape in the Time Calculator and menus opening on one click.
+- Test suite: 1847 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
   off-screen; the five form files are compiled into the suite now and before
@@ -225,6 +226,13 @@ with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
 
+- 2026-12-15 (v1.20 repairs, not released): v1.19 used by hand for a working
+  day, then "fix everything". Tab into a note, menus needing two clicks, Escape
+  in the Time Calculator, and the screen reader names. 1828 checks -> 1847, both
+  build scripts, SDK last, then driven by hand. Hints are painted now, not
+  text in the box. Decided here: Escape asks before clearing a Time Calculator
+  log. The hints match v1.19 but for faint edge pixels.
+
 - 2026-12-15 (v1.19 released): the import message says "Changed hours not saved
   yet." first, so it is no longer cut off. 1828 checks, both build scripts, SDK
   last. Nothing else in the program changed. A figure came back half drawn and
@@ -311,16 +319,9 @@ with a size limit: a lesson does not stop being true.
 
 ## Still not done
 
-- Found by using v1.19 for a working day, 2026-12-15, none repaired yet:
-  - Tab into a note that came from an import selects all of it, so the next
-    letter replaces the whole note. Ctrl+Z brings it back. WinForms selects a
-    box's text the first time Tab reaches it.
-  - With another window in front, the first click on a menu only brings the
-    program forward. The second click opens it.
-  - Escape closes the reference table and About but not the Time Calculator.
-  - For a screen reader: every "Clear history" has the same name, an empty box
-    reports its grey hint as its contents, and Narrator's blue box is drawn in
-    the wrong place. What Narrator says aloud was not checked.
+- Narrator draws its blue box in the wrong place at 125%, because the program
+  is DPI-unaware and Windows stretches it. Putting it right means making every
+  hand-placed size scale. What Narrator says aloud was not checked.
 - Resizing is ~18 frames a second, better but not smooth. The rest is the cost
   of real controls; see Decisions before spending more on it.
 - The card's screen reader description has not been tried with a real one.

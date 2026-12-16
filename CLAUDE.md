@@ -167,7 +167,9 @@ paper `#fafbfc`, panel `#ffffff`, accent `#2f5d50`, accent-soft `#e6eeea`.
   identical to the newest one is skipped. Expressions themselves are not saved.
 - Help menu has the minute-to-decimal reference table and About.
 - Tools menu has the Time Calculator (v1.11), a second window that works out
-  the difference between two times of day. Its history is never saved.
+  the difference between two times of day. Its history is never saved. Escape
+  closes it, asking first when that history has anything in it.
+- Arriving in a note with Tab does not select it.
 
 ### Hours at the top (added 2026-12-15, replaces the live total on the chips)
 

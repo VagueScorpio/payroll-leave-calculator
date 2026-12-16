@@ -89,12 +89,12 @@ namespace DecimalTimeCalculator
             y += 2;
 
             y += AddFieldLabel("First time", Pad, y, inner);
-            _firstBox = MakeTimeBox("10:47 am");
+            _firstBox = MakeTimeBox("First time", "10:47 am");
             Hold(Wrap(_firstBox, Pad, y, inner));
             y += 26 + 8;
 
             y += AddFieldLabel("Second time", Pad, y, inner);
-            _secondBox = MakeTimeBox("2:24 pm  or  14:13");
+            _secondBox = MakeTimeBox("Second time", "2:24 pm  or  14:13");
             Hold(Wrap(_secondBox, Pad, y, inner));
             y += 26 + 8;
 
@@ -129,13 +129,13 @@ namespace DecimalTimeCalculator
             y += 2;
 
             y += AddFieldLabel("Hours and minutes", Pad, y, inner);
-            _gapBox = MakeReadOnlyBox();
+            _gapBox = MakeReadOnlyBox("Difference in hours and minutes");
             Hold(Wrap(_gapBox, Pad, y, inner));
             y += 26 + 8;
 
             y += AddFieldLabel("Decimal time", Pad, y, inner);
             int copyWidth = 64;
-            _decimalBox = MakeReadOnlyBox();
+            _decimalBox = MakeReadOnlyBox("Difference in decimal time");
             Hold(Wrap(_decimalBox, Pad, y, inner - copyWidth - 6));
             _copyDecimal = AddButton("&Copy",
                       new Rectangle(Pad + inner - copyWidth, y, copyWidth, 26),
@@ -186,6 +186,7 @@ namespace DecimalTimeCalculator
 
             _historyBox = new TextBox
             {
+                AccessibleName = "Time calculator history",
                 Multiline = true,
                 ReadOnly = true,
                 WordWrap = false,
@@ -322,10 +323,12 @@ namespace DecimalTimeCalculator
         /// and use none of them, so every call site worked out three numbers
         /// that went nowhere and the code read as though it set the position.
         /// </summary>
-        private PlaceholderTextBox MakeTimeBox(string hint)
+        private PlaceholderTextBox MakeTimeBox(string name, string hint)
         {
             PlaceholderTextBox box = new PlaceholderTextBox
             {
+                AccessibleName = name,
+                AccessibleDescription = "For example " + hint,
                 PlaceholderText = hint,
                 PlaceholderColor = Categories.Placeholder,
                 NormalColor = Categories.Ink,
@@ -339,10 +342,11 @@ namespace DecimalTimeCalculator
         }
 
         /// <summary>An answer box. Positioned by Wrap, as MakeTimeBox is.</summary>
-        private TextBox MakeReadOnlyBox()
+        private TextBox MakeReadOnlyBox(string name)
         {
             return new TextBox
             {
+                AccessibleName = name,
                 ReadOnly = true,
                 Font = Theme.MonoBold(13.5),
                 BorderStyle = BorderStyle.None,
@@ -646,6 +650,32 @@ namespace DecimalTimeCalculator
         private void CloseClicked(object sender, EventArgs e)
         {
             Close();
+        }
+
+        /// <summary>
+        /// Escape closes this window, as it does the other two. It asks first
+        /// when there is a log to lose, because it is an easy key to press by
+        /// mistake and the log is not saved anywhere.
+        /// </summary>
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (keyData != Keys.Escape) return base.ProcessDialogKey(keyData);
+
+            if (_history.Count > 0)
+            {
+                DialogResult answer = MessageBox.Show(
+                    this,
+                    "Close the time calculator? Its history will be cleared.",
+                    "Time Calculator",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+
+                if (answer != DialogResult.Yes) return true;
+            }
+
+            Close();
+            return true;
         }
 
         protected override void OnShown(EventArgs e)

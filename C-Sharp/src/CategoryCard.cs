@@ -180,7 +180,8 @@ namespace DecimalTimeCalculator
                 NormalColor = Categories.Ink,
                 PlaceholderColor = Categories.Placeholder,
                 PlaceholderText = "4.7 + 3.2 + 4.5",
-                AccessibleName = name + " expression"
+                AccessibleName = name + " expression",
+                AccessibleDescription = "For example 4.7 + 3.2 + 4.5"
             };
             _exprBox.ValueChanged += ExpressionChanged;
             _exprBox.KeyDown += ExpressionKeyDown;
@@ -214,6 +215,7 @@ namespace DecimalTimeCalculator
                 Categories.HistoryText,
                 Categories.Ink,
                 Theme.SansUnderline(11.5));
+            _clearHistoryLink.AccessibleName = "Clear " + name + " history";
             _clearHistoryLink.Click += ClearHistoryClicked;
 
             // The band behind the link is one flat colour. A transparent label

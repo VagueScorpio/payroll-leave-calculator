@@ -264,12 +264,20 @@ the parity ones and the batch ones will.
   breakdown does the same thing sideways: it steps the font down 12/11/10px
   until the line fits, because it cannot grow taller.
 
-- PlaceholderTextBox: text set from OUTSIDE the control (a screen reader, UI
-  automation, any WM_SETTEXT) arrives while the grey hint is showing, and the
-  early return in OnTextChanged used to swallow it. The total never updated,
-  Value kept reporting empty, and the next click wiped the text. Typing is
-  unaffected because focus always comes first. Fixed 2026-10-05; if the Rust or
-  Python editions fake hint text the same way, they need the same guard.
+- Never put hint text in a box as its text. PlaceholderTextBox did until v1.20.
+  Text set from outside was taken for the hint and wiped, and a screen reader
+  read the hint out as what the user had typed. It is painted now. Paint it with
+  the box's own font handle (WM_GETFONT and DrawText): TextRenderer makes its
+  own with different smoothing, and the hint came out wider. Rust and Python:
+  use the toolkit's own hint if it has one.
+
+- WinForms selects all of a TextBox the first time Tab reaches it, and again
+  after Text is set in code. In a note the next letter then replaces everything.
+  Put the selection back after base.OnGotFocus. Found 2026-12-15.
+
+- A MenuStrip throws away the click that brings its window forward. It answers
+  WM_MOUSEACTIVATE with MA_ACTIVATEANDEAT; change that to MA_ACTIVATE. Found
+  2026-12-15.
 
 ## Parity with the reference engine
 

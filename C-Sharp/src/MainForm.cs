@@ -283,7 +283,7 @@ namespace DecimalTimeCalculator
             }
 
             // ---- Menu ----
-            MenuStrip menu = new MenuStrip { BackColor = Categories.Panel };
+            MenuBar menu = new MenuBar { BackColor = Categories.Panel };
 
             ToolStripMenuItem fileMenu = new ToolStripMenuItem("&File");
             ToolStripMenuItem saveNowItem = new ToolStripMenuItem("Save &Now", null, SaveNowClicked);
