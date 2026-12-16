@@ -9,7 +9,8 @@ where things stand, what was decided, and what is still open.
 
 - Current app version: v1.19, RELEASED 2026-12-15. Tag `v1.19`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.20. Nothing is waiting.
+- Next app version: v1.20. Three small faults found by hand are waiting; see
+  "Still not done".
 - Test suite: 1828 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
@@ -310,6 +311,16 @@ with a size limit: a lesson does not stop being true.
 
 ## Still not done
 
+- Found by using v1.19 for a working day, 2026-12-15, none repaired yet:
+  - Tab into a note that came from an import selects all of it, so the next
+    letter replaces the whole note. Ctrl+Z brings it back. WinForms selects a
+    box's text the first time Tab reaches it.
+  - With another window in front, the first click on a menu only brings the
+    program forward. The second click opens it.
+  - Escape closes the reference table and About but not the Time Calculator.
+  - For a screen reader: every "Clear history" has the same name, an empty box
+    reports its grey hint as its contents, and Narrator's blue box is drawn in
+    the wrong place. What Narrator says aloud was not checked.
 - Resizing is ~18 frames a second, better but not smooth. The rest is the cost
   of real controls; see Decisions before spending more on it.
 - The card's screen reader description has not been tried with a real one.
