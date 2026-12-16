@@ -1041,7 +1041,8 @@ namespace DecimalTimeCalculator
                              + " from " + fileName + ".";
             if (hoursLeft)
             {
-                message += " The hours you changed are not in that file and are not saved yet.";
+                // First, because the line is cut off at the end when it is long.
+                message = "Changed hours not saved yet. " + message;
             }
             if (result.TextWasChanged)
             {

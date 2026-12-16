@@ -678,6 +678,14 @@ namespace DecimalTimeCalculator.Tests
                     _check(message.Text.Contains("hours"), "and the message should say so (says \"" + message.Text + "\")");
                     _check(status.Text == "Changes not exported yet", "and the status line");
 
+                    // Said first, and short enough for the smallest window. It
+                    // used to come last and was cut off before "not saved".
+                    form.Size = form.MinimumSize;
+                    const string warning = "Changed hours not saved yet.";
+                    int needed = TextRenderer.MeasureText(warning, message.Font).Width;
+                    _check(message.Text.StartsWith(warning, StringComparison.Ordinal) && needed < message.Width,
+                           "the warning should be readable without hovering (" + needed + "px in " + message.Width + "px)");
+
                     Import(form, "Vacation", "12.0");
                     _check(!Field<bool>(form, "_dirty"), "a file with hours replaces them");
 

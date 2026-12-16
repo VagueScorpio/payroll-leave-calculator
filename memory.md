@@ -9,8 +9,9 @@ where things stand, what was decided, and what is still open.
 
 - Current app version: v1.18, RELEASED 2026-12-15. Tag `v1.18`, GitHub release
   with the zip plus the loose .exe, .exe.config and manual .docx.
-- Next app version: v1.19. The tree is clean; everything is committed.
-- Test suite: 1827 checks, 0 failures on BOTH `build_windows.bat` and
+- Next app version: v1.19. On `main` and not released: the import message puts
+  unsaved hours first. The changelog entry needs its number at release.
+- Test suite: 1828 checks, 0 failures on BOTH `build_windows.bat` and
   `build_windows_nosdk.bat`, run from outside the project folder (1560 before
   v1.15 added `C-Sharp\tests\WindowTests.cs`, which builds the real forms
   off-screen; the five form files are compiled into the suite now and before
@@ -229,10 +230,9 @@ with a size limit: a lesson does not stop being true.
   last. The worst was the startup clean-up deleting other programs' `.old` files.
   Driven by hand after the release, with the mouse and keyboard: the startup
   clean-up, Escape in an hours box, three imports, resizing, the smallest window,
-  and closing with the save file locked. All worked. One thing to fix in v1.19:
-  after importing a file without hours, the message line is cut off before it
-  says the changed hours are not saved. The hover text has all of it. Put the
-  hours first.
+  and closing with the save file locked. All worked. One fault, repaired
+  the same day for v1.19: after importing a file without hours, the message line was cut off before it
+  says the changed hours are not saved. That part comes first now.
 
 - 2026-12-15 (v1.17 released): hours at the top, above, and six repairs found
   by using it. 1650 checks -> 1749, both build scripts, SDK last. The real .exe
@@ -303,7 +303,6 @@ with a size limit: a lesson does not stop being true.
 
 ## Still not done
 
-- The import message about unsaved hours is cut off; see the v1.18 log entry.
 - Resizing is ~18 frames a second, better but not smooth. The rest is the cost
   of real controls; see Decisions before spending more on it.
 - The card's screen reader description has not been tried with a real one.
