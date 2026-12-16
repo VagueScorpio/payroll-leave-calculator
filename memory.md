@@ -228,6 +228,9 @@ with a size limit: a lesson does not stop being true.
   yet." first, so it is no longer cut off. 1828 checks, both build scripts, SDK
   last. Nothing else in the program changed. A figure came back half drawn and
   was caught by the comparison with v1.18; see LESSONS.md.
+  Driven by hand after the release with no faults found: the new message at the
+  smallest window, imports, sums, a 51,212-character note exported and brought
+  back whole, Export, Settings, Help, and both ways of closing.
 
 - 2026-12-15 (v1.18 released: audit v2.1 and its repairs): whole project read line by
   line, then "Auto-fix everything". 1749 checks -> 1827, both build scripts, SDK
