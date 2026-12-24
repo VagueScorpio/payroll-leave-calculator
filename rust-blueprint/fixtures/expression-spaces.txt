@@ -1,0 +1,28 @@
+# Every UTF-16 unit the engine strips as a space, in hex. All 65,536 were tried; no other is stripped.
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+0009
+000a
+000b
+000c
+000d
+0020
+00a0
+1680
+2000
+2001
+2002
+2003
+2004
+2005
+2006
+2007
+2008
+2009
+200a
+2028
+2029
+202f
+205f
+3000
+feff

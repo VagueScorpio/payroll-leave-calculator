@@ -1,0 +1,102 @@
+{
+  "app": "Decimal Time Calculator",
+  "version": "1.21",
+  "exportedAt": "2026-12-24T02:18:11.154Z",
+  "data": {
+    "Vacation": {
+      "history": [
+        {
+          "expr": "20.0 - 6.5",
+          "value": "13.5"
+        },
+        {
+          "expr": "4.5 × 2",
+          "value": "9.0"
+        }
+      ],
+      "note": "Plain.\r\nCafé − 😀 \"quoted\" back\\slash\ttab /",
+      "hours": "13.5"
+    },
+    "HIL": {
+      "history": [],
+      "note": "web line\nbreak",
+      "hours": "-1.0"
+    },
+    "CTO": {
+      "history": [],
+      "note": "lone high \ud83d and lone low \ude00 end",
+      "hours": ""
+    },
+    "SLS": {
+      "history": [],
+      "note": "control \u0001 and  and  ",
+      "hours": ""
+    },
+    "Misc": {
+      "history": [
+        {
+          "expr": "9.0",
+          "value": "9.0"
+        },
+        {
+          "expr": "8.0",
+          "value": "8.0"
+        },
+        {
+          "expr": "7.0",
+          "value": "7.0"
+        },
+        {
+          "expr": "6.0",
+          "value": "6.0"
+        },
+        {
+          "expr": "5.0",
+          "value": "5.0"
+        },
+        {
+          "expr": "4.0",
+          "value": "4.0"
+        },
+        {
+          "expr": "3.0",
+          "value": "3.0"
+        },
+        {
+          "expr": "2.0",
+          "value": "2.0"
+        },
+        {
+          "expr": "1.0",
+          "value": "1.0"
+        },
+        {
+          "expr": "0.0",
+          "value": "0.0"
+        }
+      ],
+      "note": "",
+      "hours": ""
+    },
+    "SLF": {
+      "history": [],
+      "note": "",
+      "hours": ""
+    },
+    "LWOP": {
+      "history": [],
+      "note": "",
+      "hours": ""
+    },
+    "Wellness": {
+      "history": [],
+      "note": "",
+      "hours": ""
+    },
+    "Bereavement": {
+      "history": [],
+      "note": "",
+      "hours": ""
+    }
+  }
+}

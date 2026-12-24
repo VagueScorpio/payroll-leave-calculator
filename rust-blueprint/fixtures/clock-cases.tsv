@@ -1,0 +1,71 @@
+# Clock parse: input, minutes since midnight, display   |   input, !, error
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+10:47 am	647	10:47 am
+2:24 pm	864	02:24 pm
+2:24pm	864	02:24 pm
+2:24 p.m.	864	02:24 pm
+2:24 p.m	864	02:24 pm
+2:24 p	864	02:24 pm
+2:24 a	144	02:24 am
+2:24 pm.	864	02:24 pm
+2:24 PM	864	02:24 pm
+12:00 am	0	12:00 am
+12:30 am	30	12:30 am
+12:00 pm	720	12:00 pm
+12:30 pm	750	12:30 pm
+14:13	853	02:13 pm
+14:13 am	853	02:13 pm
+00:30	30	12:30 am
+00:30 pm	30	12:30 am
+0:05	5	12:05 am
+23:59	1439	11:59 pm
+2:24	144	02:24 am
+1413	853	02:13 pm
+947	587	09:47 am
+947 pm	1307	09:47 pm
+0000	0	12:00 am
+1260	!	The minutes must be 00 to 59.
+2400	!	The hour must be 0 to 23.
+2.24 pm	864	02:24 pm
+10.47 am	647	10:47 am
+14.13	853	02:13 pm
+9am	540	09:00 am
+9 am	540	09:00 am
+2pm	840	02:00 pm
+12am	0	12:00 am
+12pm	720	12:00 pm
+11 p.m.	1380	11:00 pm
+0am	0	12:00 am
+13pm	780	01:00 pm
+24pm	!	The hour must be 0 to 23.
+2:24\u00a0pm	864	02:24 pm
+\ufeff2:24	144	02:24 am
+	!	Enter a time.
+   	!	Enter a time.
+pm	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+.	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+half past two	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+24:00	!	The hour must be 0 to 23.
+10:60	!	The minutes must be 00 to 59.
+24:60	!	The hour must be 0 to 23.
+10:47:30	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+10:7	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+1\u0664:13	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+9	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+14	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+10.4	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+10.4 pm	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+10.	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24 ampm	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24 m	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24 mm	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24 ....	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24 a.p	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+123 45	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+12345	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+-2:24	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24 p..	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+:30	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+100:00	!	Use a time like 10:47 am, 2:24 pm, or 14:13.
+2:24\u0085pm	!	Use a time like 10:47 am, 2:24 pm, or 14:13.

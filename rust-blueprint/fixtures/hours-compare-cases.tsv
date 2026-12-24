@@ -1,0 +1,15 @@
+# CompareStartToHours: expression, hours, sign (-1 lower, 0 equal, 1 higher)
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+20-3	20.0	0
+20.-3	20.0	0
++20-3	20.0	0
+6-3	20.0	-1
+21-5	20.0	1
+0.1	0.0	1
+0-1.5	0.0	0
+-0	0.0	0
+-1.5+1	-1.5	0
+-1.4	-1.5	1
+-2	-1.5	-1
+19.9+5	20.0	-1

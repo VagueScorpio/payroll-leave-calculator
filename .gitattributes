@@ -14,3 +14,6 @@
 # reads it with a StreamReader, which accepts either ending. Keep it LF so a
 # checkout never shows all 477 lines as changed.
 *.tsv text eol=lf
+
+# Test data that has to keep every byte, line ends included.
+rust-blueprint/fixtures/** -text

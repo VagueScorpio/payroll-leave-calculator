@@ -25,3 +25,6 @@ dist/
 # Windows cruft
 Thumbs.db
 desktop.ini
+
+# The blueprint kit zip is made from files already in the repo
+rust-blueprint/*.zip

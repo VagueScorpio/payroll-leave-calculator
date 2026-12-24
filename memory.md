@@ -42,7 +42,7 @@ where things stand, what was decided, and what is still open.
 | Edition | Folder | Status | Version | Notes |
 |---------|--------|--------|---------|-------|
 | C# | C-Sharp\ | released | 1.21 | net48 WinForms, SDK-style project, zero dependencies |
-| Rust | Rust\ | not started | - | new edition |
+| Rust | own repo, not made yet | blueprint written | - | see `rust-blueprint/` |
 | Python | Python\ | not started in repo | - | v1.7 source exists outside repo |
 
 ## Reference files
@@ -57,6 +57,13 @@ where things stand, what was decided, and what is still open.
 | v1.7 Python source (.py, build_linux.sh) | still missing - ask Stephen |
 
 ## Decisions (newest first)
+
+- 2026-12-23 (Rust becomes its own project): Stephen is rebuilding the program in
+  Rust in a NEW repo, not in this repo's `Rust\` folder. The plan is
+  `rust-blueprint/BLUEPRINT.md`. His choices: native Windows controls through
+  `windows-sys`, portable only, starting at v1.0. `rust-blueprint/fixtures/` holds
+  answers written out by the v1.21 source, for any language to test against;
+  `rust-blueprint/tools/DumpFixtures.cs` made them.
 
 - 2026-12-16 (own display scaling, RELEASED AS v1.21): the program tells Windows
   it scales itself, and every size and font goes through `Theme.Px`. Read once
@@ -199,14 +206,12 @@ where things stand, what was decided, and what is still open.
 
 ## Open questions (ask Stephen before the work that depends on them)
 
-2. Rust GUI toolkit: egui/eframe (simple, one binary, immediate mode),
-   iced, or Slint? Each needs crates. Pick one before starting the Rust\ folder.
 3. Version numbering: confirm one shared version for all editions (assumed).
    The series goes 1.8, 1.9, 1.10 - a two-digit minor, NOT 2.0.
 4. Should the HTML edition be kept as a fourth edition, or stay retired?
 5. Which languages might come after the first three? (Affects nothing now.)
 
-Closed: 0, 1 and 6 to 14, between 2026-10-05 and 2026-12-07. What each one
+Closed: 0, 1, 2 and 6 to 14, between 2026-10-05 and 2026-12-23. What each one
 settled is in Decisions above. Three are worth keeping to hand: 8, import
 overwriting unsaved work is INTENDED and needs no code change (audit F-002);
 13, releases go on `main` directly, which is how Stephen wants this repository
@@ -231,6 +236,11 @@ script. Nothing was cut. They are not moving state and do not belong in a file
 with a size limit: a lesson does not stop being true.
 
 ## Session log (newest first)
+
+- 2026-12-23 (Rust blueprint, no release): read all the C# source and wrote the
+  blueprint kit. A throwaway Rust program passed all 469 math cases and found two
+  traps in native note boxes, both written down with a fix. No app code changed
+  and the C# suite was not run.
 
 - 2026-12-16 (v1.21 released): "Fix the Narrator blue box". The fault measured
   first: v1.20 reported a box at 59,303 that was at 74,379. Now 235 positions
@@ -314,6 +324,8 @@ with a size limit: a lesson does not stop being true.
 
 ## Still not done
 
+- In the Time Calculator, text sits at the top of its boxes instead of the middle
+  (y=55 where centring gives 59). Found 2026-12-23, cosmetic, not fixed.
 - Narrator's blue box has not been watched on v1.21, only the positions it is
   drawn from. What Narrator says aloud was not checked.
 - At 200% on a short screen the Time Calculator is taller than the screen. It

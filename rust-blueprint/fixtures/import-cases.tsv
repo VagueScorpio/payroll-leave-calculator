@@ -1,0 +1,56 @@
+# Import files in the import folder: file, then one of
+#   ok <tab> summary      ! <tab> error text
+# summary per category: name[history count|note|hours, or - when the file does not say]; then changed=true|false
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+bad-case-name.json	!	No matching categories were found in that file.
+bad-comment.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-data-array.json	!	That file is not a calculator file. Choose a file made by Export History or Save Now.
+bad-empty.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-escape-space.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-escape-x.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-extra-text.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-nbsp.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-nested-201.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-nested-50000.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-no-category.json	!	No matching categories were found in that file.
+bad-no-data.json	!	That file is not a calculator file. Choose a file made by Export History or Save Now.
+bad-not-json.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-1.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-2.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-3.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-4.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-5.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-6.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-7.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-8.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-number-9.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-raw-control.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-raw-nul.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-single-quotes.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+bad-top-array.json	!	That file is not a calculator file. Choose a file made by Export History or Save Now.
+bad-trailing-comma.json	!	That file could not be read. Choose a file made by Export History or Save Now.
+ok-1e999.json	ok	CTO[0|x|-] changed=false
+ok-25-entries.json	ok	CTO[10||-] changed=false
+ok-array-clears.json	ok	CTO[0||-] changed=false
+ok-bad-entries-dropped.json	ok	SLS[1||-] changed=false
+ok-bom.json	ok	CTO[0|x|-] changed=false
+ok-escaped-nul.json	ok	CTO[0|ab|-] changed=true
+ok-escaped-pair.json	ok	CTO[0|\ud83d\ude00|-] changed=false
+ok-hours-empty.json	ok	CTO[0||''] changed=false
+ok-hours-null.json	ok	CTO[0||-] changed=false
+ok-hours-number.json	ok	CTO[0||-] changed=false
+ok-hours-sum.json	ok	CTO[0||-] changed=false
+ok-hours-untidy.json	ok	CTO[0||'20.0'] changed=false
+ok-hours-words.json	ok	CTO[0||-] changed=false
+ok-huge-number.json	ok	CTO[0|x|-] changed=false
+ok-lone-surrogate.json	ok	CTO[0|\ud83d|\ude00|-] changed=false
+ok-nested-200.json	ok	CTO[0|x|-] changed=false
+ok-repeated-key.json	ok	CTO[0|b|-] changed=false
+ok-skips-non-objects.json	ok	CTO[0||-] changed=false
+ok-v1.5-style.json	ok	HIL[1|kept|-] changed=false
+utf8-raw-surrogate.json	!	not UTF-8 (the decoder refused it; see the message text in the blueprint)
+utf8-utf16be.json	!	not UTF-8 (the decoder refused it; see the message text in the blueprint)
+utf8-utf16le.json	!	not UTF-8 (the decoder refused it; see the message text in the blueprint)
+utf8-utf32.json	!	not UTF-8 (the decoder refused it; see the message text in the blueprint)
+utf8-windows-1252.json	!	not UTF-8 (the decoder refused it; see the message text in the blueprint)

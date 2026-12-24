@@ -1,0 +1,33 @@
+# Category shades in display order: name, base, dark, tint, soft, mid, line
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+Vacation	2b6cb0	1e4c7b	e1eaf4	eaf0f7	d0dfee	a0bddb
+HIL	6b46c1	4b3187	eae5f6	f0edf9	ded6f1	bcace3
+CTO	2f6b4f	214b37	e2eae6	eaf0ed	d1ded8	a1bcb0
+SLS	b4501b	7e3813	f5e7df	f8eee8	efd9cd	ddb098
+Misc	5f7a14	43550e	e9ecde	eff2e8	dce2cb	b7c395
+SLF	b02e75	7b2052	f4e2ec	f7eaf1	eed1e1	dba1c1
+LWOP	4a5568	343c49	e6e7ea	edeef0	d7dade	aeb3bb
+Wellness	0b7a7c	085557	ddeced	e7f2f2	c9e2e2	91c3c4
+Bereavement	7b5a3c	563f2a	ede8e4	f2efec	e2dbd4	c4b5a7
+# Fixed palette: name, colour
+Ink	1c2430
+InkSoft	5b6472
+Line	d8dde3
+Paper	fafbfc
+Panel	ffffff
+Accent	2f5d50
+AccentSoft	e6eeea
+Negative	9a3b3b
+Warn	8a5a12
+HistoryBack	f1f2f4
+HistoryHead	3b4452
+HistoryText	4b5666
+HistoryLine	d9dce1
+HistoryEmpty	667080
+NoteBack	fff7dc
+NoteLine	ecd990
+NoteHead	6a5210
+NoteFieldBack	fffdf4
+NoteFieldLine	e6d58f
+Placeholder	aab1bb

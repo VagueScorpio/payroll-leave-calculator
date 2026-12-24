@@ -1,0 +1,35 @@
+# ReadHours: input, ok|!, tidied hours or error
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+	ok	
+   	ok	
+20	ok	20.0
+20.	ok	20.0
+20.0	ok	20.0
+.5	ok	0.5
+ 13.5 	ok	13.5
+-1.5	ok	-1.5
++4	ok	4.0
+-0	ok	0.0
+-.0	ok	0.0
+007.2	ok	7.2
+10000	ok	10000.0
+-10000	ok	-10000.0
+20=	ok	20.0
+2 0	ok	20.0
+\u22121.5	ok	-1.5
+\u00a08.0\ufeff	ok	8.0
+abc	!	Type one number of hours, e.g. 20.0
+20-3	!	Type one number of hours, e.g. 20.0
+4 x 2	!	Type one number of hours, e.g. 20.0
+-	!	Type one number of hours, e.g. 20.0
+--1	!	Type one number of hours, e.g. 20.0
+.	!	Type one number of hours, e.g. 20.0
+20.55	!	Times take one digit after the decimal point, e.g. 4.6
+10001	!	That number looks too large.
+-10000.1	!	That number looks too large.
+10000.1	!	That number looks too large.
+1e3	!	Type one number of hours, e.g. 20.0
+\u0661	!	Type one number of hours, e.g. 20.0
+1\u00852	!	Type one number of hours, e.g. 20.0
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999	!	That number looks too large.

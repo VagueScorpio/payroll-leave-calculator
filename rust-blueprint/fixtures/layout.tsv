@@ -1,0 +1,1346 @@
+# Control positions: window, scale, client WxH, type, name, x, y, w, h (in the parent window's client area)
+# name is the accessible name, or the text when there is none. Scroll bars cost 17px and the menu strip 24px here at every scale, because the scale was set by the test and not by Windows.
+# Generated 2026-12-23 by running the C# v1.21 source. Not written by hand.
+# Tab separated. Inputs and texts are ASCII with \uXXXX escapes and \\ for a backslash.
+main	1	1480x900	CardGrid		0	222	1480	678
+main	1	1480x900	CategoryCard	Vacation	16	222	345	287
+main	1	1480x900	PlaceholderTextBox	Vacation expression	29	262	269	18
+main	1	1480x900	Button	Clear Vacation expression	304	251	56	40
+main	1	1480x900	LinkText	Clear Vacation history	275	369	73	15
+main	1	1480x900	HistoryListPanel	Vacation history	29	385	319	60
+main	1	1480x900	PlaceholderTextBox	Vacation note	30	468	317	35
+main	1	1480x900	CategoryCard	HIL	377	222	345	287
+main	1	1480x900	PlaceholderTextBox	HIL expression	390	262	269	18
+main	1	1480x900	Button	Clear HIL expression	665	251	56	40
+main	1	1480x900	LinkText	Clear HIL history	636	369	73	15
+main	1	1480x900	HistoryListPanel	HIL history	390	385	319	60
+main	1	1480x900	PlaceholderTextBox	HIL note	391	468	317	35
+main	1	1480x900	CategoryCard	CTO	738	222	345	287
+main	1	1480x900	PlaceholderTextBox	CTO expression	751	262	269	18
+main	1	1480x900	Button	Clear CTO expression	1026	251	56	40
+main	1	1480x900	LinkText	Clear CTO history	997	369	73	15
+main	1	1480x900	HistoryListPanel	CTO history	751	385	319	60
+main	1	1480x900	PlaceholderTextBox	CTO note	752	468	317	35
+main	1	1480x900	CategoryCard	SLS	1099	222	345	287
+main	1	1480x900	PlaceholderTextBox	SLS expression	1112	262	269	18
+main	1	1480x900	Button	Clear SLS expression	1387	251	56	40
+main	1	1480x900	LinkText	Clear SLS history	1358	369	73	15
+main	1	1480x900	HistoryListPanel	SLS history	1112	385	319	60
+main	1	1480x900	PlaceholderTextBox	SLS note	1113	468	317	35
+main	1	1480x900	CategoryCard	Misc	16	525	345	287
+main	1	1480x900	PlaceholderTextBox	Misc expression	29	565	269	18
+main	1	1480x900	Button	Clear Misc expression	304	554	56	40
+main	1	1480x900	LinkText	Clear Misc history	275	672	73	15
+main	1	1480x900	HistoryListPanel	Misc history	29	688	319	60
+main	1	1480x900	PlaceholderTextBox	Misc note	30	771	317	35
+main	1	1480x900	CategoryCard	SLF	377	525	345	287
+main	1	1480x900	PlaceholderTextBox	SLF expression	390	565	269	18
+main	1	1480x900	Button	Clear SLF expression	665	554	56	40
+main	1	1480x900	LinkText	Clear SLF history	636	672	73	15
+main	1	1480x900	HistoryListPanel	SLF history	390	688	319	60
+main	1	1480x900	PlaceholderTextBox	SLF note	391	771	317	35
+main	1	1480x900	CategoryCard	LWOP	738	525	345	287
+main	1	1480x900	PlaceholderTextBox	LWOP expression	751	565	269	18
+main	1	1480x900	Button	Clear LWOP expression	1026	554	56	40
+main	1	1480x900	LinkText	Clear LWOP history	997	672	73	15
+main	1	1480x900	HistoryListPanel	LWOP history	751	688	319	60
+main	1	1480x900	PlaceholderTextBox	LWOP note	752	771	317	35
+main	1	1480x900	CategoryCard	Wellness	1099	525	345	287
+main	1	1480x900	PlaceholderTextBox	Wellness expression	1112	565	269	18
+main	1	1480x900	Button	Clear Wellness expression	1387	554	56	40
+main	1	1480x900	LinkText	Clear Wellness history	1358	672	73	15
+main	1	1480x900	HistoryListPanel	Wellness history	1112	688	319	60
+main	1	1480x900	PlaceholderTextBox	Wellness note	1113	771	317	35
+main	1	1480x900	CategoryCard	Bereavement	16	828	345	287
+main	1	1480x900	PlaceholderTextBox	Bereavement expression	29	868	269	18
+main	1	1480x900	Button	Clear Bereavement expression	304	857	56	40
+main	1	1480x900	LinkText	Clear Bereavement history	275	975	73	15
+main	1	1480x900	HistoryListPanel	Bereavement history	29	991	319	60
+main	1	1480x900	PlaceholderTextBox	Bereavement note	30	1074	317	35
+main	1	1480x900	Panel		0	146	1480	76
+main	1	1480x900	SummaryChip	Vacation, no hours set	16	156	121	52
+main	1	1480x900	PlaceholderTextBox	Vacation hours to start with	35	182	87	19
+main	1	1480x900	SummaryChip	HIL, no hours set	145	156	121	52
+main	1	1480x900	PlaceholderTextBox	HIL hours to start with	164	182	87	19
+main	1	1480x900	SummaryChip	CTO, no hours set	274	156	121	52
+main	1	1480x900	PlaceholderTextBox	CTO hours to start with	293	182	87	19
+main	1	1480x900	SummaryChip	SLS, no hours set	403	156	121	52
+main	1	1480x900	PlaceholderTextBox	SLS hours to start with	422	182	87	19
+main	1	1480x900	SummaryChip	Misc, no hours set	532	156	121	52
+main	1	1480x900	PlaceholderTextBox	Misc hours to start with	551	182	87	19
+main	1	1480x900	SummaryChip	SLF, no hours set	661	156	121	52
+main	1	1480x900	PlaceholderTextBox	SLF hours to start with	680	182	87	19
+main	1	1480x900	SummaryChip	LWOP, no hours set	790	156	121	52
+main	1	1480x900	PlaceholderTextBox	LWOP hours to start with	809	182	87	19
+main	1	1480x900	SummaryChip	Wellness, no hours set	919	156	121	52
+main	1	1480x900	PlaceholderTextBox	Wellness hours to start with	938	182	87	19
+main	1	1480x900	SummaryChip	Bereavement, no hours set	1048	156	121	52
+main	1	1480x900	PlaceholderTextBox	Bereavement hours to start with	1067	182	87	19
+main	1	1480x900	Panel		0	24	1480	122
+main	1	1480x900	Label	Decimal time calculator	16	38	173	20
+main	1	1480x900	Label	v1.21	195	42	42	14
+main	1	1480x900	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	16	64	820	72
+main	1	1480x900	Label	No changes yet	1004	70	460	18
+main	1	1480x900	Label		1004	88	460	18
+main	1	1480x900	CheckBox	Autosave	1284	40	80	21
+main	1	1480x900	Button	Save Now	1376	36	88	28
+main	1	1100x800	CardGrid		0	299	1100	501
+main	1	1100x800	CategoryCard	Vacation	16	299	339	287
+main	1	1100x800	PlaceholderTextBox	Vacation expression	29	339	263	18
+main	1	1100x800	Button	Clear Vacation expression	298	328	56	40
+main	1	1100x800	LinkText	Clear Vacation history	269	446	73	15
+main	1	1100x800	HistoryListPanel	Vacation history	29	462	313	60
+main	1	1100x800	PlaceholderTextBox	Vacation note	30	545	311	35
+main	1	1100x800	CategoryCard	HIL	371	299	339	287
+main	1	1100x800	PlaceholderTextBox	HIL expression	384	339	263	18
+main	1	1100x800	Button	Clear HIL expression	653	328	56	40
+main	1	1100x800	LinkText	Clear HIL history	624	446	73	15
+main	1	1100x800	HistoryListPanel	HIL history	384	462	313	60
+main	1	1100x800	PlaceholderTextBox	HIL note	385	545	311	35
+main	1	1100x800	CategoryCard	CTO	726	299	339	287
+main	1	1100x800	PlaceholderTextBox	CTO expression	739	339	263	18
+main	1	1100x800	Button	Clear CTO expression	1008	328	56	40
+main	1	1100x800	LinkText	Clear CTO history	979	446	73	15
+main	1	1100x800	HistoryListPanel	CTO history	739	462	313	60
+main	1	1100x800	PlaceholderTextBox	CTO note	740	545	311	35
+main	1	1100x800	CategoryCard	SLS	16	602	339	287
+main	1	1100x800	PlaceholderTextBox	SLS expression	29	642	263	18
+main	1	1100x800	Button	Clear SLS expression	298	631	56	40
+main	1	1100x800	LinkText	Clear SLS history	269	749	73	15
+main	1	1100x800	HistoryListPanel	SLS history	29	765	313	60
+main	1	1100x800	PlaceholderTextBox	SLS note	30	848	311	35
+main	1	1100x800	CategoryCard	Misc	371	602	339	287
+main	1	1100x800	PlaceholderTextBox	Misc expression	384	642	263	18
+main	1	1100x800	Button	Clear Misc expression	653	631	56	40
+main	1	1100x800	LinkText	Clear Misc history	624	749	73	15
+main	1	1100x800	HistoryListPanel	Misc history	384	765	313	60
+main	1	1100x800	PlaceholderTextBox	Misc note	385	848	311	35
+main	1	1100x800	CategoryCard	SLF	726	602	339	287
+main	1	1100x800	PlaceholderTextBox	SLF expression	739	642	263	18
+main	1	1100x800	Button	Clear SLF expression	1008	631	56	40
+main	1	1100x800	LinkText	Clear SLF history	979	749	73	15
+main	1	1100x800	HistoryListPanel	SLF history	739	765	313	60
+main	1	1100x800	PlaceholderTextBox	SLF note	740	848	311	35
+main	1	1100x800	CategoryCard	LWOP	16	905	339	287
+main	1	1100x800	PlaceholderTextBox	LWOP expression	29	945	263	18
+main	1	1100x800	Button	Clear LWOP expression	298	934	56	40
+main	1	1100x800	LinkText	Clear LWOP history	269	1052	73	15
+main	1	1100x800	HistoryListPanel	LWOP history	29	1068	313	60
+main	1	1100x800	PlaceholderTextBox	LWOP note	30	1151	311	35
+main	1	1100x800	CategoryCard	Wellness	371	905	339	287
+main	1	1100x800	PlaceholderTextBox	Wellness expression	384	945	263	18
+main	1	1100x800	Button	Clear Wellness expression	653	934	56	40
+main	1	1100x800	LinkText	Clear Wellness history	624	1052	73	15
+main	1	1100x800	HistoryListPanel	Wellness history	384	1068	313	60
+main	1	1100x800	PlaceholderTextBox	Wellness note	385	1151	311	35
+main	1	1100x800	CategoryCard	Bereavement	726	905	339	287
+main	1	1100x800	PlaceholderTextBox	Bereavement expression	739	945	263	18
+main	1	1100x800	Button	Clear Bereavement expression	1008	934	56	40
+main	1	1100x800	LinkText	Clear Bereavement history	979	1052	73	15
+main	1	1100x800	HistoryListPanel	Bereavement history	739	1068	313	60
+main	1	1100x800	PlaceholderTextBox	Bereavement note	740	1151	311	35
+main	1	1100x800	Panel		0	163	1100	136
+main	1	1100x800	SummaryChip	Vacation, no hours set	16	173	121	52
+main	1	1100x800	PlaceholderTextBox	Vacation hours to start with	35	199	87	19
+main	1	1100x800	SummaryChip	HIL, no hours set	145	173	121	52
+main	1	1100x800	PlaceholderTextBox	HIL hours to start with	164	199	87	19
+main	1	1100x800	SummaryChip	CTO, no hours set	274	173	121	52
+main	1	1100x800	PlaceholderTextBox	CTO hours to start with	293	199	87	19
+main	1	1100x800	SummaryChip	SLS, no hours set	403	173	121	52
+main	1	1100x800	PlaceholderTextBox	SLS hours to start with	422	199	87	19
+main	1	1100x800	SummaryChip	Misc, no hours set	532	173	121	52
+main	1	1100x800	PlaceholderTextBox	Misc hours to start with	551	199	87	19
+main	1	1100x800	SummaryChip	SLF, no hours set	661	173	121	52
+main	1	1100x800	PlaceholderTextBox	SLF hours to start with	680	199	87	19
+main	1	1100x800	SummaryChip	LWOP, no hours set	790	173	121	52
+main	1	1100x800	PlaceholderTextBox	LWOP hours to start with	809	199	87	19
+main	1	1100x800	SummaryChip	Wellness, no hours set	919	173	121	52
+main	1	1100x800	PlaceholderTextBox	Wellness hours to start with	938	199	87	19
+main	1	1100x800	SummaryChip	Bereavement, no hours set	16	233	121	52
+main	1	1100x800	PlaceholderTextBox	Bereavement hours to start with	35	259	87	19
+main	1	1100x800	Panel		0	24	1100	139
+main	1	1100x800	Label	Decimal time calculator	16	38	173	20
+main	1	1100x800	Label	v1.21	195	42	42	14
+main	1	1100x800	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	16	64	584	89
+main	1	1100x800	Label	No changes yet	624	70	460	18
+main	1	1100x800	Label		624	88	460	18
+main	1	1100x800	CheckBox	Autosave	904	40	80	21
+main	1	1100x800	Button	Save Now	996	36	88	28
+main	1	900x700	CardGrid		0	333	900	367
+main	1	900x700	CategoryCard	Vacation	16	333	273	287
+main	1	900x700	PlaceholderTextBox	Vacation expression	29	373	197	18
+main	1	900x700	Button	Clear Vacation expression	232	362	56	40
+main	1	900x700	LinkText	Clear Vacation history	203	480	73	15
+main	1	900x700	HistoryListPanel	Vacation history	29	496	247	60
+main	1	900x700	PlaceholderTextBox	Vacation note	30	579	245	35
+main	1	900x700	CategoryCard	HIL	305	333	273	287
+main	1	900x700	PlaceholderTextBox	HIL expression	318	373	197	18
+main	1	900x700	Button	Clear HIL expression	521	362	56	40
+main	1	900x700	LinkText	Clear HIL history	492	480	73	15
+main	1	900x700	HistoryListPanel	HIL history	318	496	247	60
+main	1	900x700	PlaceholderTextBox	HIL note	319	579	245	35
+main	1	900x700	CategoryCard	CTO	594	333	273	287
+main	1	900x700	PlaceholderTextBox	CTO expression	607	373	197	18
+main	1	900x700	Button	Clear CTO expression	810	362	56	40
+main	1	900x700	LinkText	Clear CTO history	781	480	73	15
+main	1	900x700	HistoryListPanel	CTO history	607	496	247	60
+main	1	900x700	PlaceholderTextBox	CTO note	608	579	245	35
+main	1	900x700	CategoryCard	SLS	16	636	273	287
+main	1	900x700	PlaceholderTextBox	SLS expression	29	676	197	18
+main	1	900x700	Button	Clear SLS expression	232	665	56	40
+main	1	900x700	LinkText	Clear SLS history	203	783	73	15
+main	1	900x700	HistoryListPanel	SLS history	29	799	247	60
+main	1	900x700	PlaceholderTextBox	SLS note	30	882	245	35
+main	1	900x700	CategoryCard	Misc	305	636	273	287
+main	1	900x700	PlaceholderTextBox	Misc expression	318	676	197	18
+main	1	900x700	Button	Clear Misc expression	521	665	56	40
+main	1	900x700	LinkText	Clear Misc history	492	783	73	15
+main	1	900x700	HistoryListPanel	Misc history	318	799	247	60
+main	1	900x700	PlaceholderTextBox	Misc note	319	882	245	35
+main	1	900x700	CategoryCard	SLF	594	636	273	287
+main	1	900x700	PlaceholderTextBox	SLF expression	607	676	197	18
+main	1	900x700	Button	Clear SLF expression	810	665	56	40
+main	1	900x700	LinkText	Clear SLF history	781	783	73	15
+main	1	900x700	HistoryListPanel	SLF history	607	799	247	60
+main	1	900x700	PlaceholderTextBox	SLF note	608	882	245	35
+main	1	900x700	CategoryCard	LWOP	16	939	273	287
+main	1	900x700	PlaceholderTextBox	LWOP expression	29	979	197	18
+main	1	900x700	Button	Clear LWOP expression	232	968	56	40
+main	1	900x700	LinkText	Clear LWOP history	203	1086	73	15
+main	1	900x700	HistoryListPanel	LWOP history	29	1102	247	60
+main	1	900x700	PlaceholderTextBox	LWOP note	30	1185	245	35
+main	1	900x700	CategoryCard	Wellness	305	939	273	287
+main	1	900x700	PlaceholderTextBox	Wellness expression	318	979	197	18
+main	1	900x700	Button	Clear Wellness expression	521	968	56	40
+main	1	900x700	LinkText	Clear Wellness history	492	1086	73	15
+main	1	900x700	HistoryListPanel	Wellness history	318	1102	247	60
+main	1	900x700	PlaceholderTextBox	Wellness note	319	1185	245	35
+main	1	900x700	CategoryCard	Bereavement	594	939	273	287
+main	1	900x700	PlaceholderTextBox	Bereavement expression	607	979	197	18
+main	1	900x700	Button	Clear Bereavement expression	810	968	56	40
+main	1	900x700	LinkText	Clear Bereavement history	781	1086	73	15
+main	1	900x700	HistoryListPanel	Bereavement history	607	1102	247	60
+main	1	900x700	PlaceholderTextBox	Bereavement note	608	1185	245	35
+main	1	900x700	Panel		0	197	900	136
+main	1	900x700	SummaryChip	Vacation, no hours set	16	207	121	52
+main	1	900x700	PlaceholderTextBox	Vacation hours to start with	35	233	87	19
+main	1	900x700	SummaryChip	HIL, no hours set	145	207	121	52
+main	1	900x700	PlaceholderTextBox	HIL hours to start with	164	233	87	19
+main	1	900x700	SummaryChip	CTO, no hours set	274	207	121	52
+main	1	900x700	PlaceholderTextBox	CTO hours to start with	293	233	87	19
+main	1	900x700	SummaryChip	SLS, no hours set	403	207	121	52
+main	1	900x700	PlaceholderTextBox	SLS hours to start with	422	233	87	19
+main	1	900x700	SummaryChip	Misc, no hours set	532	207	121	52
+main	1	900x700	PlaceholderTextBox	Misc hours to start with	551	233	87	19
+main	1	900x700	SummaryChip	SLF, no hours set	661	207	121	52
+main	1	900x700	PlaceholderTextBox	SLF hours to start with	680	233	87	19
+main	1	900x700	SummaryChip	LWOP, no hours set	16	267	121	52
+main	1	900x700	PlaceholderTextBox	LWOP hours to start with	35	293	87	19
+main	1	900x700	SummaryChip	Wellness, no hours set	145	267	121	52
+main	1	900x700	PlaceholderTextBox	Wellness hours to start with	164	293	87	19
+main	1	900x700	SummaryChip	Bereavement, no hours set	274	267	121	52
+main	1	900x700	PlaceholderTextBox	Bereavement hours to start with	293	293	87	19
+main	1	900x700	Panel		0	24	900	173
+main	1	900x700	Label	Decimal time calculator	16	38	173	20
+main	1	900x700	Label	v1.21	195	42	42	14
+main	1	900x700	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	16	64	410	123
+main	1	900x700	Label	No changes yet	450	70	434	18
+main	1	900x700	Label		450	88	434	18
+main	1	900x700	CheckBox	Autosave	704	40	80	21
+main	1	900x700	Button	Save Now	796	36	88	28
+main	1	684x561	CardGrid		0	367	684	194
+main	1	684x561	CategoryCard	Vacation	16	367	309	287
+main	1	684x561	PlaceholderTextBox	Vacation expression	29	407	233	18
+main	1	684x561	Button	Clear Vacation expression	268	396	56	40
+main	1	684x561	LinkText	Clear Vacation history	239	514	73	15
+main	1	684x561	HistoryListPanel	Vacation history	29	530	283	60
+main	1	684x561	PlaceholderTextBox	Vacation note	30	613	281	35
+main	1	684x561	CategoryCard	HIL	341	367	309	287
+main	1	684x561	PlaceholderTextBox	HIL expression	354	407	233	18
+main	1	684x561	Button	Clear HIL expression	593	396	56	40
+main	1	684x561	LinkText	Clear HIL history	564	514	73	15
+main	1	684x561	HistoryListPanel	HIL history	354	530	283	60
+main	1	684x561	PlaceholderTextBox	HIL note	355	613	281	35
+main	1	684x561	CategoryCard	CTO	16	670	309	287
+main	1	684x561	PlaceholderTextBox	CTO expression	29	710	233	18
+main	1	684x561	Button	Clear CTO expression	268	699	56	40
+main	1	684x561	LinkText	Clear CTO history	239	817	73	15
+main	1	684x561	HistoryListPanel	CTO history	29	833	283	60
+main	1	684x561	PlaceholderTextBox	CTO note	30	916	281	35
+main	1	684x561	CategoryCard	SLS	341	670	309	287
+main	1	684x561	PlaceholderTextBox	SLS expression	354	710	233	18
+main	1	684x561	Button	Clear SLS expression	593	699	56	40
+main	1	684x561	LinkText	Clear SLS history	564	817	73	15
+main	1	684x561	HistoryListPanel	SLS history	354	833	283	60
+main	1	684x561	PlaceholderTextBox	SLS note	355	916	281	35
+main	1	684x561	CategoryCard	Misc	16	973	309	287
+main	1	684x561	PlaceholderTextBox	Misc expression	29	1013	233	18
+main	1	684x561	Button	Clear Misc expression	268	1002	56	40
+main	1	684x561	LinkText	Clear Misc history	239	1120	73	15
+main	1	684x561	HistoryListPanel	Misc history	29	1136	283	60
+main	1	684x561	PlaceholderTextBox	Misc note	30	1219	281	35
+main	1	684x561	CategoryCard	SLF	341	973	309	287
+main	1	684x561	PlaceholderTextBox	SLF expression	354	1013	233	18
+main	1	684x561	Button	Clear SLF expression	593	1002	56	40
+main	1	684x561	LinkText	Clear SLF history	564	1120	73	15
+main	1	684x561	HistoryListPanel	SLF history	354	1136	283	60
+main	1	684x561	PlaceholderTextBox	SLF note	355	1219	281	35
+main	1	684x561	CategoryCard	LWOP	16	1276	309	287
+main	1	684x561	PlaceholderTextBox	LWOP expression	29	1316	233	18
+main	1	684x561	Button	Clear LWOP expression	268	1305	56	40
+main	1	684x561	LinkText	Clear LWOP history	239	1423	73	15
+main	1	684x561	HistoryListPanel	LWOP history	29	1439	283	60
+main	1	684x561	PlaceholderTextBox	LWOP note	30	1522	281	35
+main	1	684x561	CategoryCard	Wellness	341	1276	309	287
+main	1	684x561	PlaceholderTextBox	Wellness expression	354	1316	233	18
+main	1	684x561	Button	Clear Wellness expression	593	1305	56	40
+main	1	684x561	LinkText	Clear Wellness history	564	1423	73	15
+main	1	684x561	HistoryListPanel	Wellness history	354	1439	283	60
+main	1	684x561	PlaceholderTextBox	Wellness note	355	1522	281	35
+main	1	684x561	CategoryCard	Bereavement	16	1579	309	287
+main	1	684x561	PlaceholderTextBox	Bereavement expression	29	1619	233	18
+main	1	684x561	Button	Clear Bereavement expression	268	1608	56	40
+main	1	684x561	LinkText	Clear Bereavement history	239	1726	73	15
+main	1	684x561	HistoryListPanel	Bereavement history	29	1742	283	60
+main	1	684x561	PlaceholderTextBox	Bereavement note	30	1825	281	35
+main	1	684x561	Panel		0	231	684	136
+main	1	684x561	SummaryChip	Vacation, no hours set	16	241	121	52
+main	1	684x561	PlaceholderTextBox	Vacation hours to start with	35	267	87	19
+main	1	684x561	SummaryChip	HIL, no hours set	145	241	121	52
+main	1	684x561	PlaceholderTextBox	HIL hours to start with	164	267	87	19
+main	1	684x561	SummaryChip	CTO, no hours set	274	241	121	52
+main	1	684x561	PlaceholderTextBox	CTO hours to start with	293	267	87	19
+main	1	684x561	SummaryChip	SLS, no hours set	403	241	121	52
+main	1	684x561	PlaceholderTextBox	SLS hours to start with	422	267	87	19
+main	1	684x561	SummaryChip	Misc, no hours set	532	241	121	52
+main	1	684x561	PlaceholderTextBox	Misc hours to start with	551	267	87	19
+main	1	684x561	SummaryChip	SLF, no hours set	16	301	121	52
+main	1	684x561	PlaceholderTextBox	SLF hours to start with	35	327	87	19
+main	1	684x561	SummaryChip	LWOP, no hours set	145	301	121	52
+main	1	684x561	PlaceholderTextBox	LWOP hours to start with	164	327	87	19
+main	1	684x561	SummaryChip	Wellness, no hours set	274	301	121	52
+main	1	684x561	PlaceholderTextBox	Wellness hours to start with	293	327	87	19
+main	1	684x561	SummaryChip	Bereavement, no hours set	403	301	121	52
+main	1	684x561	PlaceholderTextBox	Bereavement hours to start with	422	327	87	19
+main	1	684x561	Panel		0	24	684	207
+main	1	684x561	Label	Decimal time calculator	16	38	173	20
+main	1	684x561	Label	v1.21	195	42	42	14
+main	1	684x561	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	16	64	302	157
+main	1	684x561	Label	No changes yet	342	70	326	18
+main	1	684x561	Label		342	88	326	18
+main	1	684x561	CheckBox	Autosave	488	40	80	21
+main	1	684x561	Button	Save Now	580	36	88	28
+TimeCalculatorForm	1	332x572	Label	Clock times	14	14	304	18
+TimeCalculatorForm	1	332x572	Label	First time	14	36	304	16
+TimeCalculatorForm	1	332x572	BorderPanel		14	54	304	26
+TimeCalculatorForm	1	332x572	Panel		15	55	302	24
+TimeCalculatorForm	1	332x572	PlaceholderTextBox	First time	20	55	292	16
+TimeCalculatorForm	1	332x572	Label	Second time	14	88	304	16
+TimeCalculatorForm	1	332x572	BorderPanel		14	106	304	26
+TimeCalculatorForm	1	332x572	Panel		15	107	302	24
+TimeCalculatorForm	1	332x572	PlaceholderTextBox	Second time	20	107	292	16
+TimeCalculatorForm	1	332x572	Button	S&wap the two times	14	140	150	26
+TimeCalculatorForm	1	332x572	Label		14	176	304	34
+TimeCalculatorForm	1	332x572	Label	Difference	14	214	304	18
+TimeCalculatorForm	1	332x572	Label	Hours and minutes	14	236	304	16
+TimeCalculatorForm	1	332x572	BorderPanel		14	254	304	26
+TimeCalculatorForm	1	332x572	Panel		15	255	302	24
+TimeCalculatorForm	1	332x572	TextBox	Difference in hours and minutes	20	255	292	16
+TimeCalculatorForm	1	332x572	Label	Decimal time	14	288	304	16
+TimeCalculatorForm	1	332x572	BorderPanel		14	306	234	26
+TimeCalculatorForm	1	332x572	Panel		15	307	232	24
+TimeCalculatorForm	1	332x572	TextBox	Difference in decimal time	20	307	222	16
+TimeCalculatorForm	1	332x572	Button	&Copy	254	306	64	26
+TimeCalculatorForm	1	332x572	Label	History	14	344	304	18
+TimeCalculatorForm	1	332x572	Label	Press Enter in either time box to log a calculation.	14	364	304	18
+TimeCalculatorForm	1	332x572	Label	This log is cleared when the window closes.	14	384	304	18
+TimeCalculatorForm	1	332x572	BorderPanel		14	404	304	120
+TimeCalculatorForm	1	332x572	TextBox	Time calculator history	15	405	302	118
+TimeCalculatorForm	1	332x572	Button	Copy &history	14	532	104	26
+TimeCalculatorForm	1	332x572	Button	C&lear history	124	532	104	26
+TimeCalculatorForm	1	332x572	Button	Close	246	532	72	26
+ReferenceTableForm	1	300x372	Label	A tenth stands for a 6-minute block. Minutes always round down to the block.	16	14	268	36
+ReferenceTableForm	1	300x372	Panel		16	54	268	26
+ReferenceTableForm	1	300x372	Label	Minutes	24	60	140	16
+ReferenceTableForm	1	300x372	Label	Decimal	186	60	90	16
+ReferenceTableForm	1	300x372	Panel		16	80	268	24
+ReferenceTableForm	1	300x372	Label	0\u20135 min	24	84	140	16
+ReferenceTableForm	1	300x372	Label	.0	186	84	90	16
+ReferenceTableForm	1	300x372	Panel		16	104	268	24
+ReferenceTableForm	1	300x372	Label	6\u201311 min	24	108	140	16
+ReferenceTableForm	1	300x372	Label	.1	186	108	90	16
+ReferenceTableForm	1	300x372	Panel		16	128	268	24
+ReferenceTableForm	1	300x372	Label	12\u201317 min	24	132	140	16
+ReferenceTableForm	1	300x372	Label	.2	186	132	90	16
+ReferenceTableForm	1	300x372	Panel		16	152	268	24
+ReferenceTableForm	1	300x372	Label	18\u201323 min	24	156	140	16
+ReferenceTableForm	1	300x372	Label	.3	186	156	90	16
+ReferenceTableForm	1	300x372	Panel		16	176	268	24
+ReferenceTableForm	1	300x372	Label	24\u201329 min	24	180	140	16
+ReferenceTableForm	1	300x372	Label	.4	186	180	90	16
+ReferenceTableForm	1	300x372	Panel		16	200	268	24
+ReferenceTableForm	1	300x372	Label	30\u201335 min	24	204	140	16
+ReferenceTableForm	1	300x372	Label	.5	186	204	90	16
+ReferenceTableForm	1	300x372	Panel		16	224	268	24
+ReferenceTableForm	1	300x372	Label	36\u201341 min	24	228	140	16
+ReferenceTableForm	1	300x372	Label	.6	186	228	90	16
+ReferenceTableForm	1	300x372	Panel		16	248	268	24
+ReferenceTableForm	1	300x372	Label	42\u201347 min	24	252	140	16
+ReferenceTableForm	1	300x372	Label	.7	186	252	90	16
+ReferenceTableForm	1	300x372	Panel		16	272	268	24
+ReferenceTableForm	1	300x372	Label	48\u201353 min	24	276	140	16
+ReferenceTableForm	1	300x372	Label	.8	186	276	90	16
+ReferenceTableForm	1	300x372	Panel		16	296	268	24
+ReferenceTableForm	1	300x372	Label	54\u201359 min	24	300	140	16
+ReferenceTableForm	1	300x372	Label	.9	186	300	90	16
+ReferenceTableForm	1	300x372	Button	Close	212	330	72	26
+AboutForm	1	380x256	Label	Decimal Time Calculator	16	16	348	22
+AboutForm	1	380x256	Label	Version 1.21  \u00b7  C# (WinForms)	16	40	348	17
+AboutForm	1	380x256	Label	A leave-tracking calculator for decimal time, where a tenth of an hour is one 6-minute block. Times are added and subtracted with + and \u2212. A plain number after \u00d7 or \u00f7 multiplies or divides. The maths runs left to right, with no operator precedence.	16	67	348	87
+AboutForm	1	380x256	Label	Files are saved next to the program, in the folder	16	164	348	36
+AboutForm	1	380x256	Button	Close	292	214	72	26
+main	1.25	1540x941	CardGrid		0	272	1540	669
+main	1.25	1540x941	CategoryCard	Vacation	20	272	355	358
+main	1.25	1540x941	PlaceholderTextBox	Vacation expression	36	322	260	22
+main	1.25	1540x941	Button	Clear Vacation expression	304	308	70	50
+main	1.25	1540x941	LinkText	Clear Vacation history	268	455	91	20
+main	1.25	1540x941	HistoryListPanel	Vacation history	36	475	323	75
+main	1.25	1540x941	PlaceholderTextBox	Vacation note	37	578	321	45
+main	1.25	1540x941	CategoryCard	HIL	395	272	355	358
+main	1.25	1540x941	PlaceholderTextBox	HIL expression	411	322	260	22
+main	1.25	1540x941	Button	Clear HIL expression	679	308	70	50
+main	1.25	1540x941	LinkText	Clear HIL history	643	455	91	20
+main	1.25	1540x941	HistoryListPanel	HIL history	411	475	323	75
+main	1.25	1540x941	PlaceholderTextBox	HIL note	412	578	321	45
+main	1.25	1540x941	CategoryCard	CTO	770	272	355	358
+main	1.25	1540x941	PlaceholderTextBox	CTO expression	786	322	260	22
+main	1.25	1540x941	Button	Clear CTO expression	1054	308	70	50
+main	1.25	1540x941	LinkText	Clear CTO history	1018	455	91	20
+main	1.25	1540x941	HistoryListPanel	CTO history	786	475	323	75
+main	1.25	1540x941	PlaceholderTextBox	CTO note	787	578	321	45
+main	1.25	1540x941	CategoryCard	SLS	1145	272	355	358
+main	1.25	1540x941	PlaceholderTextBox	SLS expression	1161	322	260	22
+main	1.25	1540x941	Button	Clear SLS expression	1429	308	70	50
+main	1.25	1540x941	LinkText	Clear SLS history	1393	455	91	20
+main	1.25	1540x941	HistoryListPanel	SLS history	1161	475	323	75
+main	1.25	1540x941	PlaceholderTextBox	SLS note	1162	578	321	45
+main	1.25	1540x941	CategoryCard	Misc	20	650	355	358
+main	1.25	1540x941	PlaceholderTextBox	Misc expression	36	700	260	22
+main	1.25	1540x941	Button	Clear Misc expression	304	686	70	50
+main	1.25	1540x941	LinkText	Clear Misc history	268	833	91	20
+main	1.25	1540x941	HistoryListPanel	Misc history	36	853	323	75
+main	1.25	1540x941	PlaceholderTextBox	Misc note	37	956	321	45
+main	1.25	1540x941	CategoryCard	SLF	395	650	355	358
+main	1.25	1540x941	PlaceholderTextBox	SLF expression	411	700	260	22
+main	1.25	1540x941	Button	Clear SLF expression	679	686	70	50
+main	1.25	1540x941	LinkText	Clear SLF history	643	833	91	20
+main	1.25	1540x941	HistoryListPanel	SLF history	411	853	323	75
+main	1.25	1540x941	PlaceholderTextBox	SLF note	412	956	321	45
+main	1.25	1540x941	CategoryCard	LWOP	770	650	355	358
+main	1.25	1540x941	PlaceholderTextBox	LWOP expression	786	700	260	22
+main	1.25	1540x941	Button	Clear LWOP expression	1054	686	70	50
+main	1.25	1540x941	LinkText	Clear LWOP history	1018	833	91	20
+main	1.25	1540x941	HistoryListPanel	LWOP history	786	853	323	75
+main	1.25	1540x941	PlaceholderTextBox	LWOP note	787	956	321	45
+main	1.25	1540x941	CategoryCard	Wellness	1145	650	355	358
+main	1.25	1540x941	PlaceholderTextBox	Wellness expression	1161	700	260	22
+main	1.25	1540x941	Button	Clear Wellness expression	1429	686	70	50
+main	1.25	1540x941	LinkText	Clear Wellness history	1393	833	91	20
+main	1.25	1540x941	HistoryListPanel	Wellness history	1161	853	323	75
+main	1.25	1540x941	PlaceholderTextBox	Wellness note	1162	956	321	45
+main	1.25	1540x941	CategoryCard	Bereavement	20	1028	355	358
+main	1.25	1540x941	PlaceholderTextBox	Bereavement expression	36	1078	260	22
+main	1.25	1540x941	Button	Clear Bereavement expression	304	1064	70	50
+main	1.25	1540x941	LinkText	Clear Bereavement history	268	1211	91	20
+main	1.25	1540x941	HistoryListPanel	Bereavement history	36	1231	323	75
+main	1.25	1540x941	PlaceholderTextBox	Bereavement note	37	1334	321	45
+main	1.25	1540x941	Panel		0	176	1540	96
+main	1.25	1540x941	SummaryChip	Vacation, no hours set	20	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	Vacation hours to start with	44	221	105	24
+main	1.25	1540x941	SummaryChip	HIL, no hours set	178	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	HIL hours to start with	202	221	105	24
+main	1.25	1540x941	SummaryChip	CTO, no hours set	336	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	CTO hours to start with	360	221	105	24
+main	1.25	1540x941	SummaryChip	SLS, no hours set	494	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	SLS hours to start with	518	221	105	24
+main	1.25	1540x941	SummaryChip	Misc, no hours set	652	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	Misc hours to start with	676	221	105	24
+main	1.25	1540x941	SummaryChip	SLF, no hours set	810	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	SLF hours to start with	834	221	105	24
+main	1.25	1540x941	SummaryChip	LWOP, no hours set	968	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	LWOP hours to start with	992	221	105	24
+main	1.25	1540x941	SummaryChip	Wellness, no hours set	1126	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	Wellness hours to start with	1150	221	105	24
+main	1.25	1540x941	SummaryChip	Bereavement, no hours set	1284	189	148	65
+main	1.25	1540x941	PlaceholderTextBox	Bereavement hours to start with	1308	221	105	24
+main	1.25	1540x941	Panel		0	24	1540	152
+main	1.25	1540x941	Label	Decimal time calculator	20	42	218	25
+main	1.25	1540x941	Label	v1.21	246	47	48	18
+main	1.25	1540x941	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	20	74	895	89
+main	1.25	1540x941	Label	No changes yet	945	82	575	23
+main	1.25	1540x941	Label		945	104	575	23
+main	1.25	1540x941	CheckBox	Autosave	1302	44	93	25
+main	1.25	1540x941	Button	Save Now	1410	39	110	35
+main	1.25	1375x941	CardGrid		0	368	1375	573
+main	1.25	1375x941	CategoryCard	Vacation	20	368	426	358
+main	1.25	1375x941	PlaceholderTextBox	Vacation expression	36	418	331	22
+main	1.25	1375x941	Button	Clear Vacation expression	375	404	70	50
+main	1.25	1375x941	LinkText	Clear Vacation history	339	551	91	20
+main	1.25	1375x941	HistoryListPanel	Vacation history	36	571	394	75
+main	1.25	1375x941	PlaceholderTextBox	Vacation note	37	674	392	45
+main	1.25	1375x941	CategoryCard	HIL	466	368	426	358
+main	1.25	1375x941	PlaceholderTextBox	HIL expression	482	418	331	22
+main	1.25	1375x941	Button	Clear HIL expression	821	404	70	50
+main	1.25	1375x941	LinkText	Clear HIL history	785	551	91	20
+main	1.25	1375x941	HistoryListPanel	HIL history	482	571	394	75
+main	1.25	1375x941	PlaceholderTextBox	HIL note	483	674	392	45
+main	1.25	1375x941	CategoryCard	CTO	912	368	426	358
+main	1.25	1375x941	PlaceholderTextBox	CTO expression	928	418	331	22
+main	1.25	1375x941	Button	Clear CTO expression	1267	404	70	50
+main	1.25	1375x941	LinkText	Clear CTO history	1231	551	91	20
+main	1.25	1375x941	HistoryListPanel	CTO history	928	571	394	75
+main	1.25	1375x941	PlaceholderTextBox	CTO note	929	674	392	45
+main	1.25	1375x941	CategoryCard	SLS	20	746	426	358
+main	1.25	1375x941	PlaceholderTextBox	SLS expression	36	796	331	22
+main	1.25	1375x941	Button	Clear SLS expression	375	782	70	50
+main	1.25	1375x941	LinkText	Clear SLS history	339	929	91	20
+main	1.25	1375x941	HistoryListPanel	SLS history	36	949	394	75
+main	1.25	1375x941	PlaceholderTextBox	SLS note	37	1052	392	45
+main	1.25	1375x941	CategoryCard	Misc	466	746	426	358
+main	1.25	1375x941	PlaceholderTextBox	Misc expression	482	796	331	22
+main	1.25	1375x941	Button	Clear Misc expression	821	782	70	50
+main	1.25	1375x941	LinkText	Clear Misc history	785	929	91	20
+main	1.25	1375x941	HistoryListPanel	Misc history	482	949	394	75
+main	1.25	1375x941	PlaceholderTextBox	Misc note	483	1052	392	45
+main	1.25	1375x941	CategoryCard	SLF	912	746	426	358
+main	1.25	1375x941	PlaceholderTextBox	SLF expression	928	796	331	22
+main	1.25	1375x941	Button	Clear SLF expression	1267	782	70	50
+main	1.25	1375x941	LinkText	Clear SLF history	1231	929	91	20
+main	1.25	1375x941	HistoryListPanel	SLF history	928	949	394	75
+main	1.25	1375x941	PlaceholderTextBox	SLF note	929	1052	392	45
+main	1.25	1375x941	CategoryCard	LWOP	20	1124	426	358
+main	1.25	1375x941	PlaceholderTextBox	LWOP expression	36	1174	331	22
+main	1.25	1375x941	Button	Clear LWOP expression	375	1160	70	50
+main	1.25	1375x941	LinkText	Clear LWOP history	339	1307	91	20
+main	1.25	1375x941	HistoryListPanel	LWOP history	36	1327	394	75
+main	1.25	1375x941	PlaceholderTextBox	LWOP note	37	1430	392	45
+main	1.25	1375x941	CategoryCard	Wellness	466	1124	426	358
+main	1.25	1375x941	PlaceholderTextBox	Wellness expression	482	1174	331	22
+main	1.25	1375x941	Button	Clear Wellness expression	821	1160	70	50
+main	1.25	1375x941	LinkText	Clear Wellness history	785	1307	91	20
+main	1.25	1375x941	HistoryListPanel	Wellness history	482	1327	394	75
+main	1.25	1375x941	PlaceholderTextBox	Wellness note	483	1430	392	45
+main	1.25	1375x941	CategoryCard	Bereavement	912	1124	426	358
+main	1.25	1375x941	PlaceholderTextBox	Bereavement expression	928	1174	331	22
+main	1.25	1375x941	Button	Clear Bereavement expression	1267	1160	70	50
+main	1.25	1375x941	LinkText	Clear Bereavement history	1231	1307	91	20
+main	1.25	1375x941	HistoryListPanel	Bereavement history	928	1327	394	75
+main	1.25	1375x941	PlaceholderTextBox	Bereavement note	929	1430	392	45
+main	1.25	1375x941	Panel		0	197	1375	171
+main	1.25	1375x941	SummaryChip	Vacation, no hours set	20	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	Vacation hours to start with	44	242	105	24
+main	1.25	1375x941	SummaryChip	HIL, no hours set	178	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	HIL hours to start with	202	242	105	24
+main	1.25	1375x941	SummaryChip	CTO, no hours set	336	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	CTO hours to start with	360	242	105	24
+main	1.25	1375x941	SummaryChip	SLS, no hours set	494	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	SLS hours to start with	518	242	105	24
+main	1.25	1375x941	SummaryChip	Misc, no hours set	652	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	Misc hours to start with	676	242	105	24
+main	1.25	1375x941	SummaryChip	SLF, no hours set	810	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	SLF hours to start with	834	242	105	24
+main	1.25	1375x941	SummaryChip	LWOP, no hours set	968	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	LWOP hours to start with	992	242	105	24
+main	1.25	1375x941	SummaryChip	Wellness, no hours set	1126	210	148	65
+main	1.25	1375x941	PlaceholderTextBox	Wellness hours to start with	1150	242	105	24
+main	1.25	1375x941	SummaryChip	Bereavement, no hours set	20	285	148	65
+main	1.25	1375x941	PlaceholderTextBox	Bereavement hours to start with	44	317	105	24
+main	1.25	1375x941	Panel		0	24	1375	173
+main	1.25	1375x941	Label	Decimal time calculator	20	42	218	25
+main	1.25	1375x941	Label	v1.21	246	47	48	18
+main	1.25	1375x941	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	20	74	730	110
+main	1.25	1375x941	Label	No changes yet	780	82	575	23
+main	1.25	1375x941	Label		780	104	575	23
+main	1.25	1375x941	CheckBox	Autosave	1137	44	93	25
+main	1.25	1375x941	Button	Save Now	1245	39	110	35
+main	1.25	1125x875	CardGrid		0	389	1125	486
+main	1.25	1125x875	CategoryCard	Vacation	20	389	342	358
+main	1.25	1125x875	PlaceholderTextBox	Vacation expression	36	439	247	22
+main	1.25	1125x875	Button	Clear Vacation expression	291	425	70	50
+main	1.25	1125x875	LinkText	Clear Vacation history	255	572	91	20
+main	1.25	1125x875	HistoryListPanel	Vacation history	36	592	310	75
+main	1.25	1125x875	PlaceholderTextBox	Vacation note	37	695	308	45
+main	1.25	1125x875	CategoryCard	HIL	382	389	342	358
+main	1.25	1125x875	PlaceholderTextBox	HIL expression	398	439	247	22
+main	1.25	1125x875	Button	Clear HIL expression	653	425	70	50
+main	1.25	1125x875	LinkText	Clear HIL history	617	572	91	20
+main	1.25	1125x875	HistoryListPanel	HIL history	398	592	310	75
+main	1.25	1125x875	PlaceholderTextBox	HIL note	399	695	308	45
+main	1.25	1125x875	CategoryCard	CTO	744	389	342	358
+main	1.25	1125x875	PlaceholderTextBox	CTO expression	760	439	247	22
+main	1.25	1125x875	Button	Clear CTO expression	1015	425	70	50
+main	1.25	1125x875	LinkText	Clear CTO history	979	572	91	20
+main	1.25	1125x875	HistoryListPanel	CTO history	760	592	310	75
+main	1.25	1125x875	PlaceholderTextBox	CTO note	761	695	308	45
+main	1.25	1125x875	CategoryCard	SLS	20	767	342	358
+main	1.25	1125x875	PlaceholderTextBox	SLS expression	36	817	247	22
+main	1.25	1125x875	Button	Clear SLS expression	291	803	70	50
+main	1.25	1125x875	LinkText	Clear SLS history	255	950	91	20
+main	1.25	1125x875	HistoryListPanel	SLS history	36	970	310	75
+main	1.25	1125x875	PlaceholderTextBox	SLS note	37	1073	308	45
+main	1.25	1125x875	CategoryCard	Misc	382	767	342	358
+main	1.25	1125x875	PlaceholderTextBox	Misc expression	398	817	247	22
+main	1.25	1125x875	Button	Clear Misc expression	653	803	70	50
+main	1.25	1125x875	LinkText	Clear Misc history	617	950	91	20
+main	1.25	1125x875	HistoryListPanel	Misc history	398	970	310	75
+main	1.25	1125x875	PlaceholderTextBox	Misc note	399	1073	308	45
+main	1.25	1125x875	CategoryCard	SLF	744	767	342	358
+main	1.25	1125x875	PlaceholderTextBox	SLF expression	760	817	247	22
+main	1.25	1125x875	Button	Clear SLF expression	1015	803	70	50
+main	1.25	1125x875	LinkText	Clear SLF history	979	950	91	20
+main	1.25	1125x875	HistoryListPanel	SLF history	760	970	310	75
+main	1.25	1125x875	PlaceholderTextBox	SLF note	761	1073	308	45
+main	1.25	1125x875	CategoryCard	LWOP	20	1145	342	358
+main	1.25	1125x875	PlaceholderTextBox	LWOP expression	36	1195	247	22
+main	1.25	1125x875	Button	Clear LWOP expression	291	1181	70	50
+main	1.25	1125x875	LinkText	Clear LWOP history	255	1328	91	20
+main	1.25	1125x875	HistoryListPanel	LWOP history	36	1348	310	75
+main	1.25	1125x875	PlaceholderTextBox	LWOP note	37	1451	308	45
+main	1.25	1125x875	CategoryCard	Wellness	382	1145	342	358
+main	1.25	1125x875	PlaceholderTextBox	Wellness expression	398	1195	247	22
+main	1.25	1125x875	Button	Clear Wellness expression	653	1181	70	50
+main	1.25	1125x875	LinkText	Clear Wellness history	617	1328	91	20
+main	1.25	1125x875	HistoryListPanel	Wellness history	398	1348	310	75
+main	1.25	1125x875	PlaceholderTextBox	Wellness note	399	1451	308	45
+main	1.25	1125x875	CategoryCard	Bereavement	744	1145	342	358
+main	1.25	1125x875	PlaceholderTextBox	Bereavement expression	760	1195	247	22
+main	1.25	1125x875	Button	Clear Bereavement expression	1015	1181	70	50
+main	1.25	1125x875	LinkText	Clear Bereavement history	979	1328	91	20
+main	1.25	1125x875	HistoryListPanel	Bereavement history	760	1348	310	75
+main	1.25	1125x875	PlaceholderTextBox	Bereavement note	761	1451	308	45
+main	1.25	1125x875	Panel		0	218	1125	171
+main	1.25	1125x875	SummaryChip	Vacation, no hours set	20	231	148	65
+main	1.25	1125x875	PlaceholderTextBox	Vacation hours to start with	44	263	105	24
+main	1.25	1125x875	SummaryChip	HIL, no hours set	178	231	148	65
+main	1.25	1125x875	PlaceholderTextBox	HIL hours to start with	202	263	105	24
+main	1.25	1125x875	SummaryChip	CTO, no hours set	336	231	148	65
+main	1.25	1125x875	PlaceholderTextBox	CTO hours to start with	360	263	105	24
+main	1.25	1125x875	SummaryChip	SLS, no hours set	494	231	148	65
+main	1.25	1125x875	PlaceholderTextBox	SLS hours to start with	518	263	105	24
+main	1.25	1125x875	SummaryChip	Misc, no hours set	652	231	148	65
+main	1.25	1125x875	PlaceholderTextBox	Misc hours to start with	676	263	105	24
+main	1.25	1125x875	SummaryChip	SLF, no hours set	810	231	148	65
+main	1.25	1125x875	PlaceholderTextBox	SLF hours to start with	834	263	105	24
+main	1.25	1125x875	SummaryChip	LWOP, no hours set	20	306	148	65
+main	1.25	1125x875	PlaceholderTextBox	LWOP hours to start with	44	338	105	24
+main	1.25	1125x875	SummaryChip	Wellness, no hours set	178	306	148	65
+main	1.25	1125x875	PlaceholderTextBox	Wellness hours to start with	202	338	105	24
+main	1.25	1125x875	SummaryChip	Bereavement, no hours set	336	306	148	65
+main	1.25	1125x875	PlaceholderTextBox	Bereavement hours to start with	360	338	105	24
+main	1.25	1125x875	Panel		0	24	1125	194
+main	1.25	1125x875	Label	Decimal time calculator	20	42	218	25
+main	1.25	1125x875	Label	v1.21	246	47	48	18
+main	1.25	1125x875	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	20	74	513	131
+main	1.25	1125x875	Label	No changes yet	563	82	542	23
+main	1.25	1125x875	Label		563	104	542	23
+main	1.25	1125x875	CheckBox	Autosave	887	44	93	25
+main	1.25	1125x875	Button	Save Now	995	39	110	35
+main	1.25	859x711	CardGrid		0	452	859	259
+main	1.25	859x711	CategoryCard	Vacation	20	452	391	358
+main	1.25	859x711	PlaceholderTextBox	Vacation expression	36	502	296	22
+main	1.25	859x711	Button	Clear Vacation expression	340	488	70	50
+main	1.25	859x711	LinkText	Clear Vacation history	304	635	91	20
+main	1.25	859x711	HistoryListPanel	Vacation history	36	655	359	75
+main	1.25	859x711	PlaceholderTextBox	Vacation note	37	758	357	45
+main	1.25	859x711	CategoryCard	HIL	431	452	391	358
+main	1.25	859x711	PlaceholderTextBox	HIL expression	447	502	296	22
+main	1.25	859x711	Button	Clear HIL expression	751	488	70	50
+main	1.25	859x711	LinkText	Clear HIL history	715	635	91	20
+main	1.25	859x711	HistoryListPanel	HIL history	447	655	359	75
+main	1.25	859x711	PlaceholderTextBox	HIL note	448	758	357	45
+main	1.25	859x711	CategoryCard	CTO	20	830	391	358
+main	1.25	859x711	PlaceholderTextBox	CTO expression	36	880	296	22
+main	1.25	859x711	Button	Clear CTO expression	340	866	70	50
+main	1.25	859x711	LinkText	Clear CTO history	304	1013	91	20
+main	1.25	859x711	HistoryListPanel	CTO history	36	1033	359	75
+main	1.25	859x711	PlaceholderTextBox	CTO note	37	1136	357	45
+main	1.25	859x711	CategoryCard	SLS	431	830	391	358
+main	1.25	859x711	PlaceholderTextBox	SLS expression	447	880	296	22
+main	1.25	859x711	Button	Clear SLS expression	751	866	70	50
+main	1.25	859x711	LinkText	Clear SLS history	715	1013	91	20
+main	1.25	859x711	HistoryListPanel	SLS history	447	1033	359	75
+main	1.25	859x711	PlaceholderTextBox	SLS note	448	1136	357	45
+main	1.25	859x711	CategoryCard	Misc	20	1208	391	358
+main	1.25	859x711	PlaceholderTextBox	Misc expression	36	1258	296	22
+main	1.25	859x711	Button	Clear Misc expression	340	1244	70	50
+main	1.25	859x711	LinkText	Clear Misc history	304	1391	91	20
+main	1.25	859x711	HistoryListPanel	Misc history	36	1411	359	75
+main	1.25	859x711	PlaceholderTextBox	Misc note	37	1514	357	45
+main	1.25	859x711	CategoryCard	SLF	431	1208	391	358
+main	1.25	859x711	PlaceholderTextBox	SLF expression	447	1258	296	22
+main	1.25	859x711	Button	Clear SLF expression	751	1244	70	50
+main	1.25	859x711	LinkText	Clear SLF history	715	1391	91	20
+main	1.25	859x711	HistoryListPanel	SLF history	447	1411	359	75
+main	1.25	859x711	PlaceholderTextBox	SLF note	448	1514	357	45
+main	1.25	859x711	CategoryCard	LWOP	20	1586	391	358
+main	1.25	859x711	PlaceholderTextBox	LWOP expression	36	1636	296	22
+main	1.25	859x711	Button	Clear LWOP expression	340	1622	70	50
+main	1.25	859x711	LinkText	Clear LWOP history	304	1769	91	20
+main	1.25	859x711	HistoryListPanel	LWOP history	36	1789	359	75
+main	1.25	859x711	PlaceholderTextBox	LWOP note	37	1892	357	45
+main	1.25	859x711	CategoryCard	Wellness	431	1586	391	358
+main	1.25	859x711	PlaceholderTextBox	Wellness expression	447	1636	296	22
+main	1.25	859x711	Button	Clear Wellness expression	751	1622	70	50
+main	1.25	859x711	LinkText	Clear Wellness history	715	1769	91	20
+main	1.25	859x711	HistoryListPanel	Wellness history	447	1789	359	75
+main	1.25	859x711	PlaceholderTextBox	Wellness note	448	1892	357	45
+main	1.25	859x711	CategoryCard	Bereavement	20	1964	391	358
+main	1.25	859x711	PlaceholderTextBox	Bereavement expression	36	2014	296	22
+main	1.25	859x711	Button	Clear Bereavement expression	340	2000	70	50
+main	1.25	859x711	LinkText	Clear Bereavement history	304	2147	91	20
+main	1.25	859x711	HistoryListPanel	Bereavement history	36	2167	359	75
+main	1.25	859x711	PlaceholderTextBox	Bereavement note	37	2270	357	45
+main	1.25	859x711	Panel		0	281	859	171
+main	1.25	859x711	SummaryChip	Vacation, no hours set	20	294	148	65
+main	1.25	859x711	PlaceholderTextBox	Vacation hours to start with	44	326	105	24
+main	1.25	859x711	SummaryChip	HIL, no hours set	178	294	148	65
+main	1.25	859x711	PlaceholderTextBox	HIL hours to start with	202	326	105	24
+main	1.25	859x711	SummaryChip	CTO, no hours set	336	294	148	65
+main	1.25	859x711	PlaceholderTextBox	CTO hours to start with	360	326	105	24
+main	1.25	859x711	SummaryChip	SLS, no hours set	494	294	148	65
+main	1.25	859x711	PlaceholderTextBox	SLS hours to start with	518	326	105	24
+main	1.25	859x711	SummaryChip	Misc, no hours set	652	294	148	65
+main	1.25	859x711	PlaceholderTextBox	Misc hours to start with	676	326	105	24
+main	1.25	859x711	SummaryChip	SLF, no hours set	20	369	148	65
+main	1.25	859x711	PlaceholderTextBox	SLF hours to start with	44	401	105	24
+main	1.25	859x711	SummaryChip	LWOP, no hours set	178	369	148	65
+main	1.25	859x711	PlaceholderTextBox	LWOP hours to start with	202	401	105	24
+main	1.25	859x711	SummaryChip	Wellness, no hours set	336	369	148	65
+main	1.25	859x711	PlaceholderTextBox	Wellness hours to start with	360	401	105	24
+main	1.25	859x711	SummaryChip	Bereavement, no hours set	494	369	148	65
+main	1.25	859x711	PlaceholderTextBox	Bereavement hours to start with	518	401	105	24
+main	1.25	859x711	Panel		0	24	859	257
+main	1.25	859x711	Label	Decimal time calculator	20	42	218	25
+main	1.25	859x711	Label	v1.21	246	47	48	18
+main	1.25	859x711	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	20	74	380	194
+main	1.25	859x711	Label	No changes yet	430	82	409	23
+main	1.25	859x711	Label		430	104	409	23
+main	1.25	859x711	CheckBox	Autosave	621	44	93	25
+main	1.25	859x711	Button	Save Now	729	39	110	35
+TimeCalculatorForm	1.25	415x725	Label	Clock times	18	18	379	23
+TimeCalculatorForm	1.25	415x725	Label	First time	18	46	379	20
+TimeCalculatorForm	1.25	415x725	BorderPanel		18	69	379	33
+TimeCalculatorForm	1.25	415x725	Panel		19	70	377	31
+TimeCalculatorForm	1.25	415x725	PlaceholderTextBox	First time	25	72	365	20
+TimeCalculatorForm	1.25	415x725	Label	Second time	18	112	379	20
+TimeCalculatorForm	1.25	415x725	BorderPanel		18	135	379	33
+TimeCalculatorForm	1.25	415x725	Panel		19	136	377	31
+TimeCalculatorForm	1.25	415x725	PlaceholderTextBox	Second time	25	138	365	20
+TimeCalculatorForm	1.25	415x725	Button	S&wap the two times	18	178	188	33
+TimeCalculatorForm	1.25	415x725	Label		18	224	379	45
+TimeCalculatorForm	1.25	415x725	Label	Difference	18	274	379	23
+TimeCalculatorForm	1.25	415x725	Label	Hours and minutes	18	302	379	20
+TimeCalculatorForm	1.25	415x725	BorderPanel		18	325	379	33
+TimeCalculatorForm	1.25	415x725	Panel		19	326	377	31
+TimeCalculatorForm	1.25	415x725	TextBox	Difference in hours and minutes	25	328	365	20
+TimeCalculatorForm	1.25	415x725	Label	Decimal time	18	368	379	20
+TimeCalculatorForm	1.25	415x725	BorderPanel		18	391	291	33
+TimeCalculatorForm	1.25	415x725	Panel		19	392	289	31
+TimeCalculatorForm	1.25	415x725	TextBox	Difference in decimal time	25	394	277	20
+TimeCalculatorForm	1.25	415x725	Button	&Copy	317	391	80	33
+TimeCalculatorForm	1.25	415x725	Label	History	18	439	379	23
+TimeCalculatorForm	1.25	415x725	Label	Press Enter in either time box to log a calculation.	18	464	379	23
+TimeCalculatorForm	1.25	415x725	Label	This log is cleared when the window closes.	18	489	379	23
+TimeCalculatorForm	1.25	415x725	BorderPanel		18	514	379	150
+TimeCalculatorForm	1.25	415x725	TextBox	Time calculator history	19	515	377	148
+TimeCalculatorForm	1.25	415x725	Button	Copy &history	18	674	130	33
+TimeCalculatorForm	1.25	415x725	Button	C&lear history	156	674	130	33
+TimeCalculatorForm	1.25	415x725	Button	Close	307	674	90	33
+ReferenceTableForm	1.25	375x467	Label	A tenth stands for a 6-minute block. Minutes always round down to the block.	20	18	335	45
+ReferenceTableForm	1.25	375x467	Panel		20	68	335	33
+ReferenceTableForm	1.25	375x467	Label	Minutes	30	76	175	20
+ReferenceTableForm	1.25	375x467	Label	Decimal	233	76	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	101	335	30
+ReferenceTableForm	1.25	375x467	Label	0\u20135 min	30	106	175	20
+ReferenceTableForm	1.25	375x467	Label	.0	233	106	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	131	335	30
+ReferenceTableForm	1.25	375x467	Label	6\u201311 min	30	136	175	20
+ReferenceTableForm	1.25	375x467	Label	.1	233	136	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	161	335	30
+ReferenceTableForm	1.25	375x467	Label	12\u201317 min	30	166	175	20
+ReferenceTableForm	1.25	375x467	Label	.2	233	166	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	191	335	30
+ReferenceTableForm	1.25	375x467	Label	18\u201323 min	30	196	175	20
+ReferenceTableForm	1.25	375x467	Label	.3	233	196	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	221	335	30
+ReferenceTableForm	1.25	375x467	Label	24\u201329 min	30	226	175	20
+ReferenceTableForm	1.25	375x467	Label	.4	233	226	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	251	335	30
+ReferenceTableForm	1.25	375x467	Label	30\u201335 min	30	256	175	20
+ReferenceTableForm	1.25	375x467	Label	.5	233	256	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	281	335	30
+ReferenceTableForm	1.25	375x467	Label	36\u201341 min	30	286	175	20
+ReferenceTableForm	1.25	375x467	Label	.6	233	286	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	311	335	30
+ReferenceTableForm	1.25	375x467	Label	42\u201347 min	30	316	175	20
+ReferenceTableForm	1.25	375x467	Label	.7	233	316	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	341	335	30
+ReferenceTableForm	1.25	375x467	Label	48\u201353 min	30	346	175	20
+ReferenceTableForm	1.25	375x467	Label	.8	233	346	113	20
+ReferenceTableForm	1.25	375x467	Panel		20	371	335	30
+ReferenceTableForm	1.25	375x467	Label	54\u201359 min	30	376	175	20
+ReferenceTableForm	1.25	375x467	Label	.9	233	376	113	20
+ReferenceTableForm	1.25	375x467	Button	Close	265	414	90	33
+AboutForm	1.25	475x323	Label	Decimal Time Calculator	20	20	435	28
+AboutForm	1.25	475x323	Label	Version 1.21  \u00b7  C# (WinForms)	20	51	435	22
+AboutForm	1.25	475x323	Label	A leave-tracking calculator for decimal time, where a tenth of an hour is one 6-minute block. Times are added and subtracted with + and \u2212. A plain number after \u00d7 or \u00f7 multiplies or divides. The maths runs left to right, with no operator precedence.	20	86	435	108
+AboutForm	1.25	475x323	Label	Files are saved next to the program, in the folder	20	207	435	45
+AboutForm	1.25	475x323	Button	Close	365	270	90	33
+main	1.5	1540x941	CardGrid		0	434	1540	507
+main	1.5	1540x941	CategoryCard	Vacation	24	434	475	428
+main	1.5	1540x941	PlaceholderTextBox	Vacation expression	43	493	362	27
+main	1.5	1540x941	Button	Clear Vacation expression	414	477	84	60
+main	1.5	1540x941	LinkText	Clear Vacation history	370	653	110	25
+main	1.5	1540x941	HistoryListPanel	Vacation history	43	677	437	90
+main	1.5	1540x941	PlaceholderTextBox	Vacation note	44	801	435	53
+main	1.5	1540x941	CategoryCard	HIL	523	434	475	428
+main	1.5	1540x941	PlaceholderTextBox	HIL expression	542	493	362	27
+main	1.5	1540x941	Button	Clear HIL expression	913	477	84	60
+main	1.5	1540x941	LinkText	Clear HIL history	869	653	110	25
+main	1.5	1540x941	HistoryListPanel	HIL history	542	677	437	90
+main	1.5	1540x941	PlaceholderTextBox	HIL note	543	801	435	53
+main	1.5	1540x941	CategoryCard	CTO	1022	434	475	428
+main	1.5	1540x941	PlaceholderTextBox	CTO expression	1041	493	362	27
+main	1.5	1540x941	Button	Clear CTO expression	1412	477	84	60
+main	1.5	1540x941	LinkText	Clear CTO history	1368	653	110	25
+main	1.5	1540x941	HistoryListPanel	CTO history	1041	677	437	90
+main	1.5	1540x941	PlaceholderTextBox	CTO note	1042	801	435	53
+main	1.5	1540x941	CategoryCard	SLS	24	886	475	428
+main	1.5	1540x941	PlaceholderTextBox	SLS expression	43	945	362	27
+main	1.5	1540x941	Button	Clear SLS expression	414	929	84	60
+main	1.5	1540x941	LinkText	Clear SLS history	370	1105	110	25
+main	1.5	1540x941	HistoryListPanel	SLS history	43	1129	437	90
+main	1.5	1540x941	PlaceholderTextBox	SLS note	44	1253	435	53
+main	1.5	1540x941	CategoryCard	Misc	523	886	475	428
+main	1.5	1540x941	PlaceholderTextBox	Misc expression	542	945	362	27
+main	1.5	1540x941	Button	Clear Misc expression	913	929	84	60
+main	1.5	1540x941	LinkText	Clear Misc history	869	1105	110	25
+main	1.5	1540x941	HistoryListPanel	Misc history	542	1129	437	90
+main	1.5	1540x941	PlaceholderTextBox	Misc note	543	1253	435	53
+main	1.5	1540x941	CategoryCard	SLF	1022	886	475	428
+main	1.5	1540x941	PlaceholderTextBox	SLF expression	1041	945	362	27
+main	1.5	1540x941	Button	Clear SLF expression	1412	929	84	60
+main	1.5	1540x941	LinkText	Clear SLF history	1368	1105	110	25
+main	1.5	1540x941	HistoryListPanel	SLF history	1041	1129	437	90
+main	1.5	1540x941	PlaceholderTextBox	SLF note	1042	1253	435	53
+main	1.5	1540x941	CategoryCard	LWOP	24	1338	475	428
+main	1.5	1540x941	PlaceholderTextBox	LWOP expression	43	1397	362	27
+main	1.5	1540x941	Button	Clear LWOP expression	414	1381	84	60
+main	1.5	1540x941	LinkText	Clear LWOP history	370	1557	110	25
+main	1.5	1540x941	HistoryListPanel	LWOP history	43	1581	437	90
+main	1.5	1540x941	PlaceholderTextBox	LWOP note	44	1705	435	53
+main	1.5	1540x941	CategoryCard	Wellness	523	1338	475	428
+main	1.5	1540x941	PlaceholderTextBox	Wellness expression	542	1397	362	27
+main	1.5	1540x941	Button	Clear Wellness expression	913	1381	84	60
+main	1.5	1540x941	LinkText	Clear Wellness history	869	1557	110	25
+main	1.5	1540x941	HistoryListPanel	Wellness history	542	1581	437	90
+main	1.5	1540x941	PlaceholderTextBox	Wellness note	543	1705	435	53
+main	1.5	1540x941	CategoryCard	Bereavement	1022	1338	475	428
+main	1.5	1540x941	PlaceholderTextBox	Bereavement expression	1041	1397	362	27
+main	1.5	1540x941	Button	Clear Bereavement expression	1412	1381	84	60
+main	1.5	1540x941	LinkText	Clear Bereavement history	1368	1557	110	25
+main	1.5	1540x941	HistoryListPanel	Bereavement history	1041	1581	437	90
+main	1.5	1540x941	PlaceholderTextBox	Bereavement note	1042	1705	435	53
+main	1.5	1540x941	Panel		0	230	1540	204
+main	1.5	1540x941	SummaryChip	Vacation, no hours set	24	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	Vacation hours to start with	53	284	124	29
+main	1.5	1540x941	SummaryChip	HIL, no hours set	212	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	HIL hours to start with	241	284	124	29
+main	1.5	1540x941	SummaryChip	CTO, no hours set	400	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	CTO hours to start with	429	284	124	29
+main	1.5	1540x941	SummaryChip	SLS, no hours set	588	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	SLS hours to start with	617	284	124	29
+main	1.5	1540x941	SummaryChip	Misc, no hours set	776	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	Misc hours to start with	805	284	124	29
+main	1.5	1540x941	SummaryChip	SLF, no hours set	964	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	SLF hours to start with	993	284	124	29
+main	1.5	1540x941	SummaryChip	LWOP, no hours set	1152	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	LWOP hours to start with	1181	284	124	29
+main	1.5	1540x941	SummaryChip	Wellness, no hours set	1340	245	176	78
+main	1.5	1540x941	PlaceholderTextBox	Wellness hours to start with	1369	284	124	29
+main	1.5	1540x941	SummaryChip	Bereavement, no hours set	24	335	176	78
+main	1.5	1540x941	PlaceholderTextBox	Bereavement hours to start with	53	374	124	29
+main	1.5	1540x941	Panel		0	24	1540	206
+main	1.5	1540x941	Label	Decimal time calculator	24	45	268	31
+main	1.5	1540x941	Label	v1.21	301	51	60	22
+main	1.5	1540x941	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	24	84	766	131
+main	1.5	1540x941	Label	No changes yet	826	93	690	27
+main	1.5	1540x941	Label		826	120	690	27
+main	1.5	1540x941	CheckBox	Autosave	1258	48	108	29
+main	1.5	1540x941	Button	Save Now	1384	42	132	42
+main	1.5	1350x941	CardGrid		0	484	1350	457
+main	1.5	1350x941	CategoryCard	Vacation	24	484	412	428
+main	1.5	1350x941	PlaceholderTextBox	Vacation expression	43	543	299	27
+main	1.5	1350x941	Button	Clear Vacation expression	351	527	84	60
+main	1.5	1350x941	LinkText	Clear Vacation history	307	703	110	25
+main	1.5	1350x941	HistoryListPanel	Vacation history	43	727	374	90
+main	1.5	1350x941	PlaceholderTextBox	Vacation note	44	851	372	53
+main	1.5	1350x941	CategoryCard	HIL	460	484	412	428
+main	1.5	1350x941	PlaceholderTextBox	HIL expression	479	543	299	27
+main	1.5	1350x941	Button	Clear HIL expression	787	527	84	60
+main	1.5	1350x941	LinkText	Clear HIL history	743	703	110	25
+main	1.5	1350x941	HistoryListPanel	HIL history	479	727	374	90
+main	1.5	1350x941	PlaceholderTextBox	HIL note	480	851	372	53
+main	1.5	1350x941	CategoryCard	CTO	896	484	412	428
+main	1.5	1350x941	PlaceholderTextBox	CTO expression	915	543	299	27
+main	1.5	1350x941	Button	Clear CTO expression	1223	527	84	60
+main	1.5	1350x941	LinkText	Clear CTO history	1179	703	110	25
+main	1.5	1350x941	HistoryListPanel	CTO history	915	727	374	90
+main	1.5	1350x941	PlaceholderTextBox	CTO note	916	851	372	53
+main	1.5	1350x941	CategoryCard	SLS	24	936	412	428
+main	1.5	1350x941	PlaceholderTextBox	SLS expression	43	995	299	27
+main	1.5	1350x941	Button	Clear SLS expression	351	979	84	60
+main	1.5	1350x941	LinkText	Clear SLS history	307	1155	110	25
+main	1.5	1350x941	HistoryListPanel	SLS history	43	1179	374	90
+main	1.5	1350x941	PlaceholderTextBox	SLS note	44	1303	372	53
+main	1.5	1350x941	CategoryCard	Misc	460	936	412	428
+main	1.5	1350x941	PlaceholderTextBox	Misc expression	479	995	299	27
+main	1.5	1350x941	Button	Clear Misc expression	787	979	84	60
+main	1.5	1350x941	LinkText	Clear Misc history	743	1155	110	25
+main	1.5	1350x941	HistoryListPanel	Misc history	479	1179	374	90
+main	1.5	1350x941	PlaceholderTextBox	Misc note	480	1303	372	53
+main	1.5	1350x941	CategoryCard	SLF	896	936	412	428
+main	1.5	1350x941	PlaceholderTextBox	SLF expression	915	995	299	27
+main	1.5	1350x941	Button	Clear SLF expression	1223	979	84	60
+main	1.5	1350x941	LinkText	Clear SLF history	1179	1155	110	25
+main	1.5	1350x941	HistoryListPanel	SLF history	915	1179	374	90
+main	1.5	1350x941	PlaceholderTextBox	SLF note	916	1303	372	53
+main	1.5	1350x941	CategoryCard	LWOP	24	1388	412	428
+main	1.5	1350x941	PlaceholderTextBox	LWOP expression	43	1447	299	27
+main	1.5	1350x941	Button	Clear LWOP expression	351	1431	84	60
+main	1.5	1350x941	LinkText	Clear LWOP history	307	1607	110	25
+main	1.5	1350x941	HistoryListPanel	LWOP history	43	1631	374	90
+main	1.5	1350x941	PlaceholderTextBox	LWOP note	44	1755	372	53
+main	1.5	1350x941	CategoryCard	Wellness	460	1388	412	428
+main	1.5	1350x941	PlaceholderTextBox	Wellness expression	479	1447	299	27
+main	1.5	1350x941	Button	Clear Wellness expression	787	1431	84	60
+main	1.5	1350x941	LinkText	Clear Wellness history	743	1607	110	25
+main	1.5	1350x941	HistoryListPanel	Wellness history	479	1631	374	90
+main	1.5	1350x941	PlaceholderTextBox	Wellness note	480	1755	372	53
+main	1.5	1350x941	CategoryCard	Bereavement	896	1388	412	428
+main	1.5	1350x941	PlaceholderTextBox	Bereavement expression	915	1447	299	27
+main	1.5	1350x941	Button	Clear Bereavement expression	1223	1431	84	60
+main	1.5	1350x941	LinkText	Clear Bereavement history	1179	1607	110	25
+main	1.5	1350x941	HistoryListPanel	Bereavement history	915	1631	374	90
+main	1.5	1350x941	PlaceholderTextBox	Bereavement note	916	1755	372	53
+main	1.5	1350x941	Panel		0	280	1350	204
+main	1.5	1350x941	SummaryChip	Vacation, no hours set	24	295	176	78
+main	1.5	1350x941	PlaceholderTextBox	Vacation hours to start with	53	334	124	29
+main	1.5	1350x941	SummaryChip	HIL, no hours set	212	295	176	78
+main	1.5	1350x941	PlaceholderTextBox	HIL hours to start with	241	334	124	29
+main	1.5	1350x941	SummaryChip	CTO, no hours set	400	295	176	78
+main	1.5	1350x941	PlaceholderTextBox	CTO hours to start with	429	334	124	29
+main	1.5	1350x941	SummaryChip	SLS, no hours set	588	295	176	78
+main	1.5	1350x941	PlaceholderTextBox	SLS hours to start with	617	334	124	29
+main	1.5	1350x941	SummaryChip	Misc, no hours set	776	295	176	78
+main	1.5	1350x941	PlaceholderTextBox	Misc hours to start with	805	334	124	29
+main	1.5	1350x941	SummaryChip	SLF, no hours set	964	295	176	78
+main	1.5	1350x941	PlaceholderTextBox	SLF hours to start with	993	334	124	29
+main	1.5	1350x941	SummaryChip	LWOP, no hours set	24	385	176	78
+main	1.5	1350x941	PlaceholderTextBox	LWOP hours to start with	53	424	124	29
+main	1.5	1350x941	SummaryChip	Wellness, no hours set	212	385	176	78
+main	1.5	1350x941	PlaceholderTextBox	Wellness hours to start with	241	424	124	29
+main	1.5	1350x941	SummaryChip	Bereavement, no hours set	400	385	176	78
+main	1.5	1350x941	PlaceholderTextBox	Bereavement hours to start with	429	424	124	29
+main	1.5	1350x941	Panel		0	24	1350	256
+main	1.5	1350x941	Label	Decimal time calculator	24	45	268	31
+main	1.5	1350x941	Label	v1.21	301	51	60	22
+main	1.5	1350x941	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	24	84	615	181
+main	1.5	1350x941	Label	No changes yet	675	93	651	27
+main	1.5	1350x941	Label		675	120	651	27
+main	1.5	1350x941	CheckBox	Autosave	1068	48	108	29
+main	1.5	1350x941	Button	Save Now	1194	42	132	42
+main	1.5	1034x861	CardGrid		0	534	1034	327
+main	1.5	1034x861	CategoryCard	Vacation	24	534	472	428
+main	1.5	1034x861	PlaceholderTextBox	Vacation expression	43	593	359	27
+main	1.5	1034x861	Button	Clear Vacation expression	411	577	84	60
+main	1.5	1034x861	LinkText	Clear Vacation history	367	753	110	25
+main	1.5	1034x861	HistoryListPanel	Vacation history	43	777	434	90
+main	1.5	1034x861	PlaceholderTextBox	Vacation note	44	901	432	53
+main	1.5	1034x861	CategoryCard	HIL	520	534	472	428
+main	1.5	1034x861	PlaceholderTextBox	HIL expression	539	593	359	27
+main	1.5	1034x861	Button	Clear HIL expression	907	577	84	60
+main	1.5	1034x861	LinkText	Clear HIL history	863	753	110	25
+main	1.5	1034x861	HistoryListPanel	HIL history	539	777	434	90
+main	1.5	1034x861	PlaceholderTextBox	HIL note	540	901	432	53
+main	1.5	1034x861	CategoryCard	CTO	24	986	472	428
+main	1.5	1034x861	PlaceholderTextBox	CTO expression	43	1045	359	27
+main	1.5	1034x861	Button	Clear CTO expression	411	1029	84	60
+main	1.5	1034x861	LinkText	Clear CTO history	367	1205	110	25
+main	1.5	1034x861	HistoryListPanel	CTO history	43	1229	434	90
+main	1.5	1034x861	PlaceholderTextBox	CTO note	44	1353	432	53
+main	1.5	1034x861	CategoryCard	SLS	520	986	472	428
+main	1.5	1034x861	PlaceholderTextBox	SLS expression	539	1045	359	27
+main	1.5	1034x861	Button	Clear SLS expression	907	1029	84	60
+main	1.5	1034x861	LinkText	Clear SLS history	863	1205	110	25
+main	1.5	1034x861	HistoryListPanel	SLS history	539	1229	434	90
+main	1.5	1034x861	PlaceholderTextBox	SLS note	540	1353	432	53
+main	1.5	1034x861	CategoryCard	Misc	24	1438	472	428
+main	1.5	1034x861	PlaceholderTextBox	Misc expression	43	1497	359	27
+main	1.5	1034x861	Button	Clear Misc expression	411	1481	84	60
+main	1.5	1034x861	LinkText	Clear Misc history	367	1657	110	25
+main	1.5	1034x861	HistoryListPanel	Misc history	43	1681	434	90
+main	1.5	1034x861	PlaceholderTextBox	Misc note	44	1805	432	53
+main	1.5	1034x861	CategoryCard	SLF	520	1438	472	428
+main	1.5	1034x861	PlaceholderTextBox	SLF expression	539	1497	359	27
+main	1.5	1034x861	Button	Clear SLF expression	907	1481	84	60
+main	1.5	1034x861	LinkText	Clear SLF history	863	1657	110	25
+main	1.5	1034x861	HistoryListPanel	SLF history	539	1681	434	90
+main	1.5	1034x861	PlaceholderTextBox	SLF note	540	1805	432	53
+main	1.5	1034x861	CategoryCard	LWOP	24	1890	472	428
+main	1.5	1034x861	PlaceholderTextBox	LWOP expression	43	1949	359	27
+main	1.5	1034x861	Button	Clear LWOP expression	411	1933	84	60
+main	1.5	1034x861	LinkText	Clear LWOP history	367	2109	110	25
+main	1.5	1034x861	HistoryListPanel	LWOP history	43	2133	434	90
+main	1.5	1034x861	PlaceholderTextBox	LWOP note	44	2257	432	53
+main	1.5	1034x861	CategoryCard	Wellness	520	1890	472	428
+main	1.5	1034x861	PlaceholderTextBox	Wellness expression	539	1949	359	27
+main	1.5	1034x861	Button	Clear Wellness expression	907	1933	84	60
+main	1.5	1034x861	LinkText	Clear Wellness history	863	2109	110	25
+main	1.5	1034x861	HistoryListPanel	Wellness history	539	2133	434	90
+main	1.5	1034x861	PlaceholderTextBox	Wellness note	540	2257	432	53
+main	1.5	1034x861	CategoryCard	Bereavement	24	2342	472	428
+main	1.5	1034x861	PlaceholderTextBox	Bereavement expression	43	2401	359	27
+main	1.5	1034x861	Button	Clear Bereavement expression	411	2385	84	60
+main	1.5	1034x861	LinkText	Clear Bereavement history	367	2561	110	25
+main	1.5	1034x861	HistoryListPanel	Bereavement history	43	2585	434	90
+main	1.5	1034x861	PlaceholderTextBox	Bereavement note	44	2709	432	53
+main	1.5	1034x861	Panel		0	330	1034	204
+main	1.5	1034x861	SummaryChip	Vacation, no hours set	24	345	176	78
+main	1.5	1034x861	PlaceholderTextBox	Vacation hours to start with	53	384	124	29
+main	1.5	1034x861	SummaryChip	HIL, no hours set	212	345	176	78
+main	1.5	1034x861	PlaceholderTextBox	HIL hours to start with	241	384	124	29
+main	1.5	1034x861	SummaryChip	CTO, no hours set	400	345	176	78
+main	1.5	1034x861	PlaceholderTextBox	CTO hours to start with	429	384	124	29
+main	1.5	1034x861	SummaryChip	SLS, no hours set	588	345	176	78
+main	1.5	1034x861	PlaceholderTextBox	SLS hours to start with	617	384	124	29
+main	1.5	1034x861	SummaryChip	Misc, no hours set	776	345	176	78
+main	1.5	1034x861	PlaceholderTextBox	Misc hours to start with	805	384	124	29
+main	1.5	1034x861	SummaryChip	SLF, no hours set	24	435	176	78
+main	1.5	1034x861	PlaceholderTextBox	SLF hours to start with	53	474	124	29
+main	1.5	1034x861	SummaryChip	LWOP, no hours set	212	435	176	78
+main	1.5	1034x861	PlaceholderTextBox	LWOP hours to start with	241	474	124	29
+main	1.5	1034x861	SummaryChip	Wellness, no hours set	400	435	176	78
+main	1.5	1034x861	PlaceholderTextBox	Wellness hours to start with	429	474	124	29
+main	1.5	1034x861	SummaryChip	Bereavement, no hours set	588	435	176	78
+main	1.5	1034x861	PlaceholderTextBox	Bereavement hours to start with	617	474	124	29
+main	1.5	1034x861	Panel		0	24	1034	306
+main	1.5	1034x861	Label	Decimal time calculator	24	45	268	31
+main	1.5	1034x861	Label	v1.21	301	51	60	22
+main	1.5	1034x861	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	24	84	457	231
+main	1.5	1034x861	Label	No changes yet	517	93	493	27
+main	1.5	1034x861	Label		517	120	493	27
+main	1.5	1034x861	CheckBox	Autosave	752	48	108	29
+main	1.5	1034x861	Button	Save Now	878	42	132	42
+TimeCalculatorForm	1.5	498x863	Label	Clock times	21	21	456	27
+TimeCalculatorForm	1.5	498x863	Label	First time	21	54	456	25
+TimeCalculatorForm	1.5	498x863	BorderPanel		21	81	456	39
+TimeCalculatorForm	1.5	498x863	Panel		22	82	454	37
+TimeCalculatorForm	1.5	498x863	PlaceholderTextBox	First time	30	85	438	24
+TimeCalculatorForm	1.5	498x863	Label	Second time	21	132	456	25
+TimeCalculatorForm	1.5	498x863	BorderPanel		21	159	456	39
+TimeCalculatorForm	1.5	498x863	Panel		22	160	454	37
+TimeCalculatorForm	1.5	498x863	PlaceholderTextBox	Second time	30	163	438	24
+TimeCalculatorForm	1.5	498x863	Button	S&wap the two times	21	210	225	39
+TimeCalculatorForm	1.5	498x863	Label		21	264	456	56
+TimeCalculatorForm	1.5	498x863	Label	Difference	21	326	456	27
+TimeCalculatorForm	1.5	498x863	Label	Hours and minutes	21	359	456	25
+TimeCalculatorForm	1.5	498x863	BorderPanel		21	386	456	39
+TimeCalculatorForm	1.5	498x863	Panel		22	387	454	37
+TimeCalculatorForm	1.5	498x863	TextBox	Difference in hours and minutes	30	390	438	24
+TimeCalculatorForm	1.5	498x863	Label	Decimal time	21	437	456	25
+TimeCalculatorForm	1.5	498x863	BorderPanel		21	464	351	39
+TimeCalculatorForm	1.5	498x863	Panel		22	465	349	37
+TimeCalculatorForm	1.5	498x863	TextBox	Difference in decimal time	30	468	333	24
+TimeCalculatorForm	1.5	498x863	Button	&Copy	381	464	96	39
+TimeCalculatorForm	1.5	498x863	Label	History	21	521	456	27
+TimeCalculatorForm	1.5	498x863	Label	Press Enter in either time box to log a calculation.	21	551	456	27
+TimeCalculatorForm	1.5	498x863	Label	This log is cleared when the window closes.	21	581	456	27
+TimeCalculatorForm	1.5	498x863	BorderPanel		21	611	456	180
+TimeCalculatorForm	1.5	498x863	TextBox	Time calculator history	22	612	454	178
+TimeCalculatorForm	1.5	498x863	Button	Copy &history	21	803	156	39
+TimeCalculatorForm	1.5	498x863	Button	C&lear history	186	803	156	39
+TimeCalculatorForm	1.5	498x863	Button	Close	369	803	108	39
+ReferenceTableForm	1.5	450x557	Label	A tenth stands for a 6-minute block. Minutes always round down to the block.	24	21	402	53
+ReferenceTableForm	1.5	450x557	Panel		24	80	402	39
+ReferenceTableForm	1.5	450x557	Label	Minutes	36	89	210	25
+ReferenceTableForm	1.5	450x557	Label	Decimal	279	89	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	119	402	36
+ReferenceTableForm	1.5	450x557	Label	0\u20135 min	36	125	210	25
+ReferenceTableForm	1.5	450x557	Label	.0	279	125	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	155	402	36
+ReferenceTableForm	1.5	450x557	Label	6\u201311 min	36	161	210	25
+ReferenceTableForm	1.5	450x557	Label	.1	279	161	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	191	402	36
+ReferenceTableForm	1.5	450x557	Label	12\u201317 min	36	197	210	25
+ReferenceTableForm	1.5	450x557	Label	.2	279	197	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	227	402	36
+ReferenceTableForm	1.5	450x557	Label	18\u201323 min	36	233	210	25
+ReferenceTableForm	1.5	450x557	Label	.3	279	233	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	263	402	36
+ReferenceTableForm	1.5	450x557	Label	24\u201329 min	36	269	210	25
+ReferenceTableForm	1.5	450x557	Label	.4	279	269	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	299	402	36
+ReferenceTableForm	1.5	450x557	Label	30\u201335 min	36	305	210	25
+ReferenceTableForm	1.5	450x557	Label	.5	279	305	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	335	402	36
+ReferenceTableForm	1.5	450x557	Label	36\u201341 min	36	341	210	25
+ReferenceTableForm	1.5	450x557	Label	.6	279	341	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	371	402	36
+ReferenceTableForm	1.5	450x557	Label	42\u201347 min	36	377	210	25
+ReferenceTableForm	1.5	450x557	Label	.7	279	377	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	407	402	36
+ReferenceTableForm	1.5	450x557	Label	48\u201353 min	36	413	210	25
+ReferenceTableForm	1.5	450x557	Label	.8	279	413	135	25
+ReferenceTableForm	1.5	450x557	Panel		24	443	402	36
+ReferenceTableForm	1.5	450x557	Label	54\u201359 min	36	449	210	25
+ReferenceTableForm	1.5	450x557	Label	.9	279	449	135	25
+ReferenceTableForm	1.5	450x557	Button	Close	318	494	108	39
+AboutForm	1.5	570x381	Label	Decimal Time Calculator	24	24	522	34
+AboutForm	1.5	570x381	Label	Version 1.21  \u00b7  C# (WinForms)	24	61	522	25
+AboutForm	1.5	570x381	Label	A leave-tracking calculator for decimal time, where a tenth of an hour is one 6-minute block. Times are added and subtracted with + and \u2212. A plain number after \u00d7 or \u00f7 multiplies or divides. The maths runs left to right, with no operator precedence.	24	101	522	128
+AboutForm	1.5	570x381	Label	Files are saved next to the program, in the folder	24	244	522	53
+AboutForm	1.5	570x381	Button	Close	438	318	108	39
+main	2	1540x941	CardGrid		0	684	1540	257
+main	2	1540x941	CategoryCard	Vacation	32	684	713	569
+main	2	1540x941	PlaceholderTextBox	Vacation expression	57	763	563	36
+main	2	1540x941	Button	Clear Vacation expression	632	741	112	80
+main	2	1540x941	LinkText	Clear Vacation history	579	975	141	31
+main	2	1540x941	HistoryListPanel	Vacation history	57	1007	663	120
+main	2	1540x941	PlaceholderTextBox	Vacation note	58	1171	661	72
+main	2	1540x941	CategoryCard	HIL	777	684	713	569
+main	2	1540x941	PlaceholderTextBox	HIL expression	802	763	563	36
+main	2	1540x941	Button	Clear HIL expression	1377	741	112	80
+main	2	1540x941	LinkText	Clear HIL history	1324	975	141	31
+main	2	1540x941	HistoryListPanel	HIL history	802	1007	663	120
+main	2	1540x941	PlaceholderTextBox	HIL note	803	1171	661	72
+main	2	1540x941	CategoryCard	CTO	32	1285	713	569
+main	2	1540x941	PlaceholderTextBox	CTO expression	57	1364	563	36
+main	2	1540x941	Button	Clear CTO expression	632	1342	112	80
+main	2	1540x941	LinkText	Clear CTO history	579	1576	141	31
+main	2	1540x941	HistoryListPanel	CTO history	57	1608	663	120
+main	2	1540x941	PlaceholderTextBox	CTO note	58	1772	661	72
+main	2	1540x941	CategoryCard	SLS	777	1285	713	569
+main	2	1540x941	PlaceholderTextBox	SLS expression	802	1364	563	36
+main	2	1540x941	Button	Clear SLS expression	1377	1342	112	80
+main	2	1540x941	LinkText	Clear SLS history	1324	1576	141	31
+main	2	1540x941	HistoryListPanel	SLS history	802	1608	663	120
+main	2	1540x941	PlaceholderTextBox	SLS note	803	1772	661	72
+main	2	1540x941	CategoryCard	Misc	32	1886	713	569
+main	2	1540x941	PlaceholderTextBox	Misc expression	57	1965	563	36
+main	2	1540x941	Button	Clear Misc expression	632	1943	112	80
+main	2	1540x941	LinkText	Clear Misc history	579	2177	141	31
+main	2	1540x941	HistoryListPanel	Misc history	57	2209	663	120
+main	2	1540x941	PlaceholderTextBox	Misc note	58	2373	661	72
+main	2	1540x941	CategoryCard	SLF	777	1886	713	569
+main	2	1540x941	PlaceholderTextBox	SLF expression	802	1965	563	36
+main	2	1540x941	Button	Clear SLF expression	1377	1943	112	80
+main	2	1540x941	LinkText	Clear SLF history	1324	2177	141	31
+main	2	1540x941	HistoryListPanel	SLF history	802	2209	663	120
+main	2	1540x941	PlaceholderTextBox	SLF note	803	2373	661	72
+main	2	1540x941	CategoryCard	LWOP	32	2487	713	569
+main	2	1540x941	PlaceholderTextBox	LWOP expression	57	2566	563	36
+main	2	1540x941	Button	Clear LWOP expression	632	2544	112	80
+main	2	1540x941	LinkText	Clear LWOP history	579	2778	141	31
+main	2	1540x941	HistoryListPanel	LWOP history	57	2810	663	120
+main	2	1540x941	PlaceholderTextBox	LWOP note	58	2974	661	72
+main	2	1540x941	CategoryCard	Wellness	777	2487	713	569
+main	2	1540x941	PlaceholderTextBox	Wellness expression	802	2566	563	36
+main	2	1540x941	Button	Clear Wellness expression	1377	2544	112	80
+main	2	1540x941	LinkText	Clear Wellness history	1324	2778	141	31
+main	2	1540x941	HistoryListPanel	Wellness history	802	2810	663	120
+main	2	1540x941	PlaceholderTextBox	Wellness note	803	2974	661	72
+main	2	1540x941	CategoryCard	Bereavement	32	3088	713	569
+main	2	1540x941	PlaceholderTextBox	Bereavement expression	57	3167	563	36
+main	2	1540x941	Button	Clear Bereavement expression	632	3145	112	80
+main	2	1540x941	LinkText	Clear Bereavement history	579	3379	141	31
+main	2	1540x941	HistoryListPanel	Bereavement history	57	3411	663	120
+main	2	1540x941	PlaceholderTextBox	Bereavement note	58	3575	661	72
+main	2	1540x941	Panel		0	412	1540	272
+main	2	1540x941	SummaryChip	Vacation, no hours set	32	432	241	104
+main	2	1540x941	PlaceholderTextBox	Vacation hours to start with	70	484	173	38
+main	2	1540x941	SummaryChip	HIL, no hours set	289	432	241	104
+main	2	1540x941	PlaceholderTextBox	HIL hours to start with	327	484	173	38
+main	2	1540x941	SummaryChip	CTO, no hours set	546	432	241	104
+main	2	1540x941	PlaceholderTextBox	CTO hours to start with	584	484	173	38
+main	2	1540x941	SummaryChip	SLS, no hours set	803	432	241	104
+main	2	1540x941	PlaceholderTextBox	SLS hours to start with	841	484	173	38
+main	2	1540x941	SummaryChip	Misc, no hours set	1060	432	241	104
+main	2	1540x941	PlaceholderTextBox	Misc hours to start with	1098	484	173	38
+main	2	1540x941	SummaryChip	SLF, no hours set	32	552	241	104
+main	2	1540x941	PlaceholderTextBox	SLF hours to start with	70	604	173	38
+main	2	1540x941	SummaryChip	LWOP, no hours set	289	552	241	104
+main	2	1540x941	PlaceholderTextBox	LWOP hours to start with	327	604	173	38
+main	2	1540x941	SummaryChip	Wellness, no hours set	546	552	241	104
+main	2	1540x941	PlaceholderTextBox	Wellness hours to start with	584	604	173	38
+main	2	1540x941	SummaryChip	Bereavement, no hours set	803	552	241	104
+main	2	1540x941	PlaceholderTextBox	Bereavement hours to start with	841	604	173	38
+main	2	1540x941	Panel		0	24	1540	388
+main	2	1540x941	Label	Decimal time calculator	32	52	349	41
+main	2	1540x941	Label	v1.21	393	60	77	27
+main	2	1540x941	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	32	104	690	288
+main	2	1540x941	Label	No changes yet	770	116	738	36
+main	2	1540x941	Label		770	152	738	36
+main	2	1540x941	CheckBox	Autosave	1172	56	136	39
+main	2	1540x941	Button	Save Now	1332	48	176	56
+main	2	1384x941	CardGrid		0	719	1384	222
+main	2	1384x941	CategoryCard	Vacation	32	719	635	569
+main	2	1384x941	PlaceholderTextBox	Vacation expression	57	798	485	36
+main	2	1384x941	Button	Clear Vacation expression	554	776	112	80
+main	2	1384x941	LinkText	Clear Vacation history	501	1010	141	31
+main	2	1384x941	HistoryListPanel	Vacation history	57	1042	585	120
+main	2	1384x941	PlaceholderTextBox	Vacation note	58	1206	583	72
+main	2	1384x941	CategoryCard	HIL	699	719	635	569
+main	2	1384x941	PlaceholderTextBox	HIL expression	724	798	485	36
+main	2	1384x941	Button	Clear HIL expression	1221	776	112	80
+main	2	1384x941	LinkText	Clear HIL history	1168	1010	141	31
+main	2	1384x941	HistoryListPanel	HIL history	724	1042	585	120
+main	2	1384x941	PlaceholderTextBox	HIL note	725	1206	583	72
+main	2	1384x941	CategoryCard	CTO	32	1320	635	569
+main	2	1384x941	PlaceholderTextBox	CTO expression	57	1399	485	36
+main	2	1384x941	Button	Clear CTO expression	554	1377	112	80
+main	2	1384x941	LinkText	Clear CTO history	501	1611	141	31
+main	2	1384x941	HistoryListPanel	CTO history	57	1643	585	120
+main	2	1384x941	PlaceholderTextBox	CTO note	58	1807	583	72
+main	2	1384x941	CategoryCard	SLS	699	1320	635	569
+main	2	1384x941	PlaceholderTextBox	SLS expression	724	1399	485	36
+main	2	1384x941	Button	Clear SLS expression	1221	1377	112	80
+main	2	1384x941	LinkText	Clear SLS history	1168	1611	141	31
+main	2	1384x941	HistoryListPanel	SLS history	724	1643	585	120
+main	2	1384x941	PlaceholderTextBox	SLS note	725	1807	583	72
+main	2	1384x941	CategoryCard	Misc	32	1921	635	569
+main	2	1384x941	PlaceholderTextBox	Misc expression	57	2000	485	36
+main	2	1384x941	Button	Clear Misc expression	554	1978	112	80
+main	2	1384x941	LinkText	Clear Misc history	501	2212	141	31
+main	2	1384x941	HistoryListPanel	Misc history	57	2244	585	120
+main	2	1384x941	PlaceholderTextBox	Misc note	58	2408	583	72
+main	2	1384x941	CategoryCard	SLF	699	1921	635	569
+main	2	1384x941	PlaceholderTextBox	SLF expression	724	2000	485	36
+main	2	1384x941	Button	Clear SLF expression	1221	1978	112	80
+main	2	1384x941	LinkText	Clear SLF history	1168	2212	141	31
+main	2	1384x941	HistoryListPanel	SLF history	724	2244	585	120
+main	2	1384x941	PlaceholderTextBox	SLF note	725	2408	583	72
+main	2	1384x941	CategoryCard	LWOP	32	2522	635	569
+main	2	1384x941	PlaceholderTextBox	LWOP expression	57	2601	485	36
+main	2	1384x941	Button	Clear LWOP expression	554	2579	112	80
+main	2	1384x941	LinkText	Clear LWOP history	501	2813	141	31
+main	2	1384x941	HistoryListPanel	LWOP history	57	2845	585	120
+main	2	1384x941	PlaceholderTextBox	LWOP note	58	3009	583	72
+main	2	1384x941	CategoryCard	Wellness	699	2522	635	569
+main	2	1384x941	PlaceholderTextBox	Wellness expression	724	2601	485	36
+main	2	1384x941	Button	Clear Wellness expression	1221	2579	112	80
+main	2	1384x941	LinkText	Clear Wellness history	1168	2813	141	31
+main	2	1384x941	HistoryListPanel	Wellness history	724	2845	585	120
+main	2	1384x941	PlaceholderTextBox	Wellness note	725	3009	583	72
+main	2	1384x941	CategoryCard	Bereavement	32	3123	635	569
+main	2	1384x941	PlaceholderTextBox	Bereavement expression	57	3202	485	36
+main	2	1384x941	Button	Clear Bereavement expression	554	3180	112	80
+main	2	1384x941	LinkText	Clear Bereavement history	501	3414	141	31
+main	2	1384x941	HistoryListPanel	Bereavement history	57	3446	585	120
+main	2	1384x941	PlaceholderTextBox	Bereavement note	58	3610	583	72
+main	2	1384x941	Panel		0	447	1384	272
+main	2	1384x941	SummaryChip	Vacation, no hours set	32	467	241	104
+main	2	1384x941	PlaceholderTextBox	Vacation hours to start with	70	519	173	38
+main	2	1384x941	SummaryChip	HIL, no hours set	289	467	241	104
+main	2	1384x941	PlaceholderTextBox	HIL hours to start with	327	519	173	38
+main	2	1384x941	SummaryChip	CTO, no hours set	546	467	241	104
+main	2	1384x941	PlaceholderTextBox	CTO hours to start with	584	519	173	38
+main	2	1384x941	SummaryChip	SLS, no hours set	803	467	241	104
+main	2	1384x941	PlaceholderTextBox	SLS hours to start with	841	519	173	38
+main	2	1384x941	SummaryChip	Misc, no hours set	1060	467	241	104
+main	2	1384x941	PlaceholderTextBox	Misc hours to start with	1098	519	173	38
+main	2	1384x941	SummaryChip	SLF, no hours set	32	587	241	104
+main	2	1384x941	PlaceholderTextBox	SLF hours to start with	70	639	173	38
+main	2	1384x941	SummaryChip	LWOP, no hours set	289	587	241	104
+main	2	1384x941	PlaceholderTextBox	LWOP hours to start with	327	639	173	38
+main	2	1384x941	SummaryChip	Wellness, no hours set	546	587	241	104
+main	2	1384x941	PlaceholderTextBox	Wellness hours to start with	584	639	173	38
+main	2	1384x941	SummaryChip	Bereavement, no hours set	803	587	241	104
+main	2	1384x941	PlaceholderTextBox	Bereavement hours to start with	841	639	173	38
+main	2	1384x941	Panel		0	24	1384	423
+main	2	1384x941	Label	Decimal time calculator	32	52	349	41
+main	2	1384x941	Label	v1.21	393	60	77	27
+main	2	1384x941	Label	Enter times in H.T format, where T is a tenth representing a 6-minute block (.1 = 6\u201311 min, .2 = 12\u201317 min, \u2026 .9 = 54\u201359 min). Times under 1 work too: .9, .4, 0.1. Use + and \u2212 with times. Use \u00d7 (or x) and \u00f7 (or /) with a plain number: 4.5 \u00d7 2 = 9.0. Maths runs left to right. Press Enter or type = to log a result to that category's history. Type the hours you start with in the boxes below: a sum that starts with that number changes it.	32	104	612	323
+main	2	1384x941	Label	No changes yet	692	116	660	36
+main	2	1384x941	Label		692	152	660	36
+main	2	1384x941	CheckBox	Autosave	1016	56	136	39
+main	2	1384x941	Button	Save Now	1176	48	176	56
+TimeCalculatorForm	2	664x941	Label	Clock times	28	28	608	36
+TimeCalculatorForm	2	664x941	Label	First time	28	72	608	32
+TimeCalculatorForm	2	664x941	BorderPanel		28	108	608	52
+TimeCalculatorForm	2	664x941	Panel		29	109	606	50
+TimeCalculatorForm	2	664x941	PlaceholderTextBox	First time	39	114	586	32
+TimeCalculatorForm	2	664x941	Label	Second time	28	176	608	32
+TimeCalculatorForm	2	664x941	BorderPanel		28	212	608	52
+TimeCalculatorForm	2	664x941	Panel		29	213	606	50
+TimeCalculatorForm	2	664x941	PlaceholderTextBox	Second time	39	218	586	32
+TimeCalculatorForm	2	664x941	Button	S&wap the two times	28	280	300	52
+TimeCalculatorForm	2	664x941	Label		28	352	608	72
+TimeCalculatorForm	2	664x941	Label	Difference	28	432	608	36
+TimeCalculatorForm	2	664x941	Label	Hours and minutes	28	476	608	32
+TimeCalculatorForm	2	664x941	BorderPanel		28	512	608	52
+TimeCalculatorForm	2	664x941	Panel		29	513	606	50
+TimeCalculatorForm	2	664x941	TextBox	Difference in hours and minutes	39	518	586	32
+TimeCalculatorForm	2	664x941	Label	Decimal time	28	580	608	32
+TimeCalculatorForm	2	664x941	BorderPanel		28	616	468	52
+TimeCalculatorForm	2	664x941	Panel		29	617	466	50
+TimeCalculatorForm	2	664x941	TextBox	Difference in decimal time	39	622	446	32
+TimeCalculatorForm	2	664x941	Button	&Copy	508	616	128	52
+TimeCalculatorForm	2	664x941	Label	History	28	692	608	36
+TimeCalculatorForm	2	664x941	Label	Press Enter in either time box to log a calculation.	28	732	608	36
+TimeCalculatorForm	2	664x941	Label	This log is cleared when the window closes.	28	772	608	36
+TimeCalculatorForm	2	664x941	BorderPanel		28	812	608	33
+TimeCalculatorForm	2	664x941	TextBox	Time calculator history	29	813	606	31
+TimeCalculatorForm	2	664x941	Button	Copy &history	28	861	208	52
+TimeCalculatorForm	2	664x941	Button	C&lear history	248	861	208	52
+TimeCalculatorForm	2	664x941	Button	Close	492	861	144	52
+ReferenceTableForm	2	600x746	Label	A tenth stands for a 6-minute block. Minutes always round down to the block.	32	28	536	74
+ReferenceTableForm	2	600x746	Panel		32	110	536	52
+ReferenceTableForm	2	600x746	Label	Minutes	48	122	280	32
+ReferenceTableForm	2	600x746	Label	Decimal	372	122	180	32
+ReferenceTableForm	2	600x746	Panel		32	162	536	48
+ReferenceTableForm	2	600x746	Label	0\u20135 min	48	170	280	32
+ReferenceTableForm	2	600x746	Label	.0	372	170	180	32
+ReferenceTableForm	2	600x746	Panel		32	210	536	48
+ReferenceTableForm	2	600x746	Label	6\u201311 min	48	218	280	32
+ReferenceTableForm	2	600x746	Label	.1	372	218	180	32
+ReferenceTableForm	2	600x746	Panel		32	258	536	48
+ReferenceTableForm	2	600x746	Label	12\u201317 min	48	266	280	32
+ReferenceTableForm	2	600x746	Label	.2	372	266	180	32
+ReferenceTableForm	2	600x746	Panel		32	306	536	48
+ReferenceTableForm	2	600x746	Label	18\u201323 min	48	314	280	32
+ReferenceTableForm	2	600x746	Label	.3	372	314	180	32
+ReferenceTableForm	2	600x746	Panel		32	354	536	48
+ReferenceTableForm	2	600x746	Label	24\u201329 min	48	362	280	32
+ReferenceTableForm	2	600x746	Label	.4	372	362	180	32
+ReferenceTableForm	2	600x746	Panel		32	402	536	48
+ReferenceTableForm	2	600x746	Label	30\u201335 min	48	410	280	32
+ReferenceTableForm	2	600x746	Label	.5	372	410	180	32
+ReferenceTableForm	2	600x746	Panel		32	450	536	48
+ReferenceTableForm	2	600x746	Label	36\u201341 min	48	458	280	32
+ReferenceTableForm	2	600x746	Label	.6	372	458	180	32
+ReferenceTableForm	2	600x746	Panel		32	498	536	48
+ReferenceTableForm	2	600x746	Label	42\u201347 min	48	506	280	32
+ReferenceTableForm	2	600x746	Label	.7	372	506	180	32
+ReferenceTableForm	2	600x746	Panel		32	546	536	48
+ReferenceTableForm	2	600x746	Label	48\u201353 min	48	554	280	32
+ReferenceTableForm	2	600x746	Label	.8	372	554	180	32
+ReferenceTableForm	2	600x746	Panel		32	594	536	48
+ReferenceTableForm	2	600x746	Label	54\u201359 min	48	602	280	32
+ReferenceTableForm	2	600x746	Label	.9	372	602	180	32
+ReferenceTableForm	2	600x746	Button	Close	424	662	144	52
+AboutForm	2	760x519	Label	Decimal Time Calculator	32	32	696	45
+AboutForm	2	760x519	Label	Version 1.21  \u00b7  C# (WinForms)	32	81	696	33
+AboutForm	2	760x519	Label	A leave-tracking calculator for decimal time, where a tenth of an hour is one 6-minute block. Times are added and subtracted with + and \u2212. A plain number after \u00d7 or \u00f7 multiplies or divides. The maths runs left to right, with no operator precedence.	32	134	696	179
+AboutForm	2	760x519	Label	Files are saved next to the program, in the folder	32	333	696	74
+AboutForm	2	760x519	Button	Close	584	435	144	52
